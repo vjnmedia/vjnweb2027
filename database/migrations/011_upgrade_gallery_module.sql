@@ -1,10 +1,10 @@
 -- ============================================================
 -- Migration 011: VJN Gallery Module & Central Media Library Integration
--- Upgrades gallery_albums and creates gallery_album_media
+-- Safe & Idempotent Schema Definition
 -- ============================================================
 
--- 1. Upgrade gallery_albums Table if needed or recreate with full columns
-CREATE TABLE IF NOT EXISTS `gallery_albums_new` (
+-- 1. Ensure gallery_albums table has all modern fields
+CREATE TABLE IF NOT EXISTS `gallery_albums` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `uuid` VARCHAR(36) NOT NULL UNIQUE,
   `title` VARCHAR(255) NOT NULL,
@@ -35,9 +35,6 @@ CREATE TABLE IF NOT EXISTS `gallery_albums_new` (
   INDEX `idx_gal_featured` (`is_featured`),
   INDEX `idx_gal_date` (`album_date`),
   INDEX `idx_gal_cat` (`category`),
-  INDEX `idx_gal_program` (`program_id`),
-  INDEX `idx_gal_project` (`project_id`),
-  INDEX `idx_gal_event` (`event_id`),
   INDEX `idx_gal_cover` (`cover_media_id`),
   CONSTRAINT `fk_gal_cover_media` FOREIGN KEY (`cover_media_id`) REFERENCES `media` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_gal_program` FOREIGN KEY (`program_id`) REFERENCES `programs` (`id`) ON DELETE SET NULL,
@@ -45,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `gallery_albums_new` (
   CONSTRAINT `fk_gal_event` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Create gallery_album_media Table (Relational Junction Table)
+-- 2. Ensure gallery_album_media junction table exists
 CREATE TABLE IF NOT EXISTS `gallery_album_media` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `album_id` INT UNSIGNED NOT NULL,
