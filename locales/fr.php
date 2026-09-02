@@ -1,0 +1,232 @@
+<?php
+/**
+ * French Language Strings
+ *
+ * All UI text strings for the application in French.
+ * Access via: $t = lang('key') or use __('key') helper if defined.
+ */
+
+return [
+    // Navigation
+    'nav.about' => 'À propos',
+    'nav.programs' => 'Programmes',
+    'nav.events' => 'Événements',
+    'nav.news' => 'Actualités',
+    'nav.donate' => 'Donner',
+    'nav.admin' => 'Admin',
+    'nav.profile' => 'Profil',
+    'nav.settings' => 'Paramètres',
+    'nav.logout' => 'Déconnexion',
+    'nav.login' => 'Connexion',
+    'nav.language' => 'Français',
+
+    // Footer
+    'footer.tagline' => 'Autonomiser les jeunes pour un avenir meilleur',
+    'footer.quick_links' => 'Liens rapides',
+    'footer.contact_us' => 'Contactez-nous',
+    'footer.all_rights' => 'Tous droits réservés.',
+    'footer.privacy' => 'Confidentialité',
+    'footer.terms' => 'Conditions',
+
+    // Home
+    'home.hero_title' => 'Vision Jeunesse Nouvelle',
+    'home.hero_subtitle' => 'Autonomiser les jeunes pour le développement durable au Rwanda',
+    'home.explore' => 'Explorer nos programmes',
+    'home.donate_now' => 'Donner maintenant',
+    'home.featured_programs' => 'Programmes en vedette',
+    'home.latest_news' => 'Dernières actualités',
+    'home.upcoming_events' => 'Événements à venir',
+    'home.success_stories' => 'Histoires de réussite',
+
+    // About
+    'about.title' => 'À propos de Vision Jeunesse Nouvelle',
+    'about.our_mission' => 'Notre mission',
+    'about.our_vision' => 'Notre vision',
+    'about.our_values' => 'Nos valeurs',
+    'about.meet_team' => 'Rencontrez notre équipe',
+
+    // Programs
+    'programs.title' => 'Nos programmes',
+    'programs.education' => 'Éducation',
+    'programs.health' => 'Santé',
+    'programs.economic' => 'Autonomisation économique',
+    'programs.peace' => 'Paix et sécurité',
+    'programs.culture' => 'Culture',
+
+    // Events
+    'events.title' => 'Événements',
+    'events.upcoming' => 'Événements à venir',
+    'events.past' => 'Événements passés',
+    'events.event' => 'Événement',
+    'events.date' => 'Date',
+    'events.location' => 'Lieu',
+    'events.register' => 'S\'inscrire',
+    'events.no_events' => 'Aucun événement trouvé',
+
+    // News
+    'news.title' => 'Actualités et blog',
+    'news.latest' => 'Articles récents',
+    'news.search' => 'Rechercher des articles',
+    'news.read_more' => 'En savoir plus',
+    'news.published' => 'Publié',
+    'news.by' => 'Par',
+    'news.category' => 'Catégorie',
+    'news.no_articles' => 'Aucun article trouvé',
+
+    // Stories
+    'stories.title' => 'Histoires de réussite',
+    'stories.our_stories' => 'Nos histoires de réussite',
+    'stories.read_full' => 'Lire l\'histoire complète',
+
+    // Contact
+    'contact.title' => 'Nous contacter',
+    'contact.get_in_touch' => 'Entrez en contact',
+    'contact.name' => 'Nom complet',
+    'contact.email' => 'Adresse email',
+    'contact.subject' => 'Sujet',
+    'contact.message' => 'Message',
+    'contact.send' => 'Envoyer le message',
+    'contact.sent_success' => 'Merci! Votre message a été envoyé.',
+    'contact.sent_error' => 'Erreur lors de l\'envoi du message. Veuillez réessayer.',
+
+    // Volunteer
+    'volunteer.title' => 'Portez-vous bénévole',
+    'volunteer.apply' => 'Postuler comme bénévole',
+    'volunteer.full_name' => 'Nom complet',
+    'volunteer.email' => 'Adresse email',
+    'volunteer.phone' => 'Numéro de téléphone',
+    'volunteer.interest' => 'Domaine d\'intérêt',
+    'volunteer.availability' => 'Disponibilité',
+    'volunteer.message' => 'Parlez-nous de vous',
+    'volunteer.apply_btn' => 'Soumettre la candidature',
+    'volunteer.applied' => 'Merci! Votre candidature de bénévole a été reçue.',
+
+    // Career
+    'career.title' => 'Rejoignez notre équipe',
+    'career.open_positions' => 'Postes vacants',
+    'career.apply_job' => 'Postuler pour un emploi',
+    'career.full_name' => 'Nom complet',
+    'career.email' => 'Adresse email',
+    'career.phone' => 'Numéro de téléphone',
+    'career.cover_letter' => 'Lettre de motivation',
+    'career.resume' => 'CV (PDF)',
+    'career.apply_btn' => 'Soumettre la candidature',
+    'career.applied' => 'Merci! Votre candidature a été reçue.',
+
+    // Donation
+    'donate.title' => 'Soutenir notre mission',
+    'donate.one_time' => 'Don unique',
+    'donate.monthly' => 'Don mensuel',
+    'donate.program' => 'Désigner au programme',
+    'donate.general' => 'Fonds généraux',
+    'donate.education' => 'Éducation',
+    'donate.health' => 'Santé',
+    'donate.peace' => 'Paix et sécurité',
+    'donate.economic' => 'Autonomisation économique',
+    'donate.culture' => 'Culture',
+    'donate.amount' => 'Montant du don',
+    'donate.currency' => 'Devise',
+    'donate.method' => 'Méthode de paiement',
+    'donate.paypal' => 'PayPal',
+    'donate.mtn_momo' => 'MTN MoMo',
+    'donate.bank_transfer' => 'Virement bancaire',
+    'donate.donate_btn' => 'Faire un don',
+    'donate.thank_you' => 'Merci pour votre généreux don!',
+
+    // Auth
+    'auth.login' => 'Connexion',
+    'auth.email' => 'Email',
+    'auth.password' => 'Mot de passe',
+    'auth.remember' => 'Se souvenir de moi',
+    'auth.login_btn' => 'Se connecter',
+    'auth.forgot_password' => 'Mot de passe oublié?',
+    'auth.logout' => 'Déconnexion',
+    'auth.invalid_credentials' => 'Email ou mot de passe invalide',
+    'auth.login_required' => 'Veuillez vous connecter pour continuer',
+    'auth.password_reset' => 'Réinitialiser le mot de passe',
+    'auth.reset_email' => 'Entrez votre adresse email',
+    'auth.send_reset_link' => 'Envoyer le lien de réinitialisation',
+    'auth.reset_success' => 'Lien de réinitialisation du mot de passe envoyé à votre email',
+    'auth.new_password' => 'Nouveau mot de passe',
+    'auth.confirm_password' => 'Confirmer le mot de passe',
+    'auth.reset_password_btn' => 'Réinitialiser le mot de passe',
+    'auth.reset_complete' => 'Votre mot de passe a été réinitialisé avec succès',
+
+    // Admin
+    'admin.dashboard' => 'Tableau de bord',
+    'admin.overview' => 'Vue d\'ensemble',
+    'admin.users' => 'Utilisateurs',
+    'admin.blog' => 'Blog',
+    'admin.events' => 'Événements',
+    'admin.donations' => 'Dons',
+    'admin.jobs' => 'Emplois',
+    'admin.staff' => 'Personnel',
+    'admin.stories' => 'Histoires',
+    'admin.settings' => 'Paramètres',
+    'admin.backups' => 'Sauvegardes',
+    'admin.welcome' => 'Bienvenue au tableau de bord d\'administration',
+    'admin.view_all' => 'Voir tous',
+    'admin.total_users' => 'Total des utilisateurs',
+    'admin.total_donations' => 'Total des dons',
+    'admin.total_events' => 'Total des événements',
+    'admin.recent_activity' => 'Activité récente',
+
+    // Forms
+    'form.required' => 'Ce champ est obligatoire',
+    'form.invalid_email' => 'Veuillez entrer une adresse email valide',
+    'form.invalid_phone' => 'Veuillez entrer un numéro de téléphone valide',
+    'form.password_weak' => 'Le mot de passe doit contenir au moins 8 caractères, incluant majuscule, minuscule, chiffre et caractère spécial',
+    'form.passwords_match' => 'Les mots de passe ne correspondent pas',
+    'form.file_too_large' => 'Le fichier est trop volumineux',
+    'form.file_invalid' => 'Type de fichier invalide',
+    'form.cancel' => 'Annuler',
+    'form.save' => 'Enregistrer',
+    'form.delete' => 'Supprimer',
+    'form.confirm_delete' => 'Êtes-vous sûr de vouloir supprimer ceci?',
+    'form.edit' => 'Modifier',
+    'form.create' => 'Créer',
+    'form.close' => 'Fermer',
+    'form.submit' => 'Soumettre',
+
+    // Messages
+    'message.success' => 'Succès!',
+    'message.error' => 'Erreur!',
+    'message.warning' => 'Avertissement',
+    'message.info' => 'Information',
+    'message.loading' => 'Chargement...',
+    'message.no_results' => 'Aucun résultat trouvé',
+    'message.access_denied' => 'Accès refusé',
+    'message.not_found' => 'Page non trouvée',
+    'message.unauthorized' => 'Non autorisé',
+    'message.server_error' => 'Erreur du serveur',
+
+    // Pagination
+    'pagination.previous' => 'Précédent',
+    'pagination.next' => 'Suivant',
+    'pagination.page' => 'Page',
+    'pagination.of' => 'sur',
+    'pagination.showing' => 'Affichage',
+    'pagination.to' => 'à',
+    'pagination.entries' => 'entrées',
+
+    // Common
+    'common.home' => 'Accueil',
+    'common.search' => 'Rechercher',
+    'common.filter' => 'Filtrer',
+    'common.sort' => 'Trier',
+    'common.export' => 'Exporter',
+    'common.import' => 'Importer',
+    'common.download' => 'Télécharger',
+    'common.upload' => 'Téléverser',
+    'common.share' => 'Partager',
+    'common.print' => 'Imprimer',
+    'common.back' => 'Retour',
+    'common.continue' => 'Continuer',
+    'common.yes' => 'Oui',
+    'common.no' => 'Non',
+    'common.date' => 'Date',
+    'common.time' => 'Heure',
+    'common.status' => 'Statut',
+    'common.action' => 'Action',
+    'common.actions' => 'Actions',
+];

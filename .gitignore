@@ -1,0 +1,25 @@
+# Environment variables & local secrets
+.env
+.env.backup
+.env.local
+
+# Deployment archives & large binaries
+*.zip
+*.tar.gz
+*.tar
+*.bak
+
+# Logs
+logs/*.log
+logs/error.log
+error_log
+
+# Scratch scripts
+scratch/
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

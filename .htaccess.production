@@ -1,0 +1,141 @@
+# ============================================================================
+# Vision Jeunesse Nouvelle Website - Production Apache Configuration
+# ============================================================================
+# Place this file as .htaccess in your cPanel public_html root.
+# ============================================================================
+
+# Enable Apache Rewrite Engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to sensitive folders and files
+    RewriteRule ^(\.env|\.git|\.gemini|config|database|logs|repositories|services|scratch|tools) - [F,L,NC]
+</IfModule>
+
+# ============================================================================
+# SECURITY - Block access to sensitive files
+# ============================================================================
+
+# Block access to environment, config, and hidden files
+<FilesMatch "^\.(env|git|htaccess|htpasswd)$|^config\/">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to database, backup, log, and doc files
+<FilesMatch "\.(sql|db|sqlite|sqlite3|bak|backup|old|tar|gz|zip|log|md|example)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Prevent directory browsing
+Options -Indexes
+
+# ============================================================================
+# ROUTING - Clean URLs
+# ============================================================================
+
+<IfModule mod_rewrite.c>
+    # Do not rewrite if request is for index.php itself
+    RewriteRule ^index\.php$ - [L]
+
+    # If requested file exists in public/ (e.g. assets/css/main.css), serve it from public/
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Map root /assets/... requests to public/assets/... if not physically in root
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Rewrite all other requests to index.php with path query parameter
+    RewriteRule ^(.*)$ index.php?path=$1 [QSA,L]
+</IfModule>
+
+# ============================================================================
+# PERFORMANCE - Browser Caching
+# ============================================================================
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+
+    # Images
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # CSS & JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+
+    # Fonts
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+
+    # Documents
+    ExpiresByType application/pdf "access plus 1 month"
+    ExpiresByType text/html "access plus 12 hours"
+</IfModule>
+
+# Add cache control headers
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpg|jpeg|png|gif|ico|webp)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+
+    <FilesMatch "\.(woff|woff2|ttf|otf)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "max-age=2592000, public"
+    </FilesMatch>
+
+    <FilesMatch "\.html?$">
+        Header set Cache-Control "max-age=43200, public"
+    </FilesMatch>
+
+    AddType text/html;charset=utf-8 .html
+    AddType text/css;charset=utf-8 .css
+    AddType application/javascript;charset=utf-8 .js
+</IfModule>
+
+# ============================================================================
+# COMPRESSION (GZIP / DEFLATE)
+# ============================================================================
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ============================================================================
+# SECURITY HEADERS
+# ============================================================================
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

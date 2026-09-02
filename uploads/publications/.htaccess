@@ -1,0 +1,10 @@
+# Deny execution of scripts in the uploads directory.
+# This directory is for static files only.
+# Files are served through the secure download handler, NOT directly by Apache.
+
+<FilesMatch "\.(php|php3|php4|php5|phtml|phar|cgi|pl|exe|sh|bat|cmd|asp|aspx|js|html|htm)$">
+    Require all denied
+</FilesMatch>
+
+# Deny direct web access to files (force download through handler)
+Options -Indexes

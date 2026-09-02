@@ -1,0 +1,232 @@
+<?php
+/**
+ * English Language Strings
+ *
+ * All UI text strings for the application in English.
+ * Access via: $t = lang('key') or use __('key') helper if defined.
+ */
+
+return [
+    // Navigation
+    'nav.about' => 'About',
+    'nav.programs' => 'Programs',
+    'nav.events' => 'Events',
+    'nav.news' => 'News',
+    'nav.donate' => 'Donate',
+    'nav.admin' => 'Admin',
+    'nav.profile' => 'Profile',
+    'nav.settings' => 'Settings',
+    'nav.logout' => 'Logout',
+    'nav.login' => 'Login',
+    'nav.language' => 'English',
+
+    // Footer
+    'footer.tagline' => 'Empowering youth for a better future',
+    'footer.quick_links' => 'Quick Links',
+    'footer.contact_us' => 'Contact Us',
+    'footer.all_rights' => 'All rights reserved.',
+    'footer.privacy' => 'Privacy',
+    'footer.terms' => 'Terms',
+
+    // Home
+    'home.hero_title' => 'Vision Jeunesse Nouvelle',
+    'home.hero_subtitle' => 'Empowering youth for sustainable development in Rwanda',
+    'home.explore' => 'Explore Our Programs',
+    'home.donate_now' => 'Donate Now',
+    'home.featured_programs' => 'Featured Programs',
+    'home.latest_news' => 'Latest News',
+    'home.upcoming_events' => 'Upcoming Events',
+    'home.success_stories' => 'Success Stories',
+
+    // About
+    'about.title' => 'About Vision Jeunesse Nouvelle',
+    'about.our_mission' => 'Our Mission',
+    'about.our_vision' => 'Our Vision',
+    'about.our_values' => 'Our Values',
+    'about.meet_team' => 'Meet Our Team',
+
+    // Programs
+    'programs.title' => 'Our Programs',
+    'programs.education' => 'Education',
+    'programs.health' => 'Health',
+    'programs.economic' => 'Economic Empowerment',
+    'programs.peace' => 'Peace & Security',
+    'programs.culture' => 'Culture',
+
+    // Events
+    'events.title' => 'Events',
+    'events.upcoming' => 'Upcoming Events',
+    'events.past' => 'Past Events',
+    'events.event' => 'Event',
+    'events.date' => 'Date',
+    'events.location' => 'Location',
+    'events.register' => 'Register',
+    'events.no_events' => 'No events found',
+
+    // News
+    'news.title' => 'News & Blog',
+    'news.latest' => 'Latest Articles',
+    'news.search' => 'Search Articles',
+    'news.read_more' => 'Read More',
+    'news.published' => 'Published',
+    'news.by' => 'By',
+    'news.category' => 'Category',
+    'news.no_articles' => 'No articles found',
+
+    // Stories
+    'stories.title' => 'Success Stories',
+    'stories.our_stories' => 'Our Success Stories',
+    'stories.read_full' => 'Read Full Story',
+
+    // Contact
+    'contact.title' => 'Contact Us',
+    'contact.get_in_touch' => 'Get In Touch',
+    'contact.name' => 'Full Name',
+    'contact.email' => 'Email Address',
+    'contact.subject' => 'Subject',
+    'contact.message' => 'Message',
+    'contact.send' => 'Send Message',
+    'contact.sent_success' => 'Thank you! Your message has been sent.',
+    'contact.sent_error' => 'Error sending message. Please try again.',
+
+    // Volunteer
+    'volunteer.title' => 'Volunteer With Us',
+    'volunteer.apply' => 'Apply as Volunteer',
+    'volunteer.full_name' => 'Full Name',
+    'volunteer.email' => 'Email Address',
+    'volunteer.phone' => 'Phone Number',
+    'volunteer.interest' => 'Area of Interest',
+    'volunteer.availability' => 'Availability',
+    'volunteer.message' => 'Tell us about yourself',
+    'volunteer.apply_btn' => 'Submit Application',
+    'volunteer.applied' => 'Thank you! Your volunteer application has been received.',
+
+    // Career
+    'career.title' => 'Join Our Team',
+    'career.open_positions' => 'Open Positions',
+    'career.apply_job' => 'Apply for Job',
+    'career.full_name' => 'Full Name',
+    'career.email' => 'Email Address',
+    'career.phone' => 'Phone Number',
+    'career.cover_letter' => 'Cover Letter',
+    'career.resume' => 'Resume (PDF)',
+    'career.apply_btn' => 'Submit Application',
+    'career.applied' => 'Thank you! Your application has been received.',
+
+    // Donation
+    'donate.title' => 'Support Our Mission',
+    'donate.one_time' => 'One-time Donation',
+    'donate.monthly' => 'Monthly Donation',
+    'donate.program' => 'Designate to Program',
+    'donate.general' => 'General Fund',
+    'donate.education' => 'Education',
+    'donate.health' => 'Health',
+    'donate.peace' => 'Peace & Security',
+    'donate.economic' => 'Economic Empowerment',
+    'donate.culture' => 'Culture',
+    'donate.amount' => 'Donation Amount',
+    'donate.currency' => 'Currency',
+    'donate.method' => 'Payment Method',
+    'donate.paypal' => 'PayPal',
+    'donate.mtn_momo' => 'MTN MoMo',
+    'donate.bank_transfer' => 'Bank Transfer',
+    'donate.donate_btn' => 'Make Donation',
+    'donate.thank_you' => 'Thank you for your generous donation!',
+
+    // Auth
+    'auth.login' => 'Login',
+    'auth.email' => 'Email',
+    'auth.password' => 'Password',
+    'auth.remember' => 'Remember me',
+    'auth.login_btn' => 'Sign In',
+    'auth.forgot_password' => 'Forgot your password?',
+    'auth.logout' => 'Logout',
+    'auth.invalid_credentials' => 'Invalid email or password',
+    'auth.login_required' => 'Please login to continue',
+    'auth.password_reset' => 'Password Reset',
+    'auth.reset_email' => 'Enter your email address',
+    'auth.send_reset_link' => 'Send Reset Link',
+    'auth.reset_success' => 'Password reset link sent to your email',
+    'auth.new_password' => 'New Password',
+    'auth.confirm_password' => 'Confirm Password',
+    'auth.reset_password_btn' => 'Reset Password',
+    'auth.reset_complete' => 'Your password has been reset successfully',
+
+    // Admin
+    'admin.dashboard' => 'Dashboard',
+    'admin.overview' => 'Overview',
+    'admin.users' => 'Users',
+    'admin.blog' => 'Blog',
+    'admin.events' => 'Events',
+    'admin.donations' => 'Donations',
+    'admin.jobs' => 'Jobs',
+    'admin.staff' => 'Staff',
+    'admin.stories' => 'Stories',
+    'admin.settings' => 'Settings',
+    'admin.backups' => 'Backups',
+    'admin.welcome' => 'Welcome to Admin Dashboard',
+    'admin.view_all' => 'View All',
+    'admin.total_users' => 'Total Users',
+    'admin.total_donations' => 'Total Donations',
+    'admin.total_events' => 'Total Events',
+    'admin.recent_activity' => 'Recent Activity',
+
+    // Forms
+    'form.required' => 'This field is required',
+    'form.invalid_email' => 'Please enter a valid email address',
+    'form.invalid_phone' => 'Please enter a valid phone number',
+    'form.password_weak' => 'Password must be at least 8 characters with uppercase, lowercase, number, and special character',
+    'form.passwords_match' => 'Passwords do not match',
+    'form.file_too_large' => 'File is too large',
+    'form.file_invalid' => 'Invalid file type',
+    'form.cancel' => 'Cancel',
+    'form.save' => 'Save',
+    'form.delete' => 'Delete',
+    'form.confirm_delete' => 'Are you sure you want to delete this?',
+    'form.edit' => 'Edit',
+    'form.create' => 'Create',
+    'form.close' => 'Close',
+    'form.submit' => 'Submit',
+
+    // Messages
+    'message.success' => 'Success!',
+    'message.error' => 'Error!',
+    'message.warning' => 'Warning',
+    'message.info' => 'Information',
+    'message.loading' => 'Loading...',
+    'message.no_results' => 'No results found',
+    'message.access_denied' => 'Access Denied',
+    'message.not_found' => 'Page Not Found',
+    'message.unauthorized' => 'Unauthorized',
+    'message.server_error' => 'Server Error',
+
+    // Pagination
+    'pagination.previous' => 'Previous',
+    'pagination.next' => 'Next',
+    'pagination.page' => 'Page',
+    'pagination.of' => 'of',
+    'pagination.showing' => 'Showing',
+    'pagination.to' => 'to',
+    'pagination.entries' => 'entries',
+
+    // Common
+    'common.home' => 'Home',
+    'common.search' => 'Search',
+    'common.filter' => 'Filter',
+    'common.sort' => 'Sort',
+    'common.export' => 'Export',
+    'common.import' => 'Import',
+    'common.download' => 'Download',
+    'common.upload' => 'Upload',
+    'common.share' => 'Share',
+    'common.print' => 'Print',
+    'common.back' => 'Back',
+    'common.continue' => 'Continue',
+    'common.yes' => 'Yes',
+    'common.no' => 'No',
+    'common.date' => 'Date',
+    'common.time' => 'Time',
+    'common.status' => 'Status',
+    'common.action' => 'Action',
+    'common.actions' => 'Actions',
+];

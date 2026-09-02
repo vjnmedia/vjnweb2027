@@ -1,0 +1,176 @@
+# ============================================================================
+# Vision Jeunesse Nouvelle Website - Apache Configuration
+# ============================================================================
+# Handles clean URL routing, security, caching, and compression
+# ============================================================================
+
+# Enable Apache modules
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /vjn-php/
+</IfModule>
+
+# ============================================================================
+# SECURITY - Block access to sensitive files
+# ============================================================================
+
+# Block access to .env and config files
+<FilesMatch "^\.(env|htaccess|htpasswd)$|^config\/">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to database files
+<FilesMatch "\.(sql|db|sqlite|sqlite3)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to backup files
+<FilesMatch "\.(bak|backup|old|tar|gz|zip)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block direct access to PHP files in uploads (if accidentally uploaded)
+<FilesMatch "^uploads.*\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ============================================================================
+# ROUTING - Clean URLs
+# ============================================================================
+
+<IfModule mod_rewrite.c>
+    # Do not rewrite if request is for index.php itself
+    RewriteRule ^index\.php$ - [L]
+
+    # Direct access to static files in public directory (css, js, assets, etc.)
+    RewriteCond %{DOCUMENT_ROOT}/vjn-php/public/$1 -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Allow direct access to existing physical files (uploads, etc.)
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Rewrite all other requests to index.php with path parameter
+    RewriteRule ^(.*)$ index.php?path=$1 [QSA,L]
+</IfModule>
+
+# ============================================================================
+# PERFORMANCE - Caching
+# ============================================================================
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+
+    # Images
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # CSS & JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+
+    # Fonts
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+
+    # Documents
+    ExpiresByType application/pdf "access plus 1 month"
+    ExpiresByType text/html "access plus 12 hours"
+</IfModule>
+
+# Add cache control headers
+<IfModule mod_headers.c>
+    # Cache control for images
+    <FilesMatch "\.(jpg|jpeg|png|gif|ico|webp)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+
+    # Cache control for fonts
+    <FilesMatch "\.(woff|woff2|ttf|otf)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+
+    # Cache control for CSS and JS
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "max-age=2592000, public"
+    </FilesMatch>
+
+    # No-cache for HTML
+    <FilesMatch "\.html?$">
+        Header set Cache-Control "max-age=43200, public"
+    </FilesMatch>
+
+    # Always send charset for HTML/CSS/JS
+    AddType text/html;charset=utf-8 .html
+    AddType text/css;charset=utf-8 .css
+    AddType application/javascript;charset=utf-8 .js
+</IfModule>
+
+# ============================================================================
+# COMPRESSION
+# ============================================================================
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# ============================================================================
+# MIME TYPES
+# ============================================================================
+
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType font/woff2 .woff2
+    AddType font/woff .woff
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+# ============================================================================
+# SECURITY HEADERS
+# ============================================================================
+
+<IfModule mod_headers.c>
+    # Prevent MIME type sniffing
+    Header set X-Content-Type-Options "nosniff"
+
+    # Enable XSS protection in older browsers
+    Header set X-XSS-Protection "1; mode=block"
+
+    # Prevent clickjacking
+    Header set X-Frame-Options "SAMEORIGIN"
+
+    # Referrer policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ============================================================================
+# ERROR HANDLING
+# ============================================================================
+
+# Handle 404 errors within application
+ErrorDocument 404 /vjn-php/index.php?path=404
+
+# ============================================================================
+# END OF CONFIGURATION
+# ============================================================================

@@ -1,0 +1,30 @@
+{
+  "name": "Vision Jeunesse Nouvelle",
+  "short_name": "VJN",
+  "description": "Empowering youth for sustainable development in Rwanda",
+  "lang": "en",
+  "start_url": "/vjn-php/",
+  "scope": "/vjn-php/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#092047",
+  "icons": [
+    {
+      "src": "/vjn-php/assets/images/favicon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/vjn-php/assets/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/vjn-php/assets/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

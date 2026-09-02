@@ -1,0 +1,759 @@
+/**
+ * Vision Jeunesse Nouvelle — Volunteer Page Styles
+ * Premium, interactive, and responsive stylesheet scoped under .volunteer-page
+ */
+
+:root {
+    --vol-primary: #0d47a1;
+    --vol-primary-dark: #092047;
+    --vol-secondary: #00695c;
+    --vol-accent: #f59e0b;
+    --vol-accent-light: #fef3c7;
+    --vol-card-bg: #ffffff;
+    --vol-border: #e2e8f0;
+    --vol-border-hover: #93c5fd;
+    --vol-text-main: #0f172a;
+    --vol-text-muted: #64748b;
+    --vol-surface-light: #f8fafc;
+}
+
+.volunteer-page {
+    color: var(--vol-text-main);
+    overflow-x: hidden;
+}
+
+/* ==========================================================================
+   1. HERO SECTION
+   ========================================================================== */
+.vol-hero {
+    position: relative;
+    background: linear-gradient(135deg, #092047 0%, #0d47a1 45%, #00695c 100%);
+    color: #ffffff;
+    padding: 4.5rem 0 5rem;
+    overflow: hidden;
+}
+
+.vol-hero__pattern {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.vol-hero__glow-1 {
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.22) 0%, rgba(13, 71, 161, 0) 70%);
+    filter: blur(50px);
+    pointer-events: none;
+}
+
+.vol-hero__glow-2 {
+    position: absolute;
+    bottom: -100px;
+    left: -80px;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(0, 105, 92, 0) 70%);
+    filter: blur(45px);
+    pointer-events: none;
+}
+
+.vol-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fef08a;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.45rem 1.1rem;
+    border-radius: 9999px;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.vol-hero__title {
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+}
+
+.vol-hero__title span {
+    background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.vol-hero__lead {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 620px;
+    margin-bottom: 2rem;
+}
+
+.vol-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.vol-stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 0.5rem 1rem;
+    border-radius: 100px;
+    font-size: 0.875rem;
+    color: #ffffff;
+    font-weight: 500;
+    transition: all 0.25s ease;
+}
+
+.vol-stat-chip:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+}
+
+.vol-stat-chip i {
+    color: var(--vol-accent);
+    font-size: 1rem;
+}
+
+/* ==========================================================================
+   2. HERO VISUAL CARD (RIGHT SIDE)
+   ========================================================================== */
+.vol-hero-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1.5rem;
+    padding: 1.75rem;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.vol-hero-card__img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.vol-hero-card__quote {
+    background: rgba(15, 23, 42, 0.4);
+    border-left: 3px solid var(--vol-accent);
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: #f1f5f9;
+    margin-bottom: 1rem;
+}
+
+/* ==========================================================================
+   3. WHY VOLUNTEER (VALUE PROPOSITION)
+   ========================================================================== */
+.vol-section {
+    padding: 5rem 0;
+    position: relative;
+}
+
+.vol-section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vol-primary);
+    background: #eff6ff;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9999px;
+    margin-bottom: 0.75rem;
+}
+
+.vol-section-title {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--vol-text-main);
+    margin-bottom: 1rem;
+}
+
+.vol-benefit-card {
+    background: #ffffff;
+    border: 1px solid var(--vol-border);
+    border-radius: 1.25rem;
+    padding: 2rem 1.75rem;
+    height: 100%;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.vol-benefit-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0d47a1, #00897b);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.vol-benefit-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 20px 35px -10px rgba(13, 71, 161, 0.12);
+    border-color: var(--vol-border-hover);
+}
+
+.vol-benefit-card:hover::after {
+    opacity: 1;
+}
+
+.vol-benefit-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.25rem;
+    transition: transform 0.3s ease;
+}
+
+.vol-benefit-card:hover .vol-benefit-icon {
+    transform: scale(1.1) rotate(4deg);
+}
+
+.vol-benefit-icon--blue   { background: #eff6ff; color: #1d4ed8; }
+.vol-benefit-icon--teal   { background: #e6f4f1; color: #00695c; }
+.vol-benefit-icon--amber  { background: #fffbeb; color: #d97706; }
+.vol-benefit-icon--purple { background: #f3e8ff; color: #7e22ce; }
+.vol-benefit-icon--rose   { background: #ffe4e6; color: #e11d48; }
+.vol-benefit-icon--emerald{ background: #ecfdf5; color: #059669; }
+
+.vol-benefit-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--vol-text-main);
+    margin-bottom: 0.65rem;
+}
+
+.vol-benefit-desc {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--vol-text-muted);
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   4. IMPACT AREAS (PATHWAYS)
+   ========================================================================== */
+.vol-pillar-card {
+    background: #ffffff;
+    border: 1px solid var(--vol-border);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.35s ease;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.vol-pillar-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 30px -8px rgba(15, 23, 42, 0.12);
+    border-color: #93c5fd;
+}
+
+.vol-pillar-card__img-wrap {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+}
+
+.vol-pillar-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.vol-pillar-card:hover .vol-pillar-card__img {
+    transform: scale(1.06);
+}
+
+.vol-pillar-card__badge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+}
+
+.vol-pillar-card__body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.vol-pillar-card__title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--vol-text-main);
+    margin-bottom: 0.5rem;
+}
+
+.vol-pillar-card__text {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--vol-text-muted);
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+}
+
+.vol-pillar-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.vol-pillar-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #1e40af;
+    background: #dbeafe;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+}
+
+/* ==========================================================================
+   5. HOW IT WORKS (STEPPER)
+   ========================================================================== */
+.vol-step-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    position: relative;
+}
+
+.vol-step-number {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0d47a1 0%, #00897b 100%);
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 20px rgba(13, 71, 161, 0.25);
+    position: relative;
+}
+
+.vol-step-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--vol-text-main);
+    margin-bottom: 0.5rem;
+}
+
+.vol-step-desc {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--vol-text-muted);
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   6. PREMIUM APPLICATION FORM
+   ========================================================================== */
+.vol-form-wrapper {
+    background: #ffffff;
+    border: 1px solid var(--vol-border);
+    border-radius: 1.75rem;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.09);
+    overflow: hidden;
+    position: relative;
+}
+
+.vol-form-header {
+    background: linear-gradient(135deg, #092047 0%, #0d47a1 100%);
+    color: #ffffff;
+    padding: 2.25rem 2.5rem;
+    position: relative;
+}
+
+.vol-form-header__pattern {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.vol-form-header h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+
+.vol-form-body {
+    padding: 2.5rem;
+}
+
+@media (max-width: 768px) {
+    .vol-form-header { padding: 1.75rem 1.5rem; }
+    .vol-form-body { padding: 1.5rem; }
+}
+
+.vol-form-step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #1d4ed8;
+    background: #eff6ff;
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    margin-bottom: 1.5rem;
+}
+
+/* Form Controls */
+.vol-form-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.vol-form-control,
+.vol-form-select {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 0.75rem;
+    padding: 0.8rem 1.1rem;
+    font-size: 0.95rem;
+    color: #0f172a;
+    transition: all 0.25s ease;
+    background-color: #ffffff;
+}
+
+.vol-form-control:focus,
+.vol-form-select:focus {
+    border-color: #0d47a1;
+    box-shadow: 0 0 0 4px rgba(13, 71, 161, 0.12);
+    outline: none;
+}
+
+.vol-form-control::placeholder {
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+/* Interactive Interest Tiles */
+.vol-interest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.85rem;
+}
+
+.vol-interest-tile {
+    position: relative;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.85rem;
+    padding: 1rem 1.1rem;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    user-select: none;
+}
+
+.vol-interest-tile:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+    transform: translateY(-2px);
+}
+
+.vol-interest-tile input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #cbd5e1;
+    border-radius: 6px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #ffffff;
+}
+
+.vol-interest-tile input[type="checkbox"]::before {
+    content: "\F26E";
+    font-family: "bootstrap-icons";
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    transform: scale(0);
+    transition: transform 0.15s ease-in-out;
+}
+
+.vol-interest-tile input[type="checkbox"]:checked {
+    background: #0d47a1;
+    border-color: #0d47a1;
+}
+
+.vol-interest-tile input[type="checkbox"]:checked::before {
+    transform: scale(1);
+}
+
+.vol-interest-tile.is-active {
+    border-color: #0d47a1;
+    background: #eff6ff;
+    box-shadow: 0 4px 14px rgba(13, 71, 161, 0.1);
+}
+
+.vol-interest-tile__icon {
+    font-size: 1.3rem;
+    color: #0d47a1;
+    line-height: 1;
+    margin-top: 2px;
+}
+
+.vol-interest-tile__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.35;
+}
+
+/* Availability Chips */
+.vol-radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.65rem;
+}
+
+.vol-radio-chip {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.vol-radio-chip input[type="radio"] {
+    display: none;
+}
+
+.vol-radio-chip:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+}
+
+.vol-radio-chip.is-active {
+    border-color: #0d47a1;
+    background: #eff6ff;
+    color: #0d47a1;
+    font-weight: 700;
+}
+
+/* Submit Button */
+.vol-submit-btn {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 50%, #00897b 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.85rem;
+    padding: 1.1rem 2.5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 25px -5px rgba(13, 71, 161, 0.35);
+    cursor: pointer;
+}
+
+.vol-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px -5px rgba(13, 71, 161, 0.45);
+    color: #ffffff;
+}
+
+.vol-submit-btn:active {
+    transform: translateY(0);
+}
+
+.vol-submit-btn i {
+    font-size: 1.25rem;
+    transition: transform 0.2s ease;
+}
+
+.vol-submit-btn:hover i {
+    transform: translateX(3px);
+}
+
+/* ==========================================================================
+   7. TESTIMONIALS & FAQ
+   ========================================================================== */
+.vol-testimonial-card {
+    background: #ffffff;
+    border: 1px solid var(--vol-border);
+    border-radius: 1.25rem;
+    padding: 2rem;
+    height: 100%;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.vol-testimonial-quote {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #334155;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+}
+
+.vol-testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.vol-testimonial-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #0d47a1;
+}
+
+.vol-testimonial-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--vol-text-main);
+    margin-bottom: 0.15rem;
+}
+
+.vol-testimonial-role {
+    font-size: 0.8rem;
+    color: var(--vol-text-muted);
+}
+
+/* Accordion */
+.vol-accordion .accordion-item {
+    border: 1px solid var(--vol-border);
+    border-radius: 0.85rem !important;
+    margin-bottom: 0.85rem;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.vol-accordion .accordion-button {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--vol-text-main);
+    padding: 1.2rem 1.5rem;
+    background: #ffffff;
+    box-shadow: none;
+}
+
+.vol-accordion .accordion-button:not(.collapsed) {
+    color: #0d47a1;
+    background: #f8fafc;
+}
+
+.vol-accordion .accordion-body {
+    padding: 1.2rem 1.5rem;
+    font-size: 0.925rem;
+    line-height: 1.65;
+    color: #475569;
+    background: #ffffff;
+}
+
+/* ==========================================================================
+   8. BOTTOM CTA BANNER
+   ========================================================================== */
+.vol-cta-banner {
+    background: linear-gradient(135deg, #092047 0%, #0d47a1 50%, #00695c 100%);
+    border-radius: 1.75rem;
+    padding: 3.5rem 3rem;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 45px -10px rgba(13, 71, 161, 0.35);
+}
+
+.vol-cta-banner__pattern {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+    opacity: 0.5;
+}
+
+.vol-cta-banner h2 {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+}
+
+.vol-cta-banner p {
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 600px;
+    margin-bottom: 1.75rem;
+}

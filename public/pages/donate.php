@@ -1,0 +1,854 @@
+<?php
+/**
+ * Modern Make a Donation Page
+ * Interactive database-backed multi-currency donation system
+ */
+
+if (!defined('APP_ROOT')) die('Configuration not loaded.');
+
+$lang = $_SESSION['language'] ?? 'en';
+$pageTitle = $lang === 'fr' ? 'Faire un Don | Soutenez la Jeunesse' : 'Make a Donation | Empower Rwandan Youth';
+$pageDescription = $lang === 'fr'
+    ? 'Faites un don en ligne sécurisé via MTN MoMo, Airtel Money, PayPal ou virement bancaire pour soutenir Vision Jeunesse Nouvelle.'
+    : 'Make a secure online donation via MTN Mobile Money, Airtel Money, PayPal, or Bank Transfer to support Vision Jeunesse Nouvelle youth programs in Rwanda.';
+
+$stats = DonationRepository::getStats();
+
+require_once INCLUDES_DIR . '/header.php';
+require_once INCLUDES_DIR . '/navbar.php';
+?>
+
+<style>
+.donation-chip {
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid #e2e8f0;
+    background: #ffffff;
+}
+.donation-chip:hover {
+    border-color: #0d6efd;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+}
+.donation-chip.active {
+    border-color: #0d6efd;
+    background: #eff6ff;
+    color: #0d6efd;
+    font-weight: 700;
+}
+.payment-tile {
+    cursor: pointer;
+    border: 2px solid #e2e8f0;
+    transition: all 0.25s ease;
+}
+.payment-tile:hover {
+    border-color: #0d6efd;
+    transform: translateY(-2px);
+}
+.payment-tile.active {
+    border-color: #0d6efd;
+    background: #f8faff;
+}
+.payment-tile input[type="radio"] {
+    display: none;
+}
+.currency-btn.active {
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+    border-color: #0d6efd !important;
+}
+.frequency-btn.active {
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+}
+</style>
+
+<!-- Hero Section -->
+<section class="text-white py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #0d47a1 0%, #1565c0 50%, #00897b 100%);">
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+    <div class="container position-relative py-4" style="z-index: 2;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
+                    <i class="bi bi-heart-fill text-danger me-1"></i> <?php echo $lang === 'fr' ? 'Chaque Don Compte' : 'Every Gift Changes Lives'; ?>
+                </span>
+                <h1 class="display-4 fw-bold mb-3">
+                    <?php echo $lang === 'fr' ? 'Investissez dans l\'Avenir de la Jeunesse' : 'Invest in the Future of Rwandan Youth'; ?>
+                </h1>
+                <p class="lead text-white-50 mb-4">
+                    <?php echo $lang === 'fr'
+                        ? 'Votre contribution offre des bourses d\'études techniques, des soins médicaux et des kits d\'outils professionnels pour aider les jeunes vulnérables à devenir autonomes.'
+                        : 'Your generous contribution provides vocational scholarships, healthcare, and starter toolkits to help vulnerable youth transition from poverty to financial independence.'; ?>
+                </p>
+                <div class="d-flex flex-wrap gap-4 text-white-50 small">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-shield-check text-warning fs-5 me-2"></i>
+                        <span><?php echo $lang === 'fr' ? 'Paiements 100% Sécurisés' : '100% Secure & Encrypted'; ?></span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-receipt text-warning fs-5 me-2"></i>
+                        <span><?php echo $lang === 'fr' ? 'Reçu Fiscal Instantané' : 'Instant Tax Receipt'; ?></span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-patch-check text-warning fs-5 me-2"></i>
+                        <span><?php echo $lang === 'fr' ? 'Organisation Enregistrée' : 'Verified Non-Profit'; ?></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 text-center">
+                            <div class="display-6 fw-bold text-white mb-1">1,250+</div>
+                            <div class="small text-white-50"><?php echo $lang === 'fr' ? 'Bénéficiaires Soutenus' : 'Youth Empowered'; ?></div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 text-center">
+                            <div class="display-6 fw-bold text-warning mb-1">100%</div>
+                            <div class="small text-white-50"><?php echo $lang === 'fr' ? 'Affectation Directe' : 'Direct Impact'; ?></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 d-flex align-items-center gap-3">
+                            <i class="bi bi-phone-vibrate text-warning fs-2"></i>
+                            <div>
+                                <div class="fw-bold text-white"><?php echo $lang === 'fr' ? 'MTN MoMo & Airtel Money Disponibles' : 'MTN MoMo & Airtel Money Accepted'; ?></div>
+                                <div class="small text-white-50"><?php echo $lang === 'fr' ? 'Paiement local instantané en RWF' : 'Fast local donations directly from your mobile wallet'; ?></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Impact Tiers Showcase -->
+<section class="py-5 bg-light border-bottom">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+                <?php echo $lang === 'fr' ? 'Transparence & Impact' : 'Your Impact in Action'; ?>
+            </span>
+            <h2 class="fw-bold mb-2">
+                <?php echo $lang === 'fr' ? 'Ce Que Permet Votre Don' : 'How Your Gift Makes a Concrete Difference'; ?>
+            </h2>
+            <p class="text-muted small">
+                <?php echo $lang === 'fr' ? 'Chaque dollar et franc rwandais contribue directement aux programmes de terrain.' : 'Every dollar and Rwandan Franc directly fuels on-the-ground youth transformation.'; ?>
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center hover-shadow transition">
+                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-book fs-3"></i>
+                    </div>
+                    <div class="h4 fw-bold text-primary mb-1">$25 <span class="fs-6 text-muted fw-normal">/ 30,000 RWF</span></div>
+                    <h6 class="fw-bold mb-2"><?php echo $lang === 'fr' ? 'Fournitures Scolaires' : 'Learning Supplies'; ?></h6>
+                    <p class="text-muted small mb-0">
+                        <?php echo $lang === 'fr' ? 'Fournit du matériel pédagogique et des uniformes pour 1 étudiant pendant 1 trimestre.' : 'Provides essential books, uniforms, and learning materials for 1 student for a term.'; ?>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center hover-shadow transition">
+                    <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-heart-pulse fs-3"></i>
+                    </div>
+                    <div class="h4 fw-bold text-success mb-1">$50 <span class="fs-6 text-muted fw-normal">/ 65,000 RWF</span></div>
+                    <h6 class="fw-bold mb-2"><?php echo $lang === 'fr' ? 'Santé & Dépistage' : 'Health & Wellness'; ?></h6>
+                    <p class="text-muted small mb-0">
+                        <?php echo $lang === 'fr' ? 'Couvre les examens médicaux, le dépistage et le soutien psychosocial pour 2 adolescents.' : 'Covers comprehensive medical checkups, counseling, and reproductive wellness for 2 teens.'; ?>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center hover-shadow transition">
+                    <div class="rounded-circle bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-tools fs-3"></i>
+                    </div>
+                    <div class="h4 fw-bold text-warning mb-1">$100 <span class="fs-6 text-muted fw-normal">/ 130,000 RWF</span></div>
+                    <h6 class="fw-bold mb-2"><?php echo $lang === 'fr' ? 'Trousse d\'Outils VTC' : 'Starter Toolkits'; ?></h6>
+                    <p class="text-muted small mb-0">
+                        <?php echo $lang === 'fr' ? 'Équipe un diplômé en mécanique, soudure ou couture avec une trousse d\'outils professionnelle.' : 'Equips a vocational graduate with professional tools to immediately begin self-employment.'; ?>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 text-center hover-shadow transition">
+                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-award fs-3"></i>
+                    </div>
+                    <div class="h4 fw-bold text-danger mb-1">$250 <span class="fs-6 text-muted fw-normal">/ 325,000 RWF</span></div>
+                    <h6 class="fw-bold mb-2"><?php echo $lang === 'fr' ? 'Bourse d\'Études Complète' : 'Vocational Scholarship'; ?></h6>
+                    <p class="text-muted small mb-0">
+                        <?php echo $lang === 'fr' ? 'Finance 6 mois de scolarité complète, transport et certifications officielles pour un jeune.' : 'Funds full tuition, certifications, and hands-on workshop training for an entire semester.'; ?>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Interactive Donation Builder Section -->
+<section class="py-5 bg-white min-vh-100">
+    <div class="container py-3">
+        <div class="row g-5">
+            <!-- Left: Donation Form -->
+            <div class="col-lg-8">
+                <!-- Form Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-light">
+                    <!-- Form Header -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom pb-4 mb-4">
+                        <div>
+                            <h3 class="fw-bold mb-1"><?php echo $lang === 'fr' ? 'Configurez Votre Don' : 'Custom Donation Setup'; ?></h3>
+                            <p class="text-muted small mb-0"><?php echo $lang === 'fr' ? 'Choisissez la fréquence, le montant et le mode de paiement.' : 'Select your giving frequency, amount, and preferred payment option.'; ?></p>
+                        </div>
+                        
+                        <!-- Currency Selector -->
+                        <div class="btn-group p-1 bg-white rounded-pill border shadow-sm" role="group">
+                            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold currency-btn active" data-currency="USD" onclick="setCurrency('USD')">$ USD</button>
+                            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold currency-btn" data-currency="RWF" onclick="setCurrency('RWF')">Frw RWF</button>
+                            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold currency-btn" data-currency="EUR" onclick="setCurrency('EUR')">€ EUR</button>
+                        </div>
+                    </div>
+
+                    <form id="donationForm" onsubmit="handleDonationSubmit(event)">
+                        <!-- Frequency Tabs -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark small text-uppercase mb-2">
+                                <i class="bi bi-arrow-repeat text-primary me-1"></i> <?php echo $lang === 'fr' ? 'Fréquence du Don' : 'Donation Frequency'; ?>
+                            </label>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 rounded-3 py-2 fw-semibold frequency-btn active" data-freq="one_time" onclick="setFrequency('one_time')">
+                                        <?php echo $lang === 'fr' ? 'Ponctuel' : 'One-Time'; ?>
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 rounded-3 py-2 fw-semibold frequency-btn" data-freq="monthly" onclick="setFrequency('monthly')">
+                                        <i class="bi bi-heart-fill text-danger me-1"></i> <?php echo $lang === 'fr' ? 'Mensuel' : 'Monthly'; ?>
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-outline-primary w-100 rounded-3 py-2 fw-semibold frequency-btn" data-freq="annual" onclick="setFrequency('annual')">
+                                        <?php echo $lang === 'fr' ? 'Annuel' : 'Annual'; ?>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Amount Selection Chips -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark small text-uppercase mb-2">
+                                <i class="bi bi-cash-stack text-success me-1"></i> <?php echo $lang === 'fr' ? 'Montant du Don' : 'Select Donation Amount'; ?>
+                            </label>
+                            
+                            <div class="row g-2 mb-3" id="amountPresets">
+                                <!-- Dynamic Amount Chips Populated by JavaScript -->
+                            </div>
+
+                            <!-- Custom Amount Field -->
+                            <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                                <span class="input-group-text bg-white border-end-0 fw-bold text-primary" id="currencySymbolPrefix">$</span>
+                                <input type="number" id="customAmount" class="form-control border-start-0 ps-0 fw-bold" 
+                                       placeholder="<?php echo $lang === 'fr' ? 'Ou entrez un montant personnalisé' : 'Or enter custom amount'; ?>" 
+                                       min="1" step="any" oninput="onCustomAmountChange(this.value)">
+                            </div>
+                        </div>
+
+                        <!-- Program Designation -->
+                        <div class="mb-4">
+                            <label for="programDesignation" class="form-label fw-bold text-dark small text-uppercase mb-2">
+                                <i class="bi bi-compass text-info me-1"></i> <?php echo $lang === 'fr' ? 'Affectation du Don' : 'Program Designation'; ?>
+                            </label>
+                            <select id="programDesignation" class="form-select form-select-lg rounded-3 border" onchange="updateSummary()">
+                                <option value="general" selected>🌟 <?php echo $lang === 'fr' ? 'Là où le besoin est le plus grand (Fonds Général)' : 'Where Needed Most (General Youth Fund)'; ?></option>
+                                <option value="education">🎓 <?php echo $lang === 'fr' ? 'Bourses d\'Études & Formation VTC' : 'Education & Vocational Scholarships'; ?></option>
+                                <option value="health">🩺 <?php echo $lang === 'fr' ? 'Santé, Nutrition & Soutien Psychosocial' : 'Healthcare, Nutrition & Psychosocial Support'; ?></option>
+                                <option value="economic">💼 <?php echo $lang === 'fr' ? 'Entrepreneuriat des Jeunes & Jeunes Mères' : 'Youth & Teen Mothers Entrepreneurship'; ?></option>
+                                <option value="peace">🕊️ <?php echo $lang === 'fr' ? 'Consolidation de la Paix & Dialogue' : 'Peacebuilding & Community Cohesion'; ?></option>
+                                <option value="sports">🏆 <?php echo $lang === 'fr' ? 'Sports, Karaté & Académie de Football' : 'Sports, Karate Academy & VJN FC'; ?></option>
+                            </select>
+                        </div>
+
+                        <!-- Payment Method Tiles -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark small text-uppercase mb-2">
+                                <i class="bi bi-credit-card text-warning me-1"></i> <?php echo $lang === 'fr' ? 'Mode de Paiement' : 'Payment Method'; ?>
+                            </label>
+
+                            <div class="row g-3">
+                                <!-- MTN MoMo -->
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-white rounded-4 payment-tile active" id="tile_mtn_momo" onclick="selectPaymentMethod('mtn_momo')">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-warning p-2 me-3 text-dark fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-phone-fill fs-5"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold text-dark">MTN Mobile Money</div>
+                                                <div class="small text-muted">Direct MoMoPay (*182#)</div>
+                                            </div>
+                                            <input type="radio" name="payment_method_radio" value="mtn_momo" checked>
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Airtel Money -->
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-white rounded-4 payment-tile" id="tile_airtel_money" onclick="selectPaymentMethod('airtel_money')">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-danger p-2 me-3 text-white fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-broadcast fs-5"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold text-dark">Airtel Money</div>
+                                                <div class="small text-muted">Airtel Rwanda (*500#)</div>
+                                            </div>
+                                            <input type="radio" name="payment_method_radio" value="airtel_money">
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check d-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- PayPal / Credit Card -->
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-white rounded-4 payment-tile" id="tile_paypal" onclick="selectPaymentMethod('paypal')">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-primary p-2 me-3 text-white fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-paypal fs-5"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold text-dark">PayPal / Card</div>
+                                                <div class="small text-muted">International Cards & PayPal</div>
+                                            </div>
+                                            <input type="radio" name="payment_method_radio" value="paypal">
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check d-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bank Transfer -->
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-white rounded-4 payment-tile" id="tile_bank_transfer" onclick="selectPaymentMethod('bank_transfer')">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-secondary p-2 me-3 text-white fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-bank fs-5"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold text-dark">Bank Wire (BK)</div>
+                                                <div class="small text-muted">Bank of Kigali SWIFT Wire</div>
+                                            </div>
+                                            <input type="radio" name="payment_method_radio" value="bank_transfer">
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check d-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Donor Information Fields -->
+                        <div class="border-top pt-4 mb-4">
+                            <h5 class="fw-bold text-dark mb-3"><?php echo $lang === 'fr' ? 'Vos Coordonnées' : 'Donor Information'; ?></h5>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="donorName" class="form-label small fw-semibold text-muted"><?php echo $lang === 'fr' ? 'Nom Complet' : 'Full Name'; ?> *</label>
+                                    <input type="text" id="donorName" class="form-control form-control-lg rounded-3" placeholder="e.g. John Doe / Jeanne Mukamana" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="donorEmail" class="form-label small fw-semibold text-muted"><?php echo $lang === 'fr' ? 'Adresse Email (pour le reçu)' : 'Email Address (for receipt)'; ?> *</label>
+                                    <input type="email" id="donorEmail" class="form-control form-control-lg rounded-3" placeholder="donor@example.com" required>
+                                </div>
+                                <div class="col-12" id="phoneFieldContainer">
+                                    <label for="donorPhone" class="form-label small fw-semibold text-muted" id="phoneLabel">
+                                        <?php echo $lang === 'fr' ? 'Numéro de Téléphone (pour Mobile Money)' : 'Phone Number (for Mobile Money)'; ?> *
+                                    </label>
+                                    <input type="tel" id="donorPhone" class="form-control form-control-lg rounded-3" placeholder="078XXXXXXX / 079XXXXXXX / 072XXXXXXX / +250...">
+                                    <div class="form-text small text-muted"><?php echo $lang === 'fr' ? 'Requis pour les paiements MTN MoMo et Airtel Money.' : 'Required for local Rwandan Mobile Money validation.'; ?></div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="donorMessage" class="form-label small fw-semibold text-muted"><?php echo $lang === 'fr' ? 'Message ou Dédicace (Facultatif)' : 'Dedication or Message (Optional)'; ?></label>
+                                    <textarea id="donorMessage" rows="2" class="form-control rounded-3" placeholder="<?php echo $lang === 'fr' ? 'Laissez un mot d\'encouragement à nos jeunes...' : 'Leave an inspiring note for our students and staff...'; ?>"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="anonymousCheck">
+                                        <label class="form-check-label small text-muted" for="anonymousCheck">
+                                            <?php echo $lang === 'fr' ? 'Faire ce don de manière anonyme' : 'Keep this donation anonymous on public leaderboards'; ?>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submitBtn" class="btn btn-warning btn-lg w-100 rounded-pill py-3 fw-bold text-dark shadow-sm">
+                            <i class="bi bi-heart-fill text-danger me-2"></i>
+                            <span id="submitBtnText"><?php echo $lang === 'fr' ? 'Finaliser Mon Don' : 'Proceed to Complete Donation'; ?></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Sticky Live Summary & Guarantee -->
+            <div class="col-lg-4">
+                <div class="sticky-top" style="top: 2rem;">
+                    <!-- Gift Summary Card -->
+                    <div class="card border-0 shadow-lg rounded-4 p-4 mb-4 bg-white">
+                        <div class="d-flex align-items-center gap-2 mb-3 border-bottom pb-3">
+                            <i class="bi bi-gift-fill text-primary fs-4"></i>
+                            <h5 class="fw-bold mb-0"><?php echo $lang === 'fr' ? 'Récapitulatif de Votre Don' : 'Gift Summary'; ?></h5>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="small text-muted fw-semibold"><?php echo $lang === 'fr' ? 'Montant Choisi' : 'Selected Amount'; ?></div>
+                            <div class="display-6 fw-bold text-primary" id="summaryAmount">$50 USD</div>
+                            <div class="badge bg-primary bg-opacity-10 text-primary fw-semibold rounded-pill px-3 py-1 mt-1" id="summaryFrequency">
+                                One-Time Gift
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="mb-3">
+                            <div class="small text-muted fw-semibold"><?php echo $lang === 'fr' ? 'Affectation' : 'Designation'; ?></div>
+                            <div class="fw-bold text-dark small" id="summaryDesignation">General Youth Fund</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="small text-muted fw-semibold"><?php echo $lang === 'fr' ? 'Moyen de Paiement' : 'Payment Method'; ?></div>
+                            <div class="fw-bold text-dark small" id="summaryPayment">MTN Mobile Money (*182#)</div>
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border small text-muted mb-3" id="summaryImpactBox">
+                            <i class="bi bi-info-circle text-primary me-1"></i>
+                            <span id="summaryImpactText">Covers comprehensive medical checkups and psychosocial counseling for 2 adolescents.</span>
+                        </div>
+
+                        <div class="border-top pt-3 text-center">
+                            <div class="d-flex justify-content-center align-items-center gap-2 text-success small fw-semibold">
+                                <i class="bi bi-shield-lock-fill fs-5"></i>
+                                <span>256-Bit Bank Grade Encryption</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Direct Help Box -->
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-light text-center">
+                        <i class="bi bi-headset fs-2 text-primary mb-2"></i>
+                        <h6 class="fw-bold mb-1"><?php echo $lang === 'fr' ? 'Besoin d\'Assistance ?' : 'Need Donation Support?'; ?></h6>
+                        <p class="small text-muted mb-2"><?php echo $lang === 'fr' ? 'Contactez directement notre service financier.' : 'Reach our finance and administration team directly.'; ?></p>
+                        <a href="tel:+250784847218" class="text-decoration-none fw-bold text-primary small d-block mb-1">
+                            <i class="bi bi-telephone-fill me-1"></i> +250 784 847 218
+                        </a>
+                        <a href="mailto:donate@visionjeunessenouvelle.org.rw" class="text-decoration-none fw-bold text-muted small d-block">
+                            <i class="bi bi-envelope-fill me-1"></i> donate@visionjeunessenouvelle.org.rw
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Success & Receipt Modal -->
+<div class="modal fade" id="donationSuccessModal" tabindex="-1" aria-labelledby="donationModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="modal-header bg-success text-white py-4 border-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-white text-success p-2 d-flex align-items-center justify-content-center shadow" style="width: 50px; height: 50px;">
+                        <i class="bi bi-check-lg fs-2"></i>
+                    </div>
+                    <div>
+                        <h4 class="modal-title fw-bold" id="donationModalLabel"><?php echo $lang === 'fr' ? 'Merci pour Votre Générosité !' : 'Thank You for Your Generosity!'; ?></h4>
+                        <p class="mb-0 small text-white-50"><?php echo $lang === 'fr' ? 'Votre promesse de don a été enregistrée avec succès.' : 'Your donation pledge has been successfully registered.'; ?></p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body p-4 p-md-5 bg-light">
+                <!-- Transaction ID & Payment Steps -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom pb-3 mb-3">
+                        <div>
+                            <span class="small text-muted text-uppercase fw-semibold"><?php echo $lang === 'fr' ? 'Référence de Transaction' : 'Transaction Reference'; ?></span>
+                            <h5 class="fw-bold text-primary mb-0" id="modalTxId">VJN-2026-MOMO-XXXX</h5>
+                        </div>
+                        <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="copyTransactionId()">
+                            <i class="bi bi-clipboard me-1"></i> <span id="copyBtnText"><?php echo $lang === 'fr' ? 'Copier' : 'Copy Ref'; ?></span>
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Payment Specific Box -->
+                    <div id="modalInstructionsBox" class="p-3 bg-light rounded-3 border mb-3">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <div class="row g-2 text-muted small">
+                        <div class="col-sm-6">
+                            <strong><?php echo $lang === 'fr' ? 'Donateur' : 'Donor'; ?>:</strong> <span id="modalDonorName">--</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong><?php echo $lang === 'fr' ? 'Montant' : 'Amount'; ?>:</strong> <span id="modalAmount">--</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong><?php echo $lang === 'fr' ? 'Affectation' : 'Designation'; ?>:</strong> <span id="modalDesignation">--</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong><?php echo $lang === 'fr' ? 'Date' : 'Date'; ?>:</strong> <span id="modalDate"><?php echo date('M d, Y'); ?></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instant Receipt Download Button -->
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <button type="button" class="btn btn-primary rounded-pill px-4 py-3 fw-bold shadow-sm" onclick="downloadReceipt()">
+                        <i class="bi bi-download me-2"></i> <?php echo $lang === 'fr' ? 'Télécharger le Reçu Officiel (HTML)' : 'Download Official Receipt (HTML)'; ?>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-3" data-bs-dismiss="modal">
+                        <?php echo $lang === 'fr' ? 'Fermer' : 'Close & Continue'; ?>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// State
+let currentCurrency = 'USD';
+let currentFrequency = 'one_time';
+let currentAmount = 50;
+let currentMethod = 'mtn_momo';
+let lastResponseData = null;
+
+const presetsByCurrency = {
+    USD: [10, 25, 50, 100, 250, 500],
+    RWF: [5000, 15000, 30000, 65000, 130000, 300000],
+    EUR: [10, 25, 50, 100, 200, 450]
+};
+
+const currencySymbols = {
+    USD: '$',
+    RWF: 'Frw ',
+    EUR: '€'
+};
+
+const methodNames = {
+    mtn_momo: 'MTN Mobile Money (*182#)',
+    airtel_money: 'Airtel Money Rwanda (*500#)',
+    paypal: 'PayPal / Debit & Credit Card',
+    bank_transfer: 'Bank Transfer (Bank of Kigali)'
+};
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    renderPresets();
+    updateSummary();
+});
+
+function setCurrency(curr) {
+    currentCurrency = curr;
+    document.querySelectorAll('.currency-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.currency === curr);
+    });
+    document.getElementById('currencySymbolPrefix').innerText = currencySymbols[curr];
+    currentAmount = presetsByCurrency[curr][2]; // default middle preset
+    document.getElementById('customAmount').value = '';
+    renderPresets();
+    updateSummary();
+}
+
+function setFrequency(freq) {
+    currentFrequency = freq;
+    document.querySelectorAll('.frequency-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.freq === freq);
+    });
+    updateSummary();
+}
+
+function selectPreset(amount) {
+    currentAmount = amount;
+    document.getElementById('customAmount').value = '';
+    renderPresets();
+    updateSummary();
+}
+
+function onCustomAmountChange(val) {
+    const parsed = parseFloat(val);
+    if (!isNaN(parsed) && parsed > 0) {
+        currentAmount = parsed;
+        document.querySelectorAll('.donation-chip').forEach(c => c.classList.remove('active'));
+    }
+    updateSummary();
+}
+
+function renderPresets() {
+    const container = document.getElementById('amountPresets');
+    container.innerHTML = '';
+    const presets = presetsByCurrency[currentCurrency];
+    presets.forEach(amt => {
+        const col = document.createElement('div');
+        col.className = 'col-4 col-md-2';
+        const isActive = (currentAmount === amt && !document.getElementById('customAmount').value);
+        col.innerHTML = `
+            <div class="donation-chip rounded-3 py-3 text-center ${isActive ? 'active' : ''}" onclick="selectPreset(${amt})">
+                <span class="small fw-semibold text-muted d-block">${currencySymbols[currentCurrency]}</span>
+                <span class="fs-5 fw-bold">${amt.toLocaleString()}</span>
+            </div>
+        `;
+        container.appendChild(col);
+    });
+}
+
+function selectPaymentMethod(method) {
+    currentMethod = method;
+    document.querySelectorAll('.payment-tile').forEach(tile => {
+        const isSelected = tile.id === 'tile_' + method;
+        tile.classList.toggle('active', isSelected);
+        const checkIcon = tile.querySelector('.payment-check');
+        if (checkIcon) {
+            checkIcon.classList.toggle('d-none', !isSelected);
+        }
+        const radio = tile.querySelector('input[type="radio"]');
+        if (radio) {
+            radio.checked = isSelected;
+        }
+    });
+
+    // Update phone requirement
+    const phoneContainer = document.getElementById('phoneFieldContainer');
+    const phoneLabel = document.getElementById('phoneLabel');
+    const phoneInput = document.getElementById('donorPhone');
+    if (method === 'mtn_momo' || method === 'airtel_money') {
+        phoneLabel.innerText = "Phone Number (for Mobile Money verification) *";
+        phoneInput.required = true;
+    } else {
+        phoneLabel.innerText = "Phone Number (Optional)";
+        phoneInput.required = false;
+    }
+
+    updateSummary();
+}
+
+function updateSummary() {
+    const symbol = currencySymbols[currentCurrency];
+    document.getElementById('summaryAmount').innerText = symbol + currentAmount.toLocaleString() + ' ' + currentCurrency;
+    
+    const freqLabels = { one_time: 'One-Time Gift', monthly: 'Monthly Supporter', annual: 'Annual Patron' };
+    document.getElementById('summaryFrequency').innerText = freqLabels[currentFrequency];
+
+    const designationSelect = document.getElementById('programDesignation');
+    const selectedOptionText = designationSelect.options[designationSelect.selectedIndex].text.replace(/^[^\s]+\s/, '');
+    document.getElementById('summaryDesignation').innerText = selectedOptionText;
+
+    document.getElementById('summaryPayment').innerText = methodNames[currentMethod];
+
+    // Impact text generator
+    const impactText = document.getElementById('summaryImpactText');
+    if (currentCurrency === 'USD') {
+        if (currentAmount < 30) impactText.innerText = "Provides essential school uniforms, notebooks, and writing materials for 1 student.";
+        else if (currentAmount < 75) impactText.innerText = "Covers comprehensive healthcare, diagnostic screenings, and counseling for 2 adolescents.";
+        else if (currentAmount < 150) impactText.innerText = "Equips a technical graduate with professional mechanic, carpentry, or tailoring starter toolkits.";
+        else impactText.innerText = "Funds a full semester scholarship including tuition, certifications, and hands-on workshop training.";
+    } else if (currentCurrency === 'RWF') {
+        if (currentAmount < 35000) impactText.innerText = "Fournit des fournitures scolaires complètes pour 1 élève vulnérable.";
+        else if (currentAmount < 100000) impactText.innerText = "Finance les soins médicaux et les examens de santé pour 2 jeunes.";
+        else if (currentAmount < 200000) impactText.innerText = "Finance une trousse professionnelle complète d'outillage pour un diplômé du VTC.";
+        else impactText.innerText = "Finance une bourse d'études complète de formation technique au Collège VJN.";
+    } else {
+        impactText.innerText = "Directly empowers youth with vocational skills, healthcare, and education in Rwanda.";
+    }
+}
+
+async function handleDonationSubmit(e) {
+    e.preventDefault();
+    
+    const donorName = document.getElementById('donorName').value.trim();
+    const donorEmail = document.getElementById('donorEmail').value.trim();
+    const donorPhone = document.getElementById('donorPhone').value.trim();
+    const donorMessage = document.getElementById('donorMessage').value.trim();
+    const designation = document.getElementById('programDesignation').value;
+
+    if (!donorName || !donorEmail) {
+        alert('Please fill in your name and email address.');
+        return;
+    }
+
+    if ((currentMethod === 'mtn_momo' || currentMethod === 'airtel_money') && !donorPhone) {
+        alert('Please enter your mobile phone number for Mobile Money processing.');
+        return;
+    }
+
+    const submitBtn = document.getElementById('submitBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
+    submitBtn.disabled = true;
+    submitBtnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing Donation...';
+
+    const payload = {
+        donor_name: donorName,
+        donor_email: donorEmail,
+        donor_phone: donorPhone,
+        amount: currentAmount,
+        currency: currentCurrency,
+        type: currentFrequency,
+        designation: designation,
+        payment_method: currentMethod,
+        message: donorMessage
+    };
+
+    try {
+        const res = await fetch('<?php echo url("api/donate"); ?>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            lastResponseData = data;
+            
+            // Populate Modal
+            document.getElementById('modalTxId').innerText = data.transaction_id;
+            document.getElementById('modalDonorName').innerText = data.donor_name;
+            document.getElementById('modalAmount').innerText = currencySymbols[data.currency] + data.amount.toLocaleString() + ' ' + data.currency;
+            document.getElementById('modalDesignation').innerText = data.designation.toUpperCase();
+            
+            // Populate Instructions
+            const instBox = document.getElementById('modalInstructionsBox');
+            if (data.instructions && data.instructions.steps) {
+                let html = `<h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle text-primary me-1"></i> ${data.instructions.title}</h6>`;
+                if (data.instructions.ussd_code) {
+                    html += `
+                        <div class="p-2 mb-3 bg-warning bg-opacity-25 rounded-3 border border-warning text-center">
+                            <span class="small text-muted d-block">USSD MoMo Code:</span>
+                            <span class="h4 fw-bold font-monospace text-dark">${data.instructions.ussd_code}</span>
+                        </div>
+                    `;
+                }
+                html += `<ol class="small mb-0 ps-3">`;
+                data.instructions.steps.forEach(step => {
+                    html += `<li class="mb-1">${step}</li>`;
+                });
+                html += `</ol>`;
+                instBox.innerHTML = html;
+            }
+
+            // Show Bootstrap Modal
+            const modal = new bootstrap.Modal(document.getElementById('donationSuccessModal'));
+            modal.show();
+
+            // Reset form
+            document.getElementById('donationForm').reset();
+            currentAmount = presetsByCurrency[currentCurrency][2];
+            renderPresets();
+            updateSummary();
+        } else {
+            alert('Error: ' + (data.error || 'Failed to process donation'));
+        }
+    } catch (err) {
+        console.error(err);
+        alert('An unexpected network error occurred. Please try again.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtnText.innerText = 'Proceed to Complete Donation';
+    }
+}
+
+function copyTransactionId() {
+    if (!lastResponseData) return;
+    navigator.clipboard.writeText(lastResponseData.transaction_id).then(() => {
+        document.getElementById('copyBtnText').innerText = 'Copied!';
+        setTimeout(() => {
+            document.getElementById('copyBtnText').innerText = 'Copy Ref';
+        }, 2000);
+    });
+}
+
+function downloadReceipt() {
+    if (!lastResponseData) return;
+
+    const receiptHtml = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Official Donation Receipt - Vision Jeunesse Nouvelle</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #2d3748; padding: 40px; background: #f8fafc; }
+        .receipt-container { max-width: 650px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .header { text-align: center; border-bottom: 2px solid #0d6efd; padding-bottom: 20px; margin-bottom: 25px; }
+        .header h1 { color: #0d6efd; margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
+        .header p { color: #718096; margin: 5px 0 0 0; font-size: 13px; }
+        .status-badge { background: #dcfce7; color: #15803d; padding: 6px 16px; border-radius: 20px; font-weight: bold; display: inline-block; font-size: 13px; margin-bottom: 20px; }
+        .table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .table th, .table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #edf2f7; font-size: 14px; }
+        .table th { color: #718096; font-weight: 600; width: 40%; }
+        .table td { color: #1a202c; font-weight: bold; }
+        .amount-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 25px; }
+        .amount-box .amount { font-size: 28px; font-weight: 800; color: #0d6efd; }
+        .footer { text-align: center; font-size: 12px; color: #a0aec0; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="receipt-container">
+        <div class="header">
+            <h1>Vision Jeunesse Nouvelle</h1>
+            <p>Rubavu District, Gisenyi Sector, Western Province, Rwanda</p>
+            <p>Official Registered NGO & Youth Empowerment Foundation</p>
+        </div>
+
+        <div style="text-align: center;">
+            <div class="status-badge">✓ DONATION PLEDGE REGISTERED</div>
+        </div>
+
+        <div class="amount-box">
+            <div style="font-size: 12px; color: #64748b; text-transform: uppercase;">Total Donated Amount</div>
+            <div class="amount">${currencySymbols[lastResponseData.currency]}${lastResponseData.amount.toLocaleString()} ${lastResponseData.currency}</div>
+        </div>
+
+        <table class="table">
+            <tr><th>Receipt Reference:</th><td>${lastResponseData.transaction_id}</td></tr>
+            <tr><th>Donor Name:</th><td>${lastResponseData.donor_name}</td></tr>
+            <tr><th>Donor Email:</th><td>${lastResponseData.donor_email}</td></tr>
+            <tr><th>Payment Method:</th><td>${methodNames[lastResponseData.payment_method]}</td></tr>
+            <tr><th>Frequency:</th><td>${lastResponseData.donation_type.replace('_', ' ').toUpperCase()}</td></tr>
+            <tr><th>Designation:</th><td>${lastResponseData.designation.toUpperCase()}</td></tr>
+            <tr><th>Date Issued:</th><td>${lastResponseData.created_at}</td></tr>
+        </table>
+
+        <div class="footer">
+            <p>Thank you for empowering the youth of Rwanda. Your contribution creates sustainable opportunities.</p>
+            <p>Contact: donate@visionjeunessenouvelle.org.rw | Tel: +250 784 847 218</p>
+        </div>
+    </div>
+</body>
+</html>
+    `;
+
+    const blob = new Blob([receiptHtml], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `VJN_Donation_Receipt_${lastResponseData.transaction_id}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+</script>
+
+<?php require_once INCLUDES_DIR . '/footer.php'; ?>
