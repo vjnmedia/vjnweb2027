@@ -76,8 +76,15 @@ $todayFormatted = $isFr
     ? date('l, d F Y') 
     : date('l, F j, Y');
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('news', $pageTitle, $pageDescription, $canonicalUrl);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
+
+// Editable copy — Admin → Pages → News
+$newsMasthead = page_section('news', 'masthead');
+$newsTrending = page_section('news', 'trending_heading');
+$newsDispatches = page_section('news', 'photo_dispatches');
+$newsNewsletter = page_section('news', 'newsletter');
 ?>
 
 <div class="magazine-newsroom">
@@ -149,15 +156,17 @@ require_once INCLUDES_DIR . '/navbar.php';
 
             <div class="mag-masthead__title-wrap">
                 <span class="mag-masthead__edition">
-                    <?php echo $isFr ? 'La Tribune Officielle de la Jeunesse' : 'The Official Youth Gazette & Newsroom'; ?>
+                    <?php echo $isFr
+                        ? e($newsMasthead['eyebrow_fr'] ?? $newsMasthead['eyebrow'] ?? 'La Tribune Officielle de la Jeunesse')
+                        : e($newsMasthead['eyebrow'] ?? 'The Official Youth Gazette & Newsroom'); ?>
                 </span>
                 <h1 class="mag-masthead__title">
                     VISION JEUNESSE <span style="color: var(--mag-primary);">MAGAZINE</span>
                 </h1>
                 <p class="mag-masthead__tagline mb-0">
-                    <?php echo $isFr 
-                        ? 'Éducation • Métiers • Cohésion Sociale • Sports & Culture • Récits de Transformation' 
-                        : 'Education • Vocational Skills • Social Cohesion • Sports & Arts • Impact Stories'; ?>
+                    <?php echo $isFr
+                        ? e($newsMasthead['heading_fr'] ?? $newsMasthead['heading'] ?? 'Éducation • Métiers • Cohésion Sociale • Sports & Culture • Récits de Transformation')
+                        : e($newsMasthead['heading'] ?? 'Education • Vocational Skills • Social Cohesion • Sports & Arts • Impact Stories'); ?>
                 </p>
             </div>
         </div>
@@ -281,7 +290,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <i class="bi <?php echo attr($cat['icon']); ?>"></i>
                         <?php endif; ?>
                         <span><?php echo e($cat['name']); ?></span>
-                        <span class="mag-pill-count"><?php echo (int)$cat['article_count']; ?></span>
+                        <span class="mag-pill-count"><?php echo (int)($cat['article_count'] ?? 0); ?></span>
                     </a>
                     <?php endforeach; ?>
                 </div>
@@ -478,16 +487,21 @@ require_once INCLUDES_DIR . '/navbar.php';
     </main>
 
     <!-- ── 6. TRENDING / EDITOR'S PICKS SPOTLIGHT ── -->
-    <?php if (!empty($trendingArticles)): ?>
+    <?php if (!empty($trendingArticles) && !page_section_hidden('news', 'trending_heading')): ?>
     <section class="mag-trending-section">
         <div class="container">
             <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary">
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">
-                        <i class="bi bi-fire me-1 text-danger"></i> <?php echo $isFr ? 'À la Une' : 'Trending Now'; ?>
+                        <i class="bi bi-fire me-1 text-danger"></i>
+                        <?php echo $isFr
+                            ? e($newsTrending['eyebrow_fr'] ?? $newsTrending['eyebrow'] ?? 'À la Une')
+                            : e($newsTrending['eyebrow'] ?? 'Trending Now'); ?>
                     </span>
                     <h2 class="h4 fw-bold mb-0 text-white">
-                        <?php echo $isFr ? 'Les Incontournables de la Rédaction' : 'Editor’s Essential Picks'; ?>
+                        <?php echo $isFr
+                            ? e($newsTrending['heading_fr'] ?? $newsTrending['heading'] ?? 'Les Incontournables de la Rédaction')
+                            : e($newsTrending['heading'] ?? "Editor's Essential Picks"); ?>
                     </h2>
                 </div>
                 <span class="text-white-50 small d-none d-md-inline">
@@ -531,17 +545,26 @@ require_once INCLUDES_DIR . '/navbar.php';
             <div class="row g-5 align-items-center">
                 <!-- Left: Photo highlights -->
                 <div class="col-lg-6">
+                    <?php if (!page_section_hidden('news', 'photo_dispatches')): ?>
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <span class="badge bg-primary text-white rounded-pill px-3 py-1" style="font-size: 11px;">
-                            <i class="bi bi-camera-fill me-1"></i> <?php echo $isFr ? 'Galerie Reportage' : 'Field Dispatches'; ?>
+                            <i class="bi bi-camera-fill me-1"></i>
+                            <?php echo $isFr
+                                ? e($newsDispatches['eyebrow_fr'] ?? $newsDispatches['eyebrow'] ?? 'Galerie Reportage')
+                                : e($newsDispatches['eyebrow'] ?? 'Field Dispatches'); ?>
                         </span>
-                        <h3 class="h4 fw-bold mb-0 text-dark"><?php echo $isFr ? 'Moments Forts en Images' : 'Moments in the Field'; ?></h3>
+                        <h3 class="h4 fw-bold mb-0 text-dark">
+                            <?php echo $isFr
+                                ? e($newsDispatches['heading_fr'] ?? $newsDispatches['heading'] ?? 'Moments Forts en Images')
+                                : e($newsDispatches['heading'] ?? 'Moments in the Field'); ?>
+                        </h3>
                     </div>
-                    <p class="text-muted small mb-4">
+                    <div class="text-muted small mb-4">
                         <?php echo $isFr
-                            ? 'Immersion au cœur des ateliers d\'apprentissage, tournois sportifs et activités de la Colonie de Vacances à Rubavu.'
-                            : 'Authentic captures from our vocational classrooms, sports tournaments, and holiday camp programs in Rubavu.'; ?>
-                    </p>
+                            ? ($newsDispatches['body_html_fr'] ?? $newsDispatches['body_html'] ?? "<p>Immersion au cœur des ateliers d'apprentissage, tournois sportifs et activités de la Colonie de Vacances à Rubavu.</p>")
+                            : ($newsDispatches['body_html'] ?? '<p>Authentic captures from our vocational classrooms, sports tournaments, and holiday camp programs in Rubavu.</p>'); ?>
+                    </div>
+                    <?php endif; ?>
 
                     <div class="row g-2">
                         <div class="col-6">
@@ -580,17 +603,24 @@ require_once INCLUDES_DIR . '/navbar.php';
                     <div class="mag-newsletter-box">
                         <div class="mag-newsletter-box__pattern"></div>
                         <div class="position-relative" style="z-index: 2;">
+                            <?php if (!page_section_hidden('news', 'newsletter')): ?>
                             <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-3" style="font-size: 11px;">
-                                <i class="bi bi-envelope-paper-fill me-1"></i> <?php echo $isFr ? 'Abonnement Gazette' : 'VJN Dispatch'; ?>
+                                <i class="bi bi-envelope-paper-fill me-1"></i>
+                                <?php echo $isFr
+                                    ? e($newsNewsletter['eyebrow_fr'] ?? $newsNewsletter['eyebrow'] ?? 'Abonnement Gazette')
+                                    : e($newsNewsletter['eyebrow'] ?? 'VJN Dispatch'); ?>
                             </span>
                             <h3 class="h3 fw-bold mb-2 text-white">
-                                <?php echo $isFr ? 'Recevez le Magazine dans votre Boîte Mail' : 'Stay Informed with the Youth Dispatch'; ?>
-                            </h3>
-                            <p class="text-white-50 small mb-4">
                                 <?php echo $isFr
-                                    ? 'Inscrivez-vous à notre synthèse mensuelle pour découvrir nos réussites, nos publications de recherche et les opportunités pour les jeunes.'
-                                    : 'Subscribe to our monthly editorial briefing for inspiring stories, research publications, and upcoming community initiatives.'; ?>
-                            </p>
+                                    ? e($newsNewsletter['heading_fr'] ?? $newsNewsletter['heading'] ?? 'Recevez le Magazine dans votre Boîte Mail')
+                                    : e($newsNewsletter['heading'] ?? 'Stay Informed with the Youth Dispatch'); ?>
+                            </h3>
+                            <div class="text-white-50 small mb-4">
+                                <?php echo $isFr
+                                    ? ($newsNewsletter['body_html_fr'] ?? $newsNewsletter['body_html'] ?? '<p>Inscrivez-vous à notre synthèse mensuelle pour découvrir nos réussites, nos publications de recherche et les opportunités pour les jeunes.</p>')
+                                    : ($newsNewsletter['body_html'] ?? '<p>Subscribe to our monthly editorial briefing for inspiring stories, research publications, and upcoming community initiatives.</p>'); ?>
+                            </div>
+                            <?php endif; ?>
 
                             <form action="<?php echo url('api/newsletter'); ?>" method="POST" class="d-flex flex-column flex-sm-row gap-2">
                                 <?php echo csrfField(); ?>

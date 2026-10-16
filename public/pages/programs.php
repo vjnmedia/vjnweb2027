@@ -20,6 +20,11 @@ $pageDescription = $isFr
 // Fetch dynamic programs from database
 $programs = ProgramRepository::getAllPublished();
 
+// Editable copy — Admin → Pages → Programs
+$programsHero = page_section('programs', 'hero');
+$programsIntro = page_section('programs', 'introduction');
+$programsCta = page_section('programs', 'cta');
+
 // Split into featured spotlight and full list
 $featuredProgram = null;
 foreach ($programs as $p) {
@@ -32,6 +37,7 @@ if (!$featuredProgram && !empty($programs)) {
     $featuredProgram = $programs[0];
 }
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('programs', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
 ?>
@@ -104,6 +110,7 @@ require_once INCLUDES_DIR . '/navbar.php';
 </style>
 
 <!-- 1. Hero Introduction -->
+<?php if (!page_section_hidden('programs', 'hero')): ?>
 <section class="programs-hero-banner py-5">
     <div class="programs-pattern-overlay"></div>
     <div class="container position-relative py-lg-5 my-3" style="z-index: 2;">
@@ -117,27 +124,34 @@ require_once INCLUDES_DIR . '/navbar.php';
         <div class="row align-items-center g-5">
             <div class="col-lg-8">
                 <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold shadow-sm mb-3">
-                    <i class="bi bi-layers-fill me-1"></i> <?php echo $isFr ? 'Cadre d\'Intervention Holistique' : '5 Comprehensive Focus Pillars'; ?>
+                    <i class="bi bi-layers-fill me-1"></i>
+                    <?php echo $isFr
+                        ? e($programsHero['eyebrow_fr'] ?? $programsHero['eyebrow'] ?? "Cadre d'Intervention Holistique")
+                        : e($programsHero['eyebrow'] ?? '5 Comprehensive Focus Pillars'); ?>
                 </span>
 
                 <h1 class="display-3 fw-bold mb-4 text-white lh-sm">
-                    <?php echo $isFr 
-                        ? 'Nos <span class="text-warning">Programmes</span> d\'Autonomisation' 
-                        : 'Our Strategic <span class="text-warning">Programs</span>'; ?>
+                    <?php echo $isFr
+                        ? e($programsHero['heading_fr'] ?? $programsHero['heading'] ?? "Nos Programmes d'Autonomisation")
+                        : e($programsHero['heading'] ?? 'Our Strategic Programs'); ?>
                 </h1>
 
                 <p class="lead text-white-50 mb-4 fs-5 pe-lg-4 lh-base">
                     <?php echo $isFr
-                        ? 'À travers nos cinq programmes majeurs, Vision Jeunesse Nouvelle développe les talents, les capacités techniques, les valeurs civiques et les opportunités économiques des jeunes rwandais pour bâtir une société autonome et pacifique.'
-                        : 'Vision Jeunesse Nouvelle empowers young Rwandans through five integrated pillars—transforming untapped potential into marketable vocational mastery, athletic excellence, civic dialogue, cooperative enterprise, and healthy living.'; ?>
+                        ? e($programsHero['description_fr'] ?? $programsHero['description'] ?? 'À travers nos cinq programmes majeurs, Vision Jeunesse Nouvelle développe les talents, les capacités techniques, les valeurs civiques et les opportunités économiques des jeunes rwandais pour bâtir une société autonome et pacifique.')
+                        : e($programsHero['description'] ?? 'Vision Jeunesse Nouvelle empowers young Rwandans through five integrated pillars—transforming untapped potential into marketable vocational mastery, athletic excellence, civic dialogue, cooperative enterprise, and healthy living.'); ?>
                 </p>
 
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="#all-programs" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-4 shadow">
-                        <i class="bi bi-grid-3x3-gap-fill me-2"></i><?php echo $isFr ? 'Explorer les 5 Programmes' : 'Explore All 5 Programs'; ?>
+                    <a href="<?php echo attr($programsHero['primary_url'] ?? '#all-programs'); ?>" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-4 shadow">
+                        <i class="bi bi-grid-3x3-gap-fill me-2"></i><?php echo $isFr
+                            ? e($programsHero['primary_text_fr'] ?? $programsHero['primary_text'] ?? 'Explorer les 5 Programmes')
+                            : e($programsHero['primary_text'] ?? 'Explore All 5 Programs'); ?>
                     </a>
-                    <a href="<?php echo url('publications'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
-                        <i class="bi bi-file-earmark-pdf me-2"></i><?php echo $isFr ? 'Bibliothèque de Documents' : 'Document Library'; ?>
+                    <a href="<?php echo url($programsHero['secondary_url'] ?? 'publications'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
+                        <i class="bi bi-file-earmark-pdf me-2"></i><?php echo $isFr
+                            ? e($programsHero['secondary_text_fr'] ?? $programsHero['secondary_text'] ?? 'Bibliothèque de Documents')
+                            : e($programsHero['secondary_text'] ?? 'Document Library'); ?>
                     </a>
                 </div>
             </div>
@@ -149,7 +163,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                             <i class="bi bi-award-fill"></i>
                         </div>
                         <div>
-                            <div class="h4 fw-bold text-white mb-0">5 Pillars</div>
+                            <div class="h4 fw-bold text-white mb-0"><?php echo $isFr ? '5 Piliers' : '5 Pillars'; ?></div>
                             <small class="text-white-50"><?php echo $isFr ? 'Domaines d\'Action' : 'Core Disciplines'; ?></small>
                         </div>
                     </div>
@@ -164,23 +178,31 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- 2. Main Programs Editorial Section -->
 <section class="py-5 bg-light" id="all-programs">
     <div class="container py-lg-4">
+        <?php if (!page_section_hidden('programs', 'introduction')): ?>
         <div class="text-center max-w-700 mx-auto mb-5">
             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-2">
-                <i class="bi bi-compass me-1"></i> <?php echo $isFr ? 'Nos Domaines d\'Action' : 'Core Areas of Intervention'; ?>
+                <i class="bi bi-compass me-1"></i>
+                <?php echo $isFr
+                    ? e($programsIntro['eyebrow_fr'] ?? $programsIntro['eyebrow'] ?? "Nos Domaines d'Action")
+                    : e($programsIntro['eyebrow'] ?? 'Core Areas of Intervention'); ?>
             </span>
             <h2 class="display-5 fw-bold text-dark mb-3">
-                <?php echo $isFr ? 'Découvrez Nos 5 Programmes d\'Impact' : 'Explore Our 5 Signature Programs'; ?>
-            </h2>
-            <p class="text-muted fs-5">
                 <?php echo $isFr
-                    ? 'Chaque programme répond aux besoins spécifiques de la jeunesse rwandaise avec des activités concrètes et des résultats mesurables.'
-                    : 'Each program is custom-tailored to equip Rwandan youth with dignity, resilience, and lifelong self-reliance.'; ?>
-            </p>
+                    ? e($programsIntro['heading_fr'] ?? $programsIntro['heading'] ?? "Découvrez Nos 5 Programmes d'Impact")
+                    : e($programsIntro['heading'] ?? 'Explore Our 5 Signature Programs'); ?>
+            </h2>
+            <div class="text-muted fs-5">
+                <?php echo $isFr
+                    ? ($programsIntro['body_html_fr'] ?? $programsIntro['body_html'] ?? '<p>Chaque programme répond aux besoins spécifiques de la jeunesse rwandaise avec des activités concrètes et des résultats mesurables.</p>')
+                    : ($programsIntro['body_html'] ?? '<p>Each program is custom-tailored to equip Rwandan youth with dignity, resilience, and lifelong self-reliance.</p>'); ?>
+            </div>
         </div>
+        <?php endif; ?>
 
         <!-- Loop Over the 5 Programs with Rich Editorial Layout -->
         <?php foreach ($programs as $index => $program): 
@@ -201,7 +223,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <img src="<?php echo $imageSrc; ?>" alt="<?php echo attr($program['title']); ?>" loading="lazy">
                         <div class="position-absolute top-0 start-0 m-3">
                             <span class="badge bg-primary text-white fw-bold rounded-pill px-3 py-2 shadow-sm">
-                                <i class="bi <?php echo $program['icon'] ?: 'bi-star'; ?> me-1"></i> Program 0<?php echo $index + 1; ?>
+                                <i class="bi <?php echo $program['icon'] ?: 'bi-star'; ?> me-1"></i> <?php echo $isFr ? 'Programme' : 'Program'; ?> 0<?php echo $index + 1; ?>
                             </span>
                         </div>
                     </div>
@@ -270,32 +292,41 @@ require_once INCLUDES_DIR . '/navbar.php';
 </section>
 
 <!-- 3. High Impact Call to Action -->
+<?php if (!page_section_hidden('programs', 'cta')): ?>
 <section class="py-5 bg-primary text-white position-relative overflow-hidden">
     <div class="container position-relative py-lg-3 text-center" style="z-index: 2;">
         <div class="max-w-700 mx-auto">
             <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
-                <i class="bi bi-hand-thumbs-up-fill me-1"></i> <?php echo $isFr ? 'Partenariats & Soutien' : 'Partner with Our Programs'; ?>
+                <i class="bi bi-hand-thumbs-up-fill me-1"></i>
+                <?php echo $isFr
+                    ? e($programsCta['label_fr'] ?? $programsCta['label'] ?? 'Partenariats & Soutien')
+                    : e($programsCta['label'] ?? 'Partner with Our Programs'); ?>
             </span>
             <h2 class="display-5 fw-bold mb-3 text-white">
-                <?php echo $isFr 
-                    ? 'Investissez dans l\'Avenir de la Jeunesse au Rwanda' 
-                    : 'Invest in the Future of Rwanda’s Youth'; ?>
+                <?php echo $isFr
+                    ? e($programsCta['heading_fr'] ?? $programsCta['heading'] ?? "Investissez dans l'Avenir de la Jeunesse au Rwanda")
+                    : e($programsCta['heading'] ?? "Invest in the Future of Rwanda's Youth"); ?>
             </h2>
             <p class="lead text-white-50 mb-4 fs-5">
                 <?php echo $isFr
-                    ? 'Chaque contribution finance directement des kits d\'outils professionnels, des ateliers de consolidation de la paix et des soins de santé essentiels pour les jeunes vulnérables.'
-                    : 'Support vocational scholarships, sports gear, health checkups, and peace camps that directly empower vulnerable adolescents.'; ?>
+                    ? e($programsCta['description_fr'] ?? $programsCta['description'] ?? "Chaque contribution finance directement des kits d'outils professionnels, des ateliers de consolidation de la paix et des soins de santé essentiels pour les jeunes vulnérables.")
+                    : e($programsCta['description'] ?? 'Support vocational scholarships, sports gear, health checkups, and peace camps that directly empower vulnerable adolescents.'); ?>
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-3">
-                <a href="<?php echo url('donate'); ?>" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-5 shadow">
-                    <i class="bi bi-heart-fill text-danger me-2"></i><?php echo $isFr ? 'Faire un Don' : 'Donate Now'; ?>
+                <a href="<?php echo url($programsCta['primary_url'] ?? 'donate'); ?>" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-5 shadow">
+                    <i class="bi bi-heart-fill text-danger me-2"></i><?php echo $isFr
+                        ? e($programsCta['primary_text_fr'] ?? $programsCta['primary_text'] ?? 'Faire un Don')
+                        : e($programsCta['primary_text'] ?? 'Donate Now'); ?>
                 </a>
-                <a href="<?php echo url('contact'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
-                    <i class="bi bi-envelope-fill me-2"></i><?php echo $isFr ? 'Devenir Partenaire' : 'Partner With Us'; ?>
+                <a href="<?php echo url($programsCta['secondary_url'] ?? 'contact'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
+                    <i class="bi bi-envelope-fill me-2"></i><?php echo $isFr
+                        ? e($programsCta['secondary_text_fr'] ?? $programsCta['secondary_text'] ?? 'Devenir Partenaire')
+                        : e($programsCta['secondary_text'] ?? 'Partner With Us'); ?>
                 </a>
             </div>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <?php require_once INCLUDES_DIR . '/footer.php'; ?>
