@@ -14,6 +14,20 @@ $pageDescription = $lang === 'fr'
 
 $stats = DonationRepository::getStats();
 
+// Contact details are the single source of truth in Admin → Settings →
+// Contact (this page used to hardcode its own copy with a different email
+// than contact.php — fixed).
+$donateSupportPhone = getSetting('contact_phone', '+250 784 847 218');
+$donateSupportEmail = getSetting('contact_email_donations', getSetting('contact_email_general', 'info@visionjeunessenouvelle.org.rw'));
+$donateAddress = getSetting('contact_address', 'Western Province, Rubavu District, Gisenyi Sector, Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach');
+
+// Editable copy — Admin → Pages → Donate
+$donateHero = page_section('donate', 'hero');
+$donateHeroStats = page_section('donate', 'hero_stats');
+$donateHeroStatsRows = $donateHeroStats ? PageSectionRepository::getStats($donateHeroStats['_id']) : [];
+$donateTiersIntro = page_section('donate', 'tiers_intro');
+
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('donate', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
 ?>
@@ -64,21 +78,27 @@ require_once INCLUDES_DIR . '/navbar.php';
 </style>
 
 <!-- Hero Section -->
+<?php if (!page_section_hidden('donate', 'hero')): ?>
 <section class="text-white py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #0d47a1 0%, #1565c0 50%, #00897b 100%);">
     <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
     <div class="container position-relative py-4" style="z-index: 2;">
         <div class="row align-items-center g-4">
             <div class="col-lg-7">
                 <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
-                    <i class="bi bi-heart-fill text-danger me-1"></i> <?php echo $lang === 'fr' ? 'Chaque Don Compte' : 'Every Gift Changes Lives'; ?>
+                    <i class="bi bi-heart-fill text-danger me-1"></i>
+                    <?php echo $lang === 'fr'
+                        ? e($donateHero['eyebrow_fr'] ?? $donateHero['eyebrow'] ?? 'Chaque Don Compte')
+                        : e($donateHero['eyebrow'] ?? 'Every Gift Changes Lives'); ?>
                 </span>
                 <h1 class="display-4 fw-bold mb-3">
-                    <?php echo $lang === 'fr' ? 'Investissez dans l\'Avenir de la Jeunesse' : 'Invest in the Future of Rwandan Youth'; ?>
+                    <?php echo $lang === 'fr'
+                        ? e($donateHero['heading_fr'] ?? $donateHero['heading'] ?? "Investissez dans l'Avenir de la Jeunesse")
+                        : e($donateHero['heading'] ?? 'Invest in the Future of Rwandan Youth'); ?>
                 </h1>
                 <p class="lead text-white-50 mb-4">
                     <?php echo $lang === 'fr'
-                        ? 'Votre contribution offre des bourses d\'études techniques, des soins médicaux et des kits d\'outils professionnels pour aider les jeunes vulnérables à devenir autonomes.'
-                        : 'Your generous contribution provides vocational scholarships, healthcare, and starter toolkits to help vulnerable youth transition from poverty to financial independence.'; ?>
+                        ? e($donateHero['description_fr'] ?? $donateHero['description'] ?? "Votre contribution offre des bourses d'études techniques, des soins médicaux et des kits d'outils professionnels pour aider les jeunes vulnérables à devenir autonomes.")
+                        : e($donateHero['description'] ?? 'Your generous contribution provides vocational scholarships, healthcare, and starter toolkits to help vulnerable youth transition from poverty to financial independence.'); ?>
                 </p>
                 <div class="d-flex flex-wrap gap-4 text-white-50 small">
                     <div class="d-flex align-items-center">
@@ -97,18 +117,20 @@ require_once INCLUDES_DIR . '/navbar.php';
             </div>
             <div class="col-lg-5">
                 <div class="row g-3">
+                    <?php
+                    $donateStatsToShow = $donateHeroStatsRows ?: [
+                        ['number' => '1,250+', 'label' => 'Youth Empowered', 'label_fr' => 'Bénéficiaires Soutenus'],
+                        ['number' => '100%', 'label' => 'Direct Impact', 'label_fr' => 'Affectation Directe'],
+                    ];
+                    $donateStatColors = ['white', 'warning'];
+                    foreach ($donateStatsToShow as $dsIdx => $dStat): ?>
                     <div class="col-6">
                         <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 text-center">
-                            <div class="display-6 fw-bold text-white mb-1">1,250+</div>
-                            <div class="small text-white-50"><?php echo $lang === 'fr' ? 'Bénéficiaires Soutenus' : 'Youth Empowered'; ?></div>
+                            <div class="display-6 fw-bold text-<?php echo $donateStatColors[$dsIdx % count($donateStatColors)]; ?> mb-1"><?php echo e($dStat['number']); ?></div>
+                            <div class="small text-white-50"><?php echo $lang === 'fr' ? e($dStat['label_fr'] ?: $dStat['label']) : e($dStat['label']); ?></div>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 text-center">
-                            <div class="display-6 fw-bold text-warning mb-1">100%</div>
-                            <div class="small text-white-50"><?php echo $lang === 'fr' ? 'Affectation Directe' : 'Direct Impact'; ?></div>
-                        </div>
-                    </div>
+                    <?php endforeach; ?>
                     <div class="col-12">
                         <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 d-flex align-items-center gap-3">
                             <i class="bi bi-phone-vibrate text-warning fs-2"></i>
@@ -123,20 +145,28 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- Impact Tiers Showcase -->
+<?php if (!page_section_hidden('donate', 'tiers_intro')): ?>
 <section class="py-5 bg-light border-bottom">
     <div class="container">
         <div class="text-center mb-5">
             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
-                <?php echo $lang === 'fr' ? 'Transparence & Impact' : 'Your Impact in Action'; ?>
+                <?php echo $lang === 'fr'
+                    ? e($donateTiersIntro['eyebrow_fr'] ?? $donateTiersIntro['eyebrow'] ?? 'Transparence & Impact')
+                    : e($donateTiersIntro['eyebrow'] ?? 'Your Impact in Action'); ?>
             </span>
             <h2 class="fw-bold mb-2">
-                <?php echo $lang === 'fr' ? 'Ce Que Permet Votre Don' : 'How Your Gift Makes a Concrete Difference'; ?>
+                <?php echo $lang === 'fr'
+                    ? e($donateTiersIntro['heading_fr'] ?? $donateTiersIntro['heading'] ?? 'Ce Que Permet Votre Don')
+                    : e($donateTiersIntro['heading'] ?? 'How Your Gift Makes a Concrete Difference'); ?>
             </h2>
-            <p class="text-muted small">
-                <?php echo $lang === 'fr' ? 'Chaque dollar et franc rwandais contribue directement aux programmes de terrain.' : 'Every dollar and Rwandan Franc directly fuels on-the-ground youth transformation.'; ?>
-            </p>
+            <div class="text-muted small">
+                <?php echo $lang === 'fr'
+                    ? ($donateTiersIntro['body_html_fr'] ?? $donateTiersIntro['body_html'] ?? '<p>Chaque dollar et franc rwandais contribue directement aux programmes de terrain.</p>')
+                    : ($donateTiersIntro['body_html'] ?? '<p>Every dollar and Rwandan Franc directly fuels on-the-ground youth transformation.</p>'); ?>
+            </div>
         </div>
 
         <div class="row g-4">
@@ -191,6 +221,7 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- Interactive Donation Builder Section -->
 <section class="py-5 bg-white min-vh-100">
@@ -443,11 +474,11 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <i class="bi bi-headset fs-2 text-primary mb-2"></i>
                         <h6 class="fw-bold mb-1"><?php echo $lang === 'fr' ? 'Besoin d\'Assistance ?' : 'Need Donation Support?'; ?></h6>
                         <p class="small text-muted mb-2"><?php echo $lang === 'fr' ? 'Contactez directement notre service financier.' : 'Reach our finance and administration team directly.'; ?></p>
-                        <a href="tel:+250784847218" class="text-decoration-none fw-bold text-primary small d-block mb-1">
-                            <i class="bi bi-telephone-fill me-1"></i> +250 784 847 218
+                        <a href="tel:<?php echo attr(preg_replace('/[^0-9+]/', '', $donateSupportPhone)); ?>" class="text-decoration-none fw-bold text-primary small d-block mb-1">
+                            <i class="bi bi-telephone-fill me-1"></i> <?php echo e($donateSupportPhone); ?>
                         </a>
-                        <a href="mailto:donate@visionjeunessenouvelle.org.rw" class="text-decoration-none fw-bold text-muted small d-block">
-                            <i class="bi bi-envelope-fill me-1"></i> donate@visionjeunessenouvelle.org.rw
+                        <a href="mailto:<?php echo attr($donateSupportEmail); ?>" class="text-decoration-none fw-bold text-muted small d-block">
+                            <i class="bi bi-envelope-fill me-1"></i> <?php echo e($donateSupportEmail); ?>
                         </a>
                     </div>
                 </div>
@@ -807,7 +838,7 @@ function downloadReceipt() {
     <div class="receipt-container">
         <div class="header">
             <h1>Vision Jeunesse Nouvelle</h1>
-            <p>Rubavu District, Gisenyi Sector, Western Province, Rwanda</p>
+            <p><?php echo e($donateAddress); ?></p>
             <p>Official Registered NGO & Youth Empowerment Foundation</p>
         </div>
 
@@ -832,7 +863,7 @@ function downloadReceipt() {
 
         <div class="footer">
             <p>Thank you for empowering the youth of Rwanda. Your contribution creates sustainable opportunities.</p>
-            <p>Contact: donate@visionjeunessenouvelle.org.rw | Tel: +250 784 847 218</p>
+            <p>Contact: <?php echo e($donateSupportEmail); ?> | Tel: <?php echo e($donateSupportPhone); ?></p>
         </div>
     </div>
 </body>

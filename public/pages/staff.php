@@ -61,13 +61,19 @@ function staffFilterUrl(array $overrides = []) {
     return url('staff') . (count($params) ? '?' . http_build_query($params) : '');
 }
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('staff', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
+
+// Editable copy — Admin → Pages → Staff
+$staffHero = page_section('staff', 'hero');
+$staffCta = page_section('staff', 'cta');
 ?>
 
 <div class="staff-page">
 
 <!-- Intro band -->
+<?php if (!page_section_hidden('staff', 'hero')): ?>
 <section class="staff-hero py-5">
     <div class="staff-hero__pattern"></div>
     <div class="container position-relative py-lg-4" style="z-index: 2;">
@@ -80,16 +86,21 @@ require_once INCLUDES_DIR . '/navbar.php';
 
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
-                <h1 class="display-5 fw-bold mb-2 text-white"><?php echo $isFr ? 'Rencontrez Notre Équipe' : 'Meet Our Team'; ?></h1>
+                <h1 class="display-5 fw-bold mb-2 text-white">
+                    <?php echo $isFr
+                        ? e($staffHero['heading_fr'] ?? $staffHero['heading'] ?? 'Rencontrez Notre Équipe')
+                        : e($staffHero['heading'] ?? 'Meet Our Team'); ?>
+                </h1>
                 <p class="lead text-white-50 mb-0 fs-6">
                     <?php echo $isFr
-                        ? 'Derrière Vision Jeunesse Nouvelle se trouve une équipe engagée qui travaille aux côtés des jeunes et des communautés pour créer des opportunités, développer des talents et contribuer au développement durable.'
-                        : 'Behind Vision Jeunesse Nouvelle is a team of committed people working alongside young people and communities to create opportunities, develop talents and contribute to sustainable development.'; ?>
+                        ? e($staffHero['description_fr'] ?? $staffHero['description'] ?? 'Derrière Vision Jeunesse Nouvelle se trouve une équipe engagée qui travaille aux côtés des jeunes et des communautés pour créer des opportunités, développer des talents et contribuer au développement durable.')
+                        : e($staffHero['description'] ?? 'Behind Vision Jeunesse Nouvelle is a team of committed people working alongside young people and communities to create opportunities, develop talents and contribute to sustainable development.'); ?>
                 </p>
             </div>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <section class="py-5 bg-light">
     <div class="container">
@@ -221,20 +232,36 @@ require_once INCLUDES_DIR . '/navbar.php';
 </section>
 
 <!-- Join Our Team -->
+<?php if (!page_section_hidden('staff', 'cta')): ?>
 <section class="py-5 bg-white border-top">
     <div class="container text-center py-3">
-        <h2 class="fw-bold mb-2"><?php echo $isFr ? 'Vous souhaitez rejoindre notre mission ?' : 'Want to join our mission?'; ?></h2>
-        <p class="text-muted mb-4"><?php echo $isFr ? 'Découvrez nos opportunités de bénévolat.' : 'Explore volunteer opportunities at Vision Jeunesse Nouvelle.'; ?></p>
+        <h2 class="fw-bold mb-2">
+            <?php echo $isFr
+                ? e($staffCta['heading_fr'] ?? $staffCta['heading'] ?? 'Vous souhaitez rejoindre notre mission ?')
+                : e($staffCta['heading'] ?? 'Want to join our mission?'); ?>
+        </h2>
+        <p class="text-muted mb-4">
+            <?php echo $isFr
+                ? e($staffCta['description_fr'] ?? $staffCta['description'] ?? 'Découvrez nos opportunités de bénévolat.')
+                : e($staffCta['description'] ?? 'Explore volunteer opportunities at Vision Jeunesse Nouvelle.'); ?>
+        </p>
         <div class="d-flex justify-content-center gap-3">
-            <a href="<?php echo url('volunteer'); ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
-                <i class="bi bi-heart me-1"></i> <?php echo $isFr ? 'Devenir Bénévole' : 'Volunteer With Us'; ?>
+            <a href="<?php echo url($staffCta['primary_url'] ?? 'volunteer'); ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                <i class="bi bi-heart me-1"></i>
+                <?php echo $isFr
+                    ? e($staffCta['primary_text_fr'] ?? $staffCta['primary_text'] ?? 'Devenir Bénévole')
+                    : e($staffCta['primary_text'] ?? 'Volunteer With Us'); ?>
             </a>
-            <a href="<?php echo url('contact'); ?>" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
-                <i class="bi bi-envelope me-1"></i> <?php echo $isFr ? 'Nous Contacter' : 'Contact Us'; ?>
+            <a href="<?php echo url($staffCta['secondary_url'] ?? 'contact'); ?>" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                <i class="bi bi-envelope me-1"></i>
+                <?php echo $isFr
+                    ? e($staffCta['secondary_text_fr'] ?? $staffCta['secondary_text'] ?? 'Nous Contacter')
+                    : e($staffCta['secondary_text'] ?? 'Contact Us'); ?>
             </a>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 </div><!-- /.staff-page -->
 

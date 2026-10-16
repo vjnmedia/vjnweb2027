@@ -9,8 +9,25 @@ if (!defined('APP_ROOT')) {
 }
 
 $lang = $_SESSION['language'] ?? 'en';
+$isFr = ($lang === 'fr');
 $isLoggedIn = isLoggedIn();
 $user = $isLoggedIn ? currentUser() : null;
+
+// Main content navigation — Admin → Settings → Navigation. The Donate
+// button, Admin link, language switcher, and login/user menu below stay
+// hardcoded: they're functional chrome, not editorial navigation content.
+$mainMenu = class_exists('MenuRepository') ? MenuRepository::getTree() : [];
+
+/** Is the current path this item's own page, or (for a parent) one of its children's? */
+function navItemIsActive(array $item) {
+    $urls = array_filter(array_merge([$item['url']], array_column($item['children'] ?? [], 'url')));
+    if (empty($urls)) {
+        // The one item with an empty url is Home.
+        return currentPath() === '/' || trim(currentPath(), '/') === '';
+    }
+    $pattern = '/' . implode('|', array_map(fn($u) => preg_quote($u, '/'), $urls)) . '/';
+    return isPath($pattern);
+}
 ?>
 
 <!-- Navigation Bar -->
@@ -23,6 +40,14 @@ $user = $isLoggedIn ? currentUser() : null;
             <span class="fs-5 d-inline d-sm-none"><?php echo e(getSetting('organization_short_name', 'VJN')); ?></span>
         </a>
 
+        <!-- Mobile Donate CTA (Reachable immediately on small screens) -->
+        <div class="d-flex align-items-center gap-2 d-lg-none ms-auto me-2">
+            <a href="<?php echo url('donate'); ?>" class="btn btn-warning btn-sm rounded-pill px-3 py-1 fw-bold text-dark shadow-sm d-flex align-items-center gap-1" style="min-height: 38px;">
+                <i class="bi bi-heart-fill text-danger"></i>
+                <span><?php echo $isFr ? 'Faire un Don' : 'Donate'; ?></span>
+            </a>
+        </div>
+
         <!-- Toggle Button -->
         <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -31,84 +56,37 @@ $user = $isLoggedIn ? currentUser() : null;
         <!-- Navbar Menu -->
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto align-items-lg-center">
-                <!-- Home -->
-                <li class="nav-item">
-                    <a class="nav-link <?php echo currentPath() === '/' || empty(trim(currentPath(), '/')) ? 'active' : ''; ?>" href="<?php echo url(''); ?>">
-                        <?php echo $lang === 'fr' ? 'Accueil' : 'Home'; ?>
-                    </a>
-                </li>
-
-                <!-- About Dropdown -->
+                <?php foreach ($mainMenu as $item):
+                    $itemLabel = $isFr ? ($item['title_fr'] ?: $item['title']) : $item['title'];
+                    $itemActive = navItemIsActive($item);
+                ?>
+                <?php if (!empty($item['children'])): ?>
+                <!-- <?php echo e($item['title']); ?> Dropdown -->
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle <?php echo isPath('/about|staff|partners|volunteer/') ? 'active' : ''; ?>" href="#" id="aboutDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <?php echo $lang === 'fr' ? 'À Propos' : 'About Us'; ?>
+                    <a class="nav-link dropdown-toggle <?php echo $itemActive ? 'active' : ''; ?>" href="#" id="navDropdown<?php echo (int)$item['id']; ?>" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <?php echo e($itemLabel); ?>
                     </a>
-                    <ul class="dropdown-menu border-0 shadow rounded-3" aria-labelledby="aboutDropdown">
+                    <ul class="dropdown-menu border-0 shadow rounded-3" aria-labelledby="navDropdown<?php echo (int)$item['id']; ?>">
+                        <?php foreach ($item['children'] as $child):
+                            $childLabel = $isFr ? ($child['title_fr'] ?: $child['title']) : $child['title'];
+                        ?>
                         <li>
-                            <a class="dropdown-item py-2" href="<?php echo url('about'); ?>">
-                                <i class="bi bi-info-circle me-2 text-primary"></i><?php echo $lang === 'fr' ? 'À Propos de Vision Jeunesse Nouvelle' : 'About Vision Jeunesse Nouvelle'; ?>
+                            <a class="dropdown-item py-2" href="<?php echo url($child['url']); ?>"<?php echo $child['target'] === '_blank' ? ' target="_blank" rel="noopener"' : ''; ?>>
+                                <?php if (!empty($child['icon'])): ?><i class="bi <?php echo attr($child['icon']); ?> me-2 text-primary"></i><?php endif; ?><?php echo e($childLabel); ?>
                             </a>
                         </li>
-                        <li>
-                            <a class="dropdown-item py-2" href="<?php echo url('staff'); ?>">
-                                <i class="bi bi-people me-2 text-success"></i><?php echo $lang === 'fr' ? 'Notre Équipe & Personnel' : 'Our Team & Staff'; ?>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item py-2" href="<?php echo url('partners'); ?>">
-                                <i class="bi bi-buildings-fill me-2 text-warning"></i><?php echo $lang === 'fr' ? 'Nos Partenaires' : 'Our Partners & Donors'; ?>
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item py-2" href="<?php echo url('volunteer'); ?>">
-                                <i class="bi bi-heart me-2 text-danger"></i><?php echo $lang === 'fr' ? 'Devenir Bénévole' : 'Volunteer With Us'; ?>
-                            </a>
-                        </li>
+                        <?php endforeach; ?>
                     </ul>
                 </li>
-
-                <!-- Programs -->
+                <?php else: ?>
+                <!-- <?php echo e($item['title']); ?> -->
                 <li class="nav-item">
-                    <a class="nav-link <?php echo isPath('/programs/') ? 'active' : ''; ?>" href="<?php echo url('programs'); ?>">
-                        <?php echo $lang === 'fr' ? 'Programmes' : 'Programs'; ?>
+                    <a class="nav-link <?php echo $itemActive ? 'active' : ''; ?>" href="<?php echo url($item['url']); ?>"<?php echo $item['target'] === '_blank' ? ' target="_blank" rel="noopener"' : ''; ?>>
+                        <?php echo e($itemLabel); ?>
                     </a>
                 </li>
-
-                <!-- Events -->
-                <li class="nav-item">
-                    <a class="nav-link <?php echo isPath('/events/') ? 'active' : ''; ?>" href="<?php echo url('events'); ?>">
-                        <?php echo $lang === 'fr' ? 'Événements' : 'Events'; ?>
-                    </a>
-                </li>
-
-                <!-- News -->
-                <li class="nav-item">
-                    <a class="nav-link <?php echo isPath('/news/') ? 'active' : ''; ?>" href="<?php echo url('news'); ?>">
-                        <?php echo $lang === 'fr' ? 'Actualités' : 'News'; ?>
-                    </a>
-                </li>
-
-                <!-- Publications -->
-                <li class="nav-item">
-                    <a class="nav-link <?php echo isPath('/publications/') ? 'active' : ''; ?>" href="<?php echo url('publications'); ?>">
-                        <?php echo $lang === 'fr' ? 'Publications' : 'Publications'; ?>
-                    </a>
-                </li>
-
-                <!-- Gallery -->
-                <li class="nav-item">
-                    <a class="nav-link <?php echo isPath('/gallery/') ? 'active' : ''; ?>" href="<?php echo url('gallery'); ?>">
-                        <?php echo $lang === 'fr' ? 'Galerie' : 'Gallery'; ?>
-                    </a>
-                </li>
-
-                <!-- Contact -->
-                <li class="nav-item">
-                    <a class="nav-link <?php echo isPath('/contact/') ? 'active' : ''; ?>" href="<?php echo url('contact'); ?>">
-                        <?php echo $lang === 'fr' ? 'Contact' : 'Contact'; ?>
-                    </a>
-                </li>
+                <?php endif; ?>
+                <?php endforeach; ?>
 
                 <!-- Donate Button -->
                 <li class="nav-item ms-lg-2 my-2 my-lg-0">
@@ -147,45 +125,41 @@ $user = $isLoggedIn ? currentUser() : null;
                     </ul>
                 </li>
 
-                <!-- Auth Section -->
+                <!-- Auth Section (Visible for authenticated staff only) -->
+                <?php if ($isLoggedIn) { ?>
                 <li class="nav-item ms-lg-2">
-                    <?php if ($isLoggedIn) { ?>
-                        <div class="dropdown">
-                            <button class="nav-link btn btn-link dropdown-toggle text-white text-decoration-none" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle me-1"></i>
-                                <?php echo e($user['name'] ?? $user['email']); ?>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-3" aria-labelledby="userDropdown">
-                                <li>
-                                    <a class="dropdown-item" href="<?php echo url('admin'); ?>">
-                                        <i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="<?php echo url('admin/media'); ?>">
-                                        <i class="bi bi-images me-2 text-info"></i> Media Library
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="<?php echo url('admin/settings'); ?>">
-                                        <i class="bi bi-gear-fill me-2 text-secondary"></i> Settings
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <a class="dropdown-item text-danger" href="<?php echo url('logout'); ?>">
-                                        <i class="bi bi-box-arrow-right me-2"></i>
-                                        <?php echo $lang === 'fr' ? 'Déconnexion' : 'Logout'; ?>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    <?php } else { ?>
-                        <a class="nav-link text-white-50" href="<?php echo url('login'); ?>" title="<?php echo $lang === 'fr' ? 'Connexion' : 'Login'; ?>">
-                            <i class="bi bi-lock-fill"></i>
-                        </a>
-                    <?php } ?>
+                    <div class="dropdown">
+                        <button class="nav-link btn btn-link dropdown-toggle text-white text-decoration-none" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle me-1"></i>
+                            <?php echo e($user['name'] ?? $user['email']); ?>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-3" aria-labelledby="userDropdown">
+                            <li>
+                                <a class="dropdown-item" href="<?php echo url('admin'); ?>">
+                                    <i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="<?php echo url('admin/media'); ?>">
+                                    <i class="bi bi-images me-2 text-info"></i> Media Library
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="<?php echo url('admin/settings'); ?>">
+                                    <i class="bi bi-gear-fill me-2 text-secondary"></i> Settings
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="<?php echo url('logout'); ?>">
+                                    <i class="bi bi-box-arrow-right me-2"></i>
+                                    <?php echo $lang === 'fr' ? 'Déconnexion' : 'Logout'; ?>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
+                <?php } ?>
             </ul>
         </div>
     </div>

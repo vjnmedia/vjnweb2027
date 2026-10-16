@@ -20,7 +20,7 @@ $isFr = ($lang === 'fr');
 $footerPrograms = [];
 try {
     if (class_exists('ProgramRepository')) {
-        $footerPrograms = array_slice(ProgramRepository::getAllPublished(), 0, 5);
+        $footerPrograms = array_slice(ProgramRepository::getAllPublished(), 0, 6);
     }
 } catch (Throwable $e) {
     error_log('Footer programs lookup failed: ' . $e->getMessage());
@@ -56,8 +56,8 @@ $sinceText = $isFr
     : getSetting('footer_since_text', 'Serving Rwandan youth since 2002');
 
 $phone = getSetting('contact_phone', '+250 784 847 218');
-$email = getSetting('contact_email', 'info@vjn.rw');
-$address = getSetting('contact_address', 'Gisenyi, Rubavu District, Western Province, Rwanda');
+$email = getSetting('contact_email', 'info@visionjeunessenouvelle.org.rw');
+$address = getSetting('contact_address', 'Western Province, Rubavu District, Gisenyi Sector, Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach');
 
 $copyrightTemplate = $isFr
     ? getSetting('footer_copyright_template_fr', '© {year} Vision Jeunesse Nouvelle. Tous droits réservés.')
@@ -208,6 +208,35 @@ $involvementLinks = [
         </div>
     </div>
 </footer>
+
+<!-- Schema.org NGO Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NGO",
+  "name": <?php echo json_encode(SITE_NAME, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
+  "alternateName": "VJN",
+  "url": <?php echo json_encode(rtrim(SITE_URL, '/') . '/', JSON_UNESCAPED_SLASHES); ?>,
+  "logo": <?php echo json_encode(media_url(getSetting('organization_logo', 'assets/images/logo.png')), JSON_UNESCAPED_SLASHES); ?>,
+  "image": <?php echo json_encode(media_url(getSetting('default_og_image', 'assets/images/og-image.png')), JSON_UNESCAPED_SLASHES); ?>,
+  "email": <?php echo json_encode($email, JSON_UNESCAPED_SLASHES); ?>,
+  "telephone": <?php echo json_encode($phone, JSON_UNESCAPED_SLASHES); ?>,
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach",
+    "addressLocality": "Gisenyi Sector, Rubavu District",
+    "addressRegion": "Western Province",
+    "addressCountry": "RW"
+  },
+  "sameAs": [
+    "https://www.facebook.com/visionjeunessenouvelle",
+    "https://twitter.com/visionjeunesse2",
+    "https://www.instagram.com/visionjeunessenouvelle",
+    "https://www.youtube.com/@visionjeunesse",
+    "https://www.linkedin.com/company/vision-jeunesse-nouvelle"
+  ]
+}
+</script>
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
