@@ -16,12 +16,15 @@ class HeroSlideRepository {
      * or not-yet-started campaign can never reach the page, whatever the
      * caller does with the result.
      */
-    public static function getActive() {
+    public static function getActive(?int $limit = 3) {
         $sql = "SELECT * FROM hero_slides
                 WHERE status = 'published'
                   AND (start_at IS NULL OR start_at <= NOW())
                   AND (end_at   IS NULL OR end_at   >= NOW())
                 ORDER BY display_order ASC, id ASC";
+        if ($limit !== null && $limit > 0) {
+            $sql .= " LIMIT " . (int)$limit;
+        }
         return Database::fetchAll($sql);
     }
 
