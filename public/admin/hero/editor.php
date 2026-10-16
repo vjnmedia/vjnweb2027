@@ -210,6 +210,24 @@ require_once INCLUDES_DIR . '/admin_header.php';
 .hero-ed-hint { font-size: 11.5px; color: #64748b; }
 .hero-fr { background: #f8fafc; border-left: 3px solid #cbd5e1; }
 
+/* Sticky save toolbar — always reachable, however long the form gets */
+.hero-ed-toolbar {
+    position: sticky; top: 64px; z-index: 90;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 12px 16px; box-shadow: 0 2px 8px rgba(15,23,42,.05);
+}
+.hero-ed-toolbar__title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hero-ed-back {
+    display: flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px;
+    background: #f1f5f9; color: #475569; text-decoration: none; font-size: 15px;
+    transition: background .15s ease, color .15s ease;
+}
+.hero-ed-back:hover { background: #e2e8f0; color: #0f172a; }
+.hero-ed-toolbar__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#heroSaveBtn[disabled] { opacity: .75; cursor: wait; }
+
 /* Live preview */
 .hero-prev {
     position: relative; overflow: hidden; border-radius: 12px;
@@ -239,16 +257,30 @@ require_once INCLUDES_DIR . '/admin_header.php';
 }
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <div>
-        <h1 class="fw-bold mb-1" style="font-size: 22px; color: #0f172a;">
-            <i class="bi bi-image text-primary me-2"></i><?php echo $isNew ? 'New Hero Slide' : 'Edit Hero Slide'; ?>
-        </h1>
-        <p class="text-muted mb-0 small">Homepage hero — shown full-bleed above the fold.</p>
+<?php
+$statusTone = ['draft' => 'warning', 'published' => 'success', 'archived' => 'secondary'][$slide['status']] ?? 'secondary';
+?>
+<div class="hero-ed-toolbar mb-4">
+    <div class="hero-ed-toolbar__title">
+        <a href="<?php echo url('admin/hero'); ?>" class="hero-ed-back" title="Back to slides">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div class="min-width-0">
+            <h1 class="fw-bold mb-0 text-truncate" style="font-size: 19px; color: #0f172a;">
+                <?php echo $isNew ? 'New Hero Slide' : 'Edit Hero Slide'; ?>
+            </h1>
+            <p class="text-muted mb-0" style="font-size: 12px;">Homepage hero — shown full-bleed above the fold.</p>
+        </div>
     </div>
-    <a href="<?php echo url('admin/hero'); ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-        <i class="bi bi-arrow-left me-1"></i> Back to slides
-    </a>
+    <div class="hero-ed-toolbar__actions">
+        <span class="badge bg-<?php echo e($statusTone); ?> rounded-pill text-uppercase" id="heroStatusPill" style="font-size: 10.5px; letter-spacing: .04em; padding: 6px 11px;">
+            <?php echo e(ucfirst($slide['status'])); ?>
+        </span>
+        <a href="<?php echo url('admin/hero'); ?>" class="btn btn-light border rounded-3">Cancel</a>
+        <button type="submit" form="heroForm" class="btn btn-primary rounded-3 fw-semibold px-4" id="heroSaveBtn">
+            <i class="bi bi-check-lg me-1"></i> Save slide
+        </button>
+    </div>
 </div>
 
 <?php if ($flashMessage): ?>
@@ -505,7 +537,7 @@ require_once INCLUDES_DIR . '/admin_header.php';
                 <div class="hero-ed-body">
                     <div class="mb-3">
                         <div class="hero-ed-label">Status</div>
-                        <select name="status" class="form-select form-select-sm rounded-3">
+                        <select name="status" id="heroStatusSelect" class="form-select form-select-sm rounded-3">
                             <?php foreach (HeroSlideRepository::STATUSES as $s): ?>
                                 <option value="<?php echo $s; ?>" <?php echo $slide['status'] === $s ? 'selected' : ''; ?>><?php echo ucfirst($s); ?></option>
                             <?php endforeach; ?>
@@ -614,6 +646,44 @@ require_once INCLUDES_DIR . '/admin_header.php';
 
     scrim();
     focal();
+
+    // Keep the toolbar status pill in sync with the Publishing status field
+    var statusSelect = document.getElementById('heroStatusSelect');
+    var statusPill = document.getElementById('heroStatusPill');
+    var statusTones = { draft: 'warning', published: 'success', archived: 'secondary' };
+    if (statusSelect && statusPill) {
+        statusSelect.addEventListener('change', function () {
+            var tone = statusTones[statusSelect.value] || 'secondary';
+            statusPill.className = 'badge bg-' + tone + ' rounded-pill text-uppercase';
+            statusPill.style.fontSize = '10.5px';
+            statusPill.style.letterSpacing = '.04em';
+            statusPill.style.padding = '6px 11px';
+            statusPill.textContent = statusSelect.value.charAt(0).toUpperCase() + statusSelect.value.slice(1);
+        });
+    }
+
+    // Prevent a double-submit and give clear feedback while the slide saves
+    var saveBtn = document.getElementById('heroSaveBtn');
+    var isDirty = false;
+    form.addEventListener('input', function () { isDirty = true; });
+    form.addEventListener('change', function () { isDirty = true; });
+
+    form.addEventListener('submit', function () {
+        isDirty = false;
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Saving…';
+        }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+        if (isDirty) {
+            var msg = 'You have unsaved changes to this hero slide. Are you sure you want to leave?';
+            e.preventDefault();
+            e.returnValue = msg;
+            return msg;
+        }
+    });
 })();
 </script>
 <script src="<?php echo asset('js/media-picker.js'); ?>"></script>

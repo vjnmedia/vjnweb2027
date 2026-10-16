@@ -46,8 +46,12 @@ $pageDescription = $isFr
 $canonicalUrl = url('gallery');
 $ogImage = !empty($featuredAlbum['cover_url']) ? $featuredAlbum['cover_url'] : media_url(getSetting('primary_logo', 'assets/images/VJN_LOGO.jpg'));
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('gallery', $pageTitle, $pageDescription, $canonicalUrl, $ogImage);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
+
+// Editable copy — Admin → Pages → Gallery
+$galleryHero = page_section('gallery', 'hero');
 ?>
 
 <style>
@@ -264,6 +268,7 @@ require_once INCLUDES_DIR . '/navbar.php';
 <!-- ══════════════════════════════════════════════════════════════════════════
      1. GALLERY COMPACT EDITORIAL HERO
 ══════════════════════════════════════════════════════════════════════════ -->
+<?php if (!page_section_hidden('gallery', 'hero')): ?>
 <header class="gallery-hero py-4 py-md-5">
     <div class="container position-relative">
         <!-- Breadcrumbs -->
@@ -278,15 +283,21 @@ require_once INCLUDES_DIR . '/navbar.php';
             <div class="col-lg-8">
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 bg-white bg-opacity-15 backdrop-blur rounded-pill text-warning fw-bold small mb-2">
                     <i class="bi bi-camera-fill"></i>
-                    <span><?php echo $isFr ? 'RÉCITS EN IMAGES' : 'STORIES IN PICTURES'; ?></span>
+                    <span>
+                        <?php echo $isFr
+                            ? mb_strtoupper(e($galleryHero['eyebrow_fr'] ?? $galleryHero['eyebrow'] ?? 'Récits en Images'))
+                            : mb_strtoupper(e($galleryHero['eyebrow'] ?? 'Stories in Pictures')); ?>
+                    </span>
                 </div>
                 <h1 class="display-5 fw-bold text-white mb-2 tracking-tight">
-                    <?php echo $isFr ? 'Notre Galerie Visuelle' : 'Our Visual Stories'; ?>
+                    <?php echo $isFr
+                        ? e($galleryHero['heading_fr'] ?? $galleryHero['heading'] ?? 'Notre Galerie Visuelle')
+                        : e($galleryHero['heading'] ?? 'Our Visual Stories'); ?>
                 </h1>
                 <p class="lead text-white-50 mb-0 fs-6" style="max-width: 640px; line-height: 1.6;">
                     <?php echo $isFr
-                        ? 'Explorez en images les moments forts, les réussites et le travail quotidien de Vision Jeunesse Nouvelle auprès des jeunes et des communautés au Rwanda.'
-                        : 'Explore moments from Vision Jeunesse Nouvelle\'s impactful work empowering young people, families, and communities across Rwanda.'; ?>
+                        ? e($galleryHero['description_fr'] ?? $galleryHero['description'] ?? "Explorez en images les moments forts, les réussites et le travail quotidien de Vision Jeunesse Nouvelle auprès des jeunes et des communautés au Rwanda.")
+                        : e($galleryHero['description'] ?? "Explore moments from Vision Jeunesse Nouvelle's impactful work empowering young people, families, and communities across Rwanda."); ?>
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end">
@@ -301,6 +312,7 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </header>
+<?php endif; ?>
 
 <main class="py-5 bg-light" id="galleryContent">
     <div class="container">
@@ -309,7 +321,8 @@ require_once INCLUDES_DIR . '/navbar.php';
              2. FEATURED ALBUM SHOWCASE (Page 1 default)
         ══════════════════════════════════════════════════════════════════════ -->
         <?php if ($showFeatured && $featuredAlbum): 
-            $fCover = !empty($featuredAlbum['cover_url']) ? $featuredAlbum['cover_url'] : asset('images/hero/youth-1280.jpg');
+            $fFallback = asset('images/hero/youth-1280.jpg');
+            $fCover = !empty($featuredAlbum['cover_url']) ? media_url($featuredAlbum['cover_url'], 'images/hero/youth-1280.jpg') : $fFallback;
             $fUrl = url('gallery/' . $featuredAlbum['slug']);
             $fDate = !empty($featuredAlbum['album_date']) ? date('M j, Y', strtotime($featuredAlbum['album_date'])) : date('M j, Y', strtotime($featuredAlbum['created_at']));
         ?>
@@ -332,7 +345,8 @@ require_once INCLUDES_DIR . '/navbar.php';
                             <img src="<?php echo $fCover; ?>"
                                  alt="<?php echo attr($featuredAlbum['cover_alt'] ?: $featuredAlbum['title']); ?>"
                                  class="featured-cover-img"
-                                 loading="eager">
+                                 loading="eager"
+                                 onerror="this.onerror=null; this.src='<?php echo $fFallback; ?>'">
                             <?php if (!empty($featuredAlbum['category'])): ?>
                                 <span class="album-category-badge"><?php echo e($featuredAlbum['category']); ?></span>
                             <?php endif; ?>
@@ -469,7 +483,10 @@ require_once INCLUDES_DIR . '/navbar.php';
         <?php if (!empty($albums)): ?>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-5">
                 <?php foreach ($albums as $index => $album): 
-                    $coverUrl = !empty($album['cover_url']) ? $album['cover_url'] : asset('images/hero/youth-1280.jpg');
+                    $fallbackCover = asset('images/hero/youth-1280.jpg');
+                    $coverUrl = !empty($album['cover_thumbnail'])
+                        ? media_url($album['cover_thumbnail'], 'images/hero/youth-1280.jpg')
+                        : (!empty($album['cover_url']) ? media_url($album['cover_url'], 'images/hero/youth-1280.jpg') : $fallbackCover);
                     $albumUrl = url('gallery/' . $album['slug']);
                     $dateFormatted = !empty($album['album_date']) ? date('M j, Y', strtotime($album['album_date'])) : date('M j, Y', strtotime($album['created_at']));
                     $isEager = ($index < 3 && !$showFeatured);
@@ -481,7 +498,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                                  alt="<?php echo attr($album['cover_alt'] ?: $album['title']); ?>"
                                  class="album-cover-img"
                                  loading="<?php echo $isEager ? 'eager' : 'lazy'; ?>"
-                                 onerror="this.src='<?php echo asset('images/hero/youth-1280.jpg'); ?>'">
+                                 onerror="this.onerror=null; this.src='<?php echo $fallbackCover; ?>'">
                             
                             <?php if (!empty($album['category'])): ?>
                                 <span class="album-category-badge"><?php echo e($album['category']); ?></span>

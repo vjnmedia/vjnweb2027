@@ -902,11 +902,28 @@ require_once INCLUDES_DIR . '/admin_header.php';
         }
     });
 
-    // Initialize counters
+    // Initialize counters and unsaved changes detection
+    let isArticleDirty = false;
     document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('titleCount').textContent = document.getElementById('articleTitle').value.length;
         document.getElementById('excerptCount').textContent = document.getElementById('articleExcerpt').value.length;
         updateWordCount();
+
+        const form = document.getElementById('editorForm');
+        if (form) {
+            form.addEventListener('input', () => isArticleDirty = true);
+            form.addEventListener('change', () => isArticleDirty = true);
+            form.addEventListener('submit', () => isArticleDirty = false);
+        }
+    });
+
+    window.addEventListener('beforeunload', function(e) {
+        if (isArticleDirty) {
+            const msg = 'You have unsaved changes to this article. Are you sure you want to leave?';
+            e.preventDefault();
+            e.returnValue = msg;
+            return msg;
+        }
     });
 </script>
 <script src="<?php echo asset('js/media-picker.js'); ?>"></script>

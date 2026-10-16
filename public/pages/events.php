@@ -28,25 +28,35 @@ function getGoogleCalendarUrl($event) {
     return "https://calendar.google.com/calendar/render?action=TEMPLATE&text={$title}&dates={$dates}&details={$details}&location={$location}";
 }
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('events', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
+
+// Editable copy — Admin → Pages → Events
+$eventsHero = page_section('events', 'hero');
 ?>
 
 <!-- Page Header Hero -->
+<?php if (!page_section_hidden('events', 'hero')): ?>
 <section class="bg-primary text-white py-5 position-relative overflow-hidden">
     <div class="container py-4 position-relative" style="z-index: 2;">
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
-                    <i class="bi bi-calendar-event me-1"></i> <?php echo $lang === 'fr' ? 'Calendrier des Événements' : 'Events Calendar'; ?>
+                    <i class="bi bi-calendar-event me-1"></i>
+                    <?php echo $lang === 'fr'
+                        ? e($eventsHero['eyebrow_fr'] ?? $eventsHero['eyebrow'] ?? 'Calendrier des Événements')
+                        : e($eventsHero['eyebrow'] ?? 'Events Calendar'); ?>
                 </span>
                 <h1 class="display-4 fw-bold mb-3">
-                    <?php echo $lang === 'fr' ? 'Événements & Activités' : 'Events & Activities'; ?>
+                    <?php echo $lang === 'fr'
+                        ? e($eventsHero['heading_fr'] ?? $eventsHero['heading'] ?? 'Événements & Activités')
+                        : e($eventsHero['heading'] ?? 'Events & Activities'); ?>
                 </h1>
                 <p class="lead text-white-50 mb-0">
                     <?php echo $lang === 'fr'
-                        ? 'Rejoignez-nous pour des ateliers stimulants, des sommets de leadership et des célébrations communautaires.'
-                        : 'Join us for empowering workshops, youth leadership summits, sports tournaments, and community gatherings.'; ?>
+                        ? e($eventsHero['description_fr'] ?? $eventsHero['description'] ?? 'Rejoignez-nous pour des ateliers stimulants, des sommets de leadership et des célébrations communautaires.')
+                        : e($eventsHero['description'] ?? 'Join us for empowering workshops, youth leadership summits, sports tournaments, and community gatherings.'); ?>
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
@@ -63,6 +73,7 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- Filter Tabs -->
 <section class="py-3 bg-light border-bottom sticky-top shadow-sm" style="top: 0; z-index: 1020;">
