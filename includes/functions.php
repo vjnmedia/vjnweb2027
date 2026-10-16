@@ -77,15 +77,33 @@ function media_url($path, $default = null) {
         return $default !== null ? media_url($default) : '';
     }
 
-    // Already an absolute URL or protocol-relative
-    if (preg_match('#^(https?:)?//#i', $path) || strpos($path, 'data:') === 0) {
+    // Strip legacy absolute localhost or 127.0.0.1 URLs pointing to assets or uploads
+    if (preg_match('#^https?://(?:localhost|127\.0\.0\.1|[\w\.\-]+)(?::\d+)?(?:/vjn-php)?/(?:public/)?(assets|uploads)/(.*)$#i', $path, $m)) {
+        $path = $m[1] . '/' . $m[2];
+    } elseif (preg_match('#^(https?:)?//#i', $path) || strpos($path, 'data:') === 0) {
+        // True external URL (e.g. cloud CDN, social)
         return $path;
     }
 
+    // Strip leading slash
     $path = ltrim($path, '/');
 
-    // Path already includes its root folder
+    // Strip accidental "public/" prefix (e.g. "public/assets/..." or "public/uploads/...")
+    if (preg_match('#^public/(assets|uploads)/(.*)$#i', $path, $m)) {
+        $path = $m[1] . '/' . $m[2];
+    }
+
+    // Path already includes its root folder (assets/ or uploads/)
     if (preg_match('#^(assets|uploads)/#i', $path)) {
+        // Verify local file exists; if missing and fallback default provided, use fallback
+        if (defined('APP_ROOT')) {
+            $testFile = (strpos($path, 'assets/') === 0) 
+                ? (defined('PUBLIC_DIR') ? PUBLIC_DIR . '/' . $path : APP_ROOT . '/public/' . $path)
+                : APP_ROOT . '/' . $path;
+            if (!file_exists($testFile) && $default !== null && $default !== $path) {
+                return media_url($default);
+            }
+        }
         return url($path);
     }
 
@@ -137,12 +155,19 @@ function redirect($path, $statusCode = 302) {
 }
 
 /**
- * Get current request path
+ * Get current request path (guaranteed to start with a leading slash)
  */
 function currentPath() {
-    $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    $basePath = str_replace(basename($_SERVER['SCRIPT_NAME']), '', $_SERVER['SCRIPT_NAME']);
-    return str_replace($basePath, '', $uri) ?: '/';
+    $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    $basePath = str_replace(basename($scriptName), '', $scriptName);
+    if (!empty($basePath) && $basePath !== '/' && strpos($uri, $basePath) === 0) {
+        $path = substr($uri, strlen($basePath));
+    } else {
+        $path = $uri;
+    }
+    $path = '/' . ltrim((string)$path, '/');
+    return $path;
 }
 
 /**
@@ -157,14 +182,34 @@ function isPath($pattern) {
 // ============================================================================
 
 /**
- * Convert string to URL-friendly slug
+ * Convert string to URL-friendly slug with full accent transliteration
  */
 function slugify($text) {
+    $text = (string)($text ?? '');
+    // Accented character transliteration map (French, Kinyarwanda, Latin characters)
+    $map = [
+        'À'=>'A','Á'=>'A','Â'=>'A','Ã'=>'A','Ä'=>'A','Å'=>'A','Æ'=>'AE','Ç'=>'C',
+        'È'=>'E','É'=>'E','Ê'=>'E','Ë'=>'E','Ì'=>'I','Í'=>'I','Î'=>'I','Ï'=>'I',
+        'Ð'=>'D','Ñ'=>'N','Ò'=>'O','Ó'=>'O','Ô'=>'O','Õ'=>'O','Ö'=>'O','Ø'=>'O',
+        'Ù'=>'U','Ú'=>'U','Û'=>'U','Ü'=>'U','Ý'=>'Y','Þ'=>'TH','ß'=>'ss',
+        'à'=>'a','á'=>'a','â'=>'a','ã'=>'a','ä'=>'a','å'=>'a','æ'=>'ae','ç'=>'c',
+        'è'=>'e','é'=>'e','ê'=>'e','ë'=>'e','ì'=>'i','í'=>'i','î'=>'i','ï'=>'i',
+        'ð'=>'d','ñ'=>'n','ò'=>'o','ó'=>'o','ô'=>'o','õ'=>'o','ö'=>'o','ø'=>'o',
+        'ù'=>'u','ú'=>'u','û'=>'u','ü'=>'u','ý'=>'y','þ'=>'th','ÿ'=>'y',
+        // Smart quotes, dashes, punctuation
+        '’'=>'','‘'=>'','“'=>'','”'=>'','«'=>'','»'=>'','—'=>'-','–'=>'-'
+    ];
+    $text = strtr($text, $map);
+    if (function_exists('transliterator_transliterate')) {
+        $trans = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text);
+        if ($trans !== false) {
+            $text = $trans;
+        }
+    }
     $text = mb_strtolower($text, 'UTF-8');
-    $text = preg_replace('/[^\w\s-]/', '', $text);
+    $text = preg_replace('/[^a-z0-9\s-]/', '', $text);
     $text = preg_replace('/\s+/', '-', $text);
-    $text = preg_replace('/-+/', '-', $text);
-    return trim($text, '-');
+    return trim(preg_replace('/-+/', '-', $text), '-');
 }
 
 /**
@@ -485,5 +530,125 @@ function getAllSettings() {
         return SettingRepository::getAll();
     }
     return [];
+}
+
+// ============================================================================
+// PAGE CONTENT CMS
+// ============================================================================
+
+/**
+ * Shared per-request cache of a fixed-template page's sections, keyed by
+ * section_key, regardless of visibility (page_section() and
+ * page_section_hidden() both read from this so a page load costs one query
+ * per page, not one per section).
+ *
+ * 'archived' pages are treated as fully reverted to the template's built-in
+ * defaults (see page_section() docblock) — reflected here as "no sections",
+ * since a fixed page route (e.g. /about) is always publicly reachable and
+ * has no other way to be "unpublished".
+ *
+ * @return array<string,array>
+ */
+function _page_sections_cache($pageSlug) {
+    static $pages = [];
+
+    if (!class_exists('PageRepository') || !class_exists('PageSectionRepository')) {
+        return [];
+    }
+
+    if (!array_key_exists($pageSlug, $pages)) {
+        $pages[$pageSlug] = [];
+        $page = PageRepository::getBySlug($pageSlug);
+        if ($page && $page['status'] !== 'archived') {
+            foreach (PageSectionRepository::getForPage($page['id']) as $section) {
+                $pages[$pageSlug][$section['section_key']] = $section;
+            }
+        }
+    }
+
+    return $pages[$pageSlug];
+}
+
+/**
+ * Look up one editable content slot's fields on a fixed-template public
+ * page (e.g. `page_section('about', 'hero')`). Returns null when the
+ * section doesn't exist yet OR has been hidden by an editor, so a
+ * template's own hardcoded fallback text stays live in either case.
+ *
+ * The returned array flattens the section's `content_json` fields to the
+ * top level (e.g. `heading`, `heading_fr`, `button_url`, ...) plus `_id`
+ * (needed to look up a `stats` section's child rows) and `_type`.
+ *
+ * @return array<string,mixed>|null
+ */
+function page_section($pageSlug, $sectionKey) {
+    $section = _page_sections_cache($pageSlug)[$sectionKey] ?? null;
+    if (!$section || !$section['is_visible']) {
+        return null;
+    }
+
+    return array_merge($section['content'], [
+        '_id'   => (int)$section['id'],
+        '_type' => $section['section_type'],
+    ]);
+}
+
+/**
+ * True only when a section exists and an editor has explicitly hidden it —
+ * as opposed to it simply not existing yet (e.g. before this page was
+ * migrated to the CMS). A template wraps a section's entire visual block
+ * (not just its text fields) in `if (!page_section_hidden(...))` so "Hide"
+ * genuinely removes it from the page, rather than just falling back to the
+ * template's default copy for that field (which page_section() alone would
+ * do, and which is often invisible if the default and the hidden CMS
+ * content happen to read the same).
+ */
+function page_section_hidden($pageSlug, $sectionKey) {
+    $section = _page_sections_cache($pageSlug)[$sectionKey] ?? null;
+    return $section !== null && !$section['is_visible'];
+}
+
+/**
+ * Resolve a page's <head> metadata, letting a per-page SEO override (Admin →
+ * Pages → SEO) win over whatever default a template already computed, which
+ * in turn already falls back to the global Settings defaults inside
+ * header.php. Returns a full set so a page can destructure it in one line:
+ *
+ *   ['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription,
+ *    'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots]
+ *       = resolvePageSeo('about', $pageTitle, $pageDescription);
+ */
+function resolvePageSeo($slug, $defaultTitle = null, $defaultDescription = null, $defaultCanonical = null, $defaultOgImage = null, $defaultRobots = null) {
+    $seo = class_exists('PageRepository') ? PageRepository::getSeo($slug) : [];
+    return [
+        'pageTitle'       => !empty($seo['meta_title']) ? $seo['meta_title'] : $defaultTitle,
+        'pageDescription' => !empty($seo['meta_description']) ? $seo['meta_description'] : $defaultDescription,
+        // A page's own smart default (e.g. gallery.php's featured-album OG
+        // image, news.php's category-filtered canonical) still wins over no
+        // override at all — only an actual admin-entered value here beats it.
+        'canonicalUrl'    => !empty($seo['canonical_url']) ? $seo['canonical_url'] : $defaultCanonical,
+        'ogImage'         => !empty($seo['og_image']) ? media_url($seo['og_image']) : $defaultOgImage,
+        'robots'          => !empty($seo['robots']) ? $seo['robots'] : $defaultRobots,
+    ];
+}
+
+/**
+ * Allowlist sanitizer for page-section rich text (mission/vision copy,
+ * text+image bodies, ...). Sibling to sanitizeRichText() above, which stays
+ * scoped to the fields it already protects (e.g. staff bios); this one adds
+ * headings/images since section body copy needs them, while still refusing
+ * everything a WYSIWYG editor could otherwise smuggle in: <script>,
+ * <iframe>, inline event handlers, and javascript:/data: URLs.
+ */
+function sanitizePageHtml($html) {
+    $html = (string)($html ?? '');
+    $allowed = '<p><br><strong><em><b><i><u><h3><h4><ul><ol><li><a><blockquote><img>';
+    $html = strip_tags($html, $allowed);
+
+    // Defense in depth: strip dangerous attributes even on allowed tags.
+    $html = preg_replace('/\s(href|src)\s*=\s*(["\'])\s*(javascript|data):[^"\']*\2/i', '', $html);
+    $html = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $html);
+
+    return trim($html);
 }
 
