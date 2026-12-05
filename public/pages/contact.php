@@ -25,13 +25,10 @@ unset($_SESSION['old_input']);
 // Contact, not duplicated here (this page and donate.php used to each
 // hardcode their own copy, with two different emails — fixed).
 // Phones and office hours use the same settings as the site footer, so the two
-// can never disagree. Reception is the main line (call + WhatsApp buttons); it
-// falls back to the legacy main number only if the reception field is cleared.
-$phoneDisplay = trim((string)getSetting('contact_phone_reception', '+250 783 932 360'));
-if ($phoneDisplay === '') {
-    $phoneDisplay = trim((string)getSetting('contact_phone', '+250 784 847 218'));
-}
-$phoneTel     = preg_replace('/[^0-9+]/', '', $phoneDisplay);
+// can never disagree. Reception is the main line (call + WhatsApp buttons); see
+// receptionPhone() for the fallback if that field is cleared.
+$phoneDisplay = receptionPhone();
+$phoneTel    = preg_replace('/[^0-9+]/', '', $phoneDisplay);
 $phoneWa      = ltrim($phoneTel, '+'); // wa.me wants digits only, no leading +
 $secretariatDisplay = trim((string)getSetting('contact_phone_secretariat', '+250 780 587 072'));
 $secretariatTel     = preg_replace('/[^0-9+]/', '', $secretariatDisplay);

@@ -269,6 +269,9 @@ try {
         ? "Votre candidature de bénévolat auprès de Vision Jeunesse Nouvelle"
         : "Thank you for applying to volunteer with Vision Jeunesse Nouvelle";
     
+    // Same main number as the site footer (Admin → Settings → Contact)
+    $contactPhone = e(receptionPhone());
+
     $candidateBody = $isFr ? <<<HTML
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
         <div style="background: linear-gradient(135deg, #0d47a1 0%, #00695c 100%); padding: 30px 24px; text-align: center; border-radius: 12px 12px 0 0;">
@@ -286,7 +289,7 @@ try {
                     <li>Un coordinateur vous contactera sous 2 à 4 jours ouvrables pour un échange de bienvenue.</li>
                 </ul>
             </div>
-            <p style="font-size: 14px; color: #64748b;">Si vous avez la moindre question, n'hésitez pas à nous contacter à <a href="mailto:info@vjn.rw" style="color: #0d47a1;">info@vjn.rw</a> ou par téléphone au +250 784 847 218.</p>
+            <p style="font-size: 14px; color: #64748b;">Si vous avez la moindre question, n'hésitez pas à nous contacter à <a href="mailto:info@vjn.rw" style="color: #0d47a1;">info@vjn.rw</a> ou par téléphone au {$contactPhone}.</p>
             <p style="margin-top: 24px; font-size: 14px; color: #334155;">Bien chaleureusement,<br><strong>L'équipe de Vision Jeunesse Nouvelle</strong></p>
         </div>
     </div>
@@ -308,7 +311,7 @@ HTML
                     <li>A team member will reach out via email or phone within 2-4 business days for a brief introductory conversation.</li>
                 </ul>
             </div>
-            <p style="font-size: 14px; color: #64748b;">If you have any questions in the meantime, feel free to reach out to us at <a href="mailto:info@vjn.rw" style="color: #0d47a1;">info@vjn.rw</a> or call +250 784 847 218.</p>
+            <p style="font-size: 14px; color: #64748b;">If you have any questions in the meantime, feel free to reach out to us at <a href="mailto:info@vjn.rw" style="color: #0d47a1;">info@vjn.rw</a> or call {$contactPhone}.</p>
             <p style="margin-top: 24px; font-size: 14px; color: #334155;">With gratitude,<br><strong>Vision Jeunesse Nouvelle Team</strong></p>
         </div>
     </div>

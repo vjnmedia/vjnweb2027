@@ -17,7 +17,7 @@ $stats = DonationRepository::getStats();
 // Contact details are the single source of truth in Admin → Settings →
 // Contact (this page used to hardcode its own copy with a different email
 // than contact.php — fixed).
-$donateSupportPhone = getSetting('contact_phone', '+250 784 847 218');
+$donateSupportPhone = receptionPhone();
 $donateSupportEmail = getSetting('contact_email_donations', getSetting('contact_email_general', 'info@visionjeunessenouvelle.org.rw'));
 $donateAddress = getSetting('contact_address', 'Western Province, Rubavu District, Gisenyi Sector, Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach');
 

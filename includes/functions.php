@@ -594,6 +594,22 @@ function getAllSettings() {
     return [];
 }
 
+/**
+ * The organization's main public phone number: the Reception line from
+ * Admin → Settings → Contact, falling back to the legacy contact_phone
+ * setting if Reception has been cleared. Use this wherever a page needs "the"
+ * phone number so they all agree with the site footer.
+ *
+ * @return string
+ */
+function receptionPhone() {
+    $reception = trim((string)getSetting('contact_phone_reception', '+250 783 932 360'));
+    if ($reception !== '') {
+        return $reception;
+    }
+    return trim((string)getSetting('contact_phone', '+250 784 847 218'));
+}
+
 // ============================================================================
 // PAGE CONTENT CMS
 // ============================================================================
