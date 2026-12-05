@@ -24,9 +24,20 @@ unset($_SESSION['old_input']);
 // Contact details are the single source of truth in Admin → Settings →
 // Contact, not duplicated here (this page and donate.php used to each
 // hardcode their own copy, with two different emails — fixed).
-$phoneDisplay = getSetting('contact_phone', '+250 784 847 218');
+// Phones and office hours use the same settings as the site footer, so the two
+// can never disagree. Reception is the main line (call + WhatsApp buttons); it
+// falls back to the legacy main number only if the reception field is cleared.
+$phoneDisplay = trim((string)getSetting('contact_phone_reception', '+250 783 932 360'));
+if ($phoneDisplay === '') {
+    $phoneDisplay = trim((string)getSetting('contact_phone', '+250 784 847 218'));
+}
 $phoneTel     = preg_replace('/[^0-9+]/', '', $phoneDisplay);
 $phoneWa      = ltrim($phoneTel, '+'); // wa.me wants digits only, no leading +
+$secretariatDisplay = trim((string)getSetting('contact_phone_secretariat', '+250 780 587 072'));
+$secretariatTel     = preg_replace('/[^0-9+]/', '', $secretariatDisplay);
+$officeHours  = trim((string)($isFr
+    ? getSetting('contact_hours_fr', 'Du lundi au vendredi, de 08h00 à 17h00')
+    : getSetting('contact_hours', 'Monday to Friday, 08h00 – 17h00')));
 $emailAddr    = getSetting('contact_email_general', 'info@visionjeunessenouvelle.org.rw');
 $contactAddress = getSetting('contact_address', 'Western Province, Rubavu District, Gisenyi Sector, Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach');
 $addressCity  = getSetting('contact_city', 'Gisenyi');
@@ -119,10 +130,19 @@ require_once INCLUDES_DIR . '/navbar.php';
                     <a href="tel:<?php echo $phoneTel; ?>" class="ct-info-item">
                         <span class="ct-info-icon"><i class="bi bi-telephone-fill"></i></span>
                         <span>
-                            <span class="ct-info-label"><?php echo $isFr ? 'Téléphone' : 'Phone'; ?></span>
+                            <span class="ct-info-label"><?php echo $isFr ? 'Réception' : 'Reception'; ?></span>
                             <span class="ct-info-value"><?php echo e($phoneDisplay); ?></span>
                         </span>
                     </a>
+                    <?php if ($secretariatDisplay !== ''): ?>
+                    <a href="tel:<?php echo $secretariatTel; ?>" class="ct-info-item">
+                        <span class="ct-info-icon"><i class="bi bi-telephone-fill"></i></span>
+                        <span>
+                            <span class="ct-info-label"><?php echo $isFr ? 'Secrétariat central' : 'Central Secretariat'; ?></span>
+                            <span class="ct-info-value"><?php echo e($secretariatDisplay); ?></span>
+                        </span>
+                    </a>
+                    <?php endif; ?>
                     <a href="mailto:<?php echo $emailAddr; ?>" class="ct-info-item">
                         <span class="ct-info-icon ct-info-icon--teal"><i class="bi bi-envelope-fill"></i></span>
                         <span>
@@ -139,20 +159,15 @@ require_once INCLUDES_DIR . '/navbar.php';
                             </span>
                         </span>
                     </a>
+                    <?php if ($officeHours !== ''): ?>
                     <div class="ct-info-item">
                         <span class="ct-info-icon ct-info-icon--green"><i class="bi bi-clock-fill"></i></span>
                         <span>
-                            <span class="ct-info-label"><?php echo $isFr ? 'Horaires' : 'Office Hours'; ?></span>
-                            <span class="ct-info-value">
-                                <?php echo $isFr ? 'Lun - Ven : 08h00 - 17h00' : 'Mon - Fri: 08:00 - 17:00'; ?>
-                                <small>
-                                    <?php echo $isFr
-                                        ? 'Samedi : 09h00 - 13h00 · Dimanche : Fermé'
-                                        : 'Saturday: 09:00 - 13:00 · Sunday: Closed'; ?>
-                                </small>
-                            </span>
+                            <span class="ct-info-label"><?php echo $isFr ? 'Horaires d\'ouverture' : 'Office Hours'; ?></span>
+                            <span class="ct-info-value"><?php echo e($officeHours); ?></span>
                         </span>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <div>

@@ -146,6 +146,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'contact_country'          => trim($_POST['contact_country'] ?? 'Rwanda'),
                     'contact_phone'            => trim($_POST['contact_phone'] ?? ''),
                     'contact_phone_secondary'  => trim($_POST['contact_phone_secondary'] ?? ''),
+                    'contact_phone_reception'   => trim($_POST['contact_phone_reception'] ?? ''),
+                    'contact_phone_secretariat' => trim($_POST['contact_phone_secretariat'] ?? ''),
+                    'contact_hours'             => trim($_POST['contact_hours'] ?? ''),
+                    'contact_hours_fr'          => trim($_POST['contact_hours_fr'] ?? ''),
                     'contact_email'            => trim($_POST['contact_email'] ?? ''),
                     'contact_email_general'    => trim($_POST['contact_email_general'] ?? ''),
                     'contact_email_inquiries'  => trim($_POST['contact_email_inquiries'] ?? ''),
@@ -1029,6 +1033,23 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                 <label class="form-label small fw-bold">Secondary / Alternative Phone</label>
                                 <input type="text" name="contact_phone_secondary" class="form-control" value="<?php echo attr(getSetting('contact_phone_secondary', '+250 788 123 456')); ?>">
                             </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Reception Phone <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_phone_reception" class="form-control" placeholder="+250 7XX XXX XXX" value="<?php echo attr(getSetting('contact_phone_reception', '+250 783 932 360')); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Central Secretariat Phone <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_phone_secretariat" class="form-control" placeholder="+250 7XX XXX XXX" value="<?php echo attr(getSetting('contact_phone_secretariat', '+250 780 587 072')); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Office Hours, English <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_hours" class="form-control" value="<?php echo attr(getSetting('contact_hours', 'Monday to Friday, 08h00 – 17h00')); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Office Hours, French <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_hours_fr" class="form-control" value="<?php echo attr(getSetting('contact_hours_fr', 'Du lundi au vendredi, de 08h00 à 17h00')); ?>">
+                            </div>
+                            <div class="col-12 small text-muted mt-0">Leave a footer field empty to hide that line.</div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">General Official Email</label>
                                 <input type="email" name="contact_email" class="form-control" value="<?php echo attr(getSetting('contact_email', 'info@vjn.rw')); ?>">

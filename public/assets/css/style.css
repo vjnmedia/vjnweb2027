@@ -609,6 +609,18 @@ html {
     color: #fff;
 }
 
+/* Small caption above a phone number / hours line (e.g. "Reception") */
+.site-footer__contact-label {
+    display: block;
+    margin-bottom: 0.125rem;
+    color: var(--footer-accent);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
 .site-footer__chip {
     display: grid;
     place-items: center;
