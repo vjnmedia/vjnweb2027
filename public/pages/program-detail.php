@@ -280,7 +280,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                 <div class="p-4 rounded-4 bg-light border mt-4">
                     <div class="d-flex align-items-center gap-3 mb-2">
                         <i class="bi bi-building-gear fs-2 text-primary"></i>
-                        <h4 class="fw-bold mb-0 text-dark">VJN Vocational Training Center (VTC)</h4>
+                        <h4 class="fw-bold mb-0 text-dark"><?php echo $isFr ? 'Centre de Formation Professionnelle VJN (VTC)' : 'Vision Jeunesse Nouvelle Vocational Training Centre (VJN VTC)'; ?></h4>
                     </div>
                     <p class="text-muted mb-3">
                         <?php echo $isFr 

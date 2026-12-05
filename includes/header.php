@@ -15,11 +15,12 @@ if (!defined('APP_ROOT')) {
 $siteName = getSetting('organization_name', SITE_NAME);
 $pageTitle = $pageTitle ?? getSetting('seo_site_title', $siteName);
 $pageDescription = $pageDescription ?? getSetting('seo_default_description', SITE_DESCRIPTION);
-$pageKeywords = $pageKeywords ?? getSetting('seo_default_keywords', 'youth, development, Rwanda, education, health, economic');
-$canonicalUrl = $canonicalUrl ?? (getSetting('seo_canonical_base_url') ? rtrim(getSetting('seo_canonical_base_url'), '/') . currentPath() : SITE_URL . currentPath());
+$canonicalBase = rtrim((string)(getSetting('seo_canonical_base_url') ?: SITE_URL), '/');
+$canonicalPath = currentPath();
+$canonicalUrl = $canonicalUrl ?? (($canonicalPath === '/' || $canonicalPath === '') ? $canonicalBase . '/' : $canonicalBase . '/' . ltrim($canonicalPath, '/'));
 $ogImage = $ogImage ?? media_url(getSetting('default_og_image', 'assets/images/og-image.png'));
 $twitterCard = $twitterCard ?? 'summary_large_image';
-$robots = getSetting('seo_robots', 'index, follow');
+$robots = $robots ?? getSetting('seo_robots', 'index, follow');
 
 $favicon = media_url(getSetting('favicon', 'assets/images/favicon.png'));
 $appleTouchIcon = media_url(getSetting('apple_touch_icon', 'assets/images/apple-touch-icon.png'));

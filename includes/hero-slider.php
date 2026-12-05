@@ -57,24 +57,26 @@ $heroHref = function ($value) {
 if (empty($heroSlides)) {
     $heroSlides = [[
         'id'               => 0,
-        'eyebrow'          => $isFr ? 'VISION JEUNESSE NOUVELLE' : 'VISION JEUNESSE NOUVELLE',
+        'eyebrow'          => 'VISION JEUNESSE NOUVELLE',
         'title'            => $isFr
-            ? "Autonomiser les Jeunes.\nBâtir un Avenir Meilleur."
-            : "Empowering Young People.\nBuilding Skills. Creating Opportunities.",
+            ? "Autonomiser les jeunes.\nBâtir un avenir meilleur."
+            : "Empowering Young People.\nBuilding a Better Future.",
         'description'      => $isFr
             ? 'Vision Jeunesse Nouvelle accompagne les jeunes Rwandais à travers l\'éducation, le sport, la paix, l\'entrepreneuriat et la santé.'
             : 'Vision Jeunesse Nouvelle works alongside young Rwandans through education, sport, peace building, enterprise and health.',
         'desktop_image'    => 'assets/images/hero/youth-1920.jpg',
         'mobile_image'     => 'assets/images/hero/youth-m-900.jpg',
-        'alt_text'         => 'Young people at a Vision Jeunesse Nouvelle gathering',
+        'alt_text'         => $isFr
+            ? 'Des jeunes lors d\'un rassemblement de Vision Jeunesse Nouvelle'
+            : 'Young people at a Vision Jeunesse Nouvelle gathering',
         'focal_x'          => 58,
         'focal_y'          => 40,
         'text_align'       => 'left',
         'overlay_strength' => 72,
         'badge'            => null,
-        'primary_cta_text'   => $isFr ? 'Nos Programmes' : 'Explore Our Programs',
+        'primary_cta_text'   => $isFr ? 'Découvrir nos programmes' : 'Explore Our Programs',
         'primary_cta_url'    => 'programs',
-        'secondary_cta_text' => $isFr ? 'À Propos' : 'About Us',
+        'secondary_cta_text' => $isFr ? 'À propos' : 'About Us',
         'secondary_cta_url'  => 'about',
     ]];
 }

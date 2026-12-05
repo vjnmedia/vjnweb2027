@@ -43,7 +43,7 @@ class PartnerRepository {
      * Get partners for home page or footer preview
      */
     public static function getFeatured($limit = 12) {
-        $sql = "SELECT * FROM partners WHERE is_active = 1 AND logo IS NOT NULL AND logo != '' ORDER BY display_order ASC, id ASC LIMIT " . (int)$limit;
+        $sql = "SELECT * FROM partners WHERE is_active = 1 AND (category != 'Past Partners' OR category IS NULL) AND logo IS NOT NULL AND logo != '' ORDER BY display_order ASC, id ASC LIMIT " . (int)$limit;
         return Database::fetchAll($sql);
     }
 

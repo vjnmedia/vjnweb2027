@@ -24,6 +24,20 @@ if (empty($seniorTeam)) {
 }
 $featuredPartners = PartnerRepository::getFeatured(10);
 
+// Editable copy — Admin → Pages → About. Each lookup falls back to the
+// original hardcoded copy below if the section is missing or hidden.
+$aboutHero        = page_section('about', 'hero');
+$aboutStats       = page_section('about', 'stats');
+$aboutStatsRows   = $aboutStats ? PageSectionRepository::getStats($aboutStats['_id']) : [];
+$aboutIntro       = page_section('about', 'introduction');
+$aboutMission     = page_section('about', 'mission_vision');
+$aboutValues      = page_section('about', 'values');
+$aboutApproach    = page_section('about', 'approach');
+$aboutPartnersCta = page_section('about', 'partners_cta');
+$aboutLocation    = page_section('about', 'location');
+$aboutCta         = page_section('about', 'cta');
+
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('about', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
 ?>
@@ -181,6 +195,7 @@ require_once INCLUDES_DIR . '/navbar.php';
 </style>
 
 <!-- 1. Hero Section -->
+<?php if (!page_section_hidden('about', 'hero')): ?>
 <section class="about-hero-section py-5">
     <div class="about-hero-pattern"></div>
     <div class="about-hero-glow"></div>
@@ -197,7 +212,10 @@ require_once INCLUDES_DIR . '/navbar.php';
             <div class="col-lg-7">
                 <div class="d-flex flex-wrap gap-2 mb-3">
                     <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold shadow-sm">
-                        <i class="bi bi-shield-check me-1"></i> <?php echo $isFr ? 'ONG Enregistrée au Rwanda (RGB)' : 'Official Registered Youth NGO (RGB)'; ?>
+                        <i class="bi bi-shield-check me-1"></i>
+                        <?php echo $isFr
+                            ? e($aboutHero['eyebrow_fr'] ?? $aboutHero['eyebrow'] ?? 'ONG Enregistrée au Rwanda (RGB)')
+                            : e($aboutHero['eyebrow'] ?? 'Official Registered Youth NGO (RGB)'); ?>
                     </span>
                     <span class="glass-stat-chip">
                         <i class="bi bi-geo-alt-fill text-danger"></i> Rubavu, Western Province
@@ -205,23 +223,27 @@ require_once INCLUDES_DIR . '/navbar.php';
                 </div>
 
                 <h1 class="display-3 fw-bold mb-4 text-white lh-sm">
-                    <?php echo $isFr 
-                        ? 'Donner des Ailes à la <span class="text-warning">Jeunesse</span> Rwandaise' 
-                        : 'Igniting the Power & Potential of <span class="text-warning">Rwandan Youth</span>'; ?>
+                    <?php echo $isFr
+                        ? e($aboutHero['heading_fr'] ?? $aboutHero['heading'] ?? 'Donner des Ailes à la Jeunesse Rwandaise')
+                        : e($aboutHero['heading'] ?? 'Igniting the Power & Potential of Rwandan Youth'); ?>
                 </h1>
 
                 <p class="lead text-white-50 mb-4 fs-5 pe-lg-4 lh-base">
                     <?php echo $isFr
-                        ? 'Depuis plus de deux décennies, Vision Jeunesse Nouvelle (VJN) façonne un avenir prometteur pour des milliers de jeunes à travers la formation professionnelle, la paix, la santé intégrale, le sport et l\'entrepreneuriat.'
-                        : 'For over two decades, Vision Jeunesse Nouvelle (VJN) has pioneered transformative youth empowerment in Rwanda through technical skills training, peacebuilding, reproductive healthcare, athletics, and social entrepreneurship.'; ?>
+                        ? e($aboutHero['description_fr'] ?? $aboutHero['description'] ?? 'Depuis plus de deux décennies, Vision Jeunesse Nouvelle (VJN) façonne un avenir prometteur pour des milliers de jeunes à travers la formation professionnelle, la paix, la santé intégrale, le sport et l\'entrepreneuriat.')
+                        : e($aboutHero['description'] ?? 'For over two decades, Vision Jeunesse Nouvelle (VJN) has pioneered transformative youth empowerment in Rwanda through technical skills training, peacebuilding, reproductive healthcare, athletics, and social entrepreneurship.'); ?>
                 </p>
 
                 <div class="d-flex flex-wrap gap-3 pt-2">
-                    <a href="#our-story" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-4 shadow">
-                        <i class="bi bi-compass me-2"></i><?php echo $isFr ? 'Découvrir Notre Histoire' : 'Explore Our Story'; ?>
+                    <a href="<?php echo attr($aboutHero['primary_url'] ?? '#our-story'); ?>" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-4 shadow">
+                        <i class="bi bi-compass me-2"></i><?php echo $isFr
+                            ? e($aboutHero['primary_text_fr'] ?? $aboutHero['primary_text'] ?? 'Découvrir Notre Histoire')
+                            : e($aboutHero['primary_text'] ?? 'Explore Our Story'); ?>
                     </a>
-                    <a href="<?php echo url('programs'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
-                        <i class="bi bi-grid-fill me-2"></i><?php echo $isFr ? 'Nos 5 Programmes' : 'Our 5 Focus Areas'; ?>
+                    <a href="<?php echo url($aboutHero['secondary_url'] ?? 'programs'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
+                        <i class="bi bi-grid-fill me-2"></i><?php echo $isFr
+                            ? e($aboutHero['secondary_text_fr'] ?? $aboutHero['secondary_text'] ?? 'Nos 5 Programmes')
+                            : e($aboutHero['secondary_text'] ?? 'Our 5 Focus Areas'); ?>
                     </a>
                     <a href="<?php echo url('publications'); ?>" class="btn btn-light bg-opacity-20 text-white btn-lg rounded-pill fw-semibold px-3 border-0">
                         <i class="bi bi-file-earmark-pdf me-1"></i> <?php echo $isFr ? 'Rapports Annuels' : 'Annual Reports'; ?>
@@ -275,77 +297,72 @@ require_once INCLUDES_DIR . '/navbar.php';
     </div>
 </section>
 
+<?php endif; ?>
+
 <!-- 2. Fast Key Stats Ribbon -->
+<?php if (!page_section_hidden('about', 'stats')): ?>
 <section class="py-4 bg-white border-bottom shadow-sm position-relative" style="z-index: 5;">
     <div class="container">
+        <?php
+        // Falls back to the original fixed four if the stats section has no
+        // rows yet (e.g. right after a fresh install, before seeding).
+        $statsToShow = $aboutStatsRows ?: [
+            ['number' => '15,000+', 'label' => 'Youth Empowered', 'label_fr' => 'Jeunes Autonomisés'],
+            ['number' => '85%+', 'label' => 'Employment / Enterprise Rate', 'label_fr' => "Taux d'Emploi Post-Formation"],
+            ['number' => '45+', 'label' => 'Staff & Field Instructors', 'label_fr' => 'Éducateurs & Formateurs'],
+            ['number' => '20+', 'label' => 'Years of Trust & Service', 'label_fr' => "Ans d'Excellence"],
+        ];
+        $statColors = ['primary', 'success', 'warning', 'info'];
+        $statCount = count($statsToShow);
+        ?>
         <div class="row g-4 text-center">
-            <div class="col-6 col-md-3 border-end-md">
+            <?php foreach ($statsToShow as $i => $stat): ?>
+            <div class="col-6 col-md-3<?php echo $i < $statCount - 1 ? ' border-end-md' : ''; ?>">
                 <div class="p-2">
-                    <div class="display-6 fw-bold text-primary mb-1">15,000+</div>
+                    <div class="display-6 fw-bold text-<?php echo $statColors[$i % count($statColors)]; ?> mb-1"><?php echo e($stat['number']); ?></div>
                     <div class="text-muted small fw-semibold text-uppercase tracking-wider">
-                        <?php echo $isFr ? 'Jeunes Autonomisés' : 'Youth Empowered'; ?>
+                        <?php echo $isFr ? e($stat['label_fr'] ?: $stat['label']) : e($stat['label']); ?>
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-md-3 border-end-md">
-                <div class="p-2">
-                    <div class="display-6 fw-bold text-success mb-1">85%+</div>
-                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">
-                        <?php echo $isFr ? 'Taux d\'Emploi Post-Formation' : 'Employment / Enterprise Rate'; ?>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3 border-end-md">
-                <div class="p-2">
-                    <div class="display-6 fw-bold text-warning mb-1">45+</div>
-                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">
-                        <?php echo $isFr ? 'Éducateurs & Formateurs' : 'Staff & Field Instructors'; ?>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="p-2">
-                    <div class="display-6 fw-bold text-info mb-1">20+</div>
-                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">
-                        <?php echo $isFr ? 'Ans d\'Excellence' : 'Years of Trust & Service'; ?>
-                    </div>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
 
+<?php endif; ?>
+
 <!-- 3. Who We Are & Our Story -->
+<?php if (!page_section_hidden('about', 'introduction')): ?>
 <section class="py-5 bg-light" id="our-story">
     <div class="container py-lg-4">
         <div class="row align-items-center g-5">
             <div class="col-lg-6">
                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-3">
-                    <i class="bi bi-book-half me-1"></i> <?php echo $isFr ? 'Notre Parcours & Origine' : 'Our Roots & Heritage'; ?>
+                    <i class="bi bi-book-half me-1"></i>
+                    <?php echo $isFr
+                        ? e($aboutIntro['eyebrow_fr'] ?? $aboutIntro['eyebrow'] ?? 'Notre Parcours & Origine')
+                        : e($aboutIntro['eyebrow'] ?? 'Our Roots & Heritage'); ?>
                 </span>
                 <h2 class="display-5 fw-bold mb-4 text-dark lh-sm">
-                    <?php echo $isFr 
-                        ? 'Une Réponse Concrète aux Défis de la Jeunesse au Rwanda' 
-                        : 'A Purpose-Driven Response to Youth Vulnerability in Rwanda'; ?>
+                    <?php echo $isFr
+                        ? e($aboutIntro['heading_fr'] ?? $aboutIntro['heading'] ?? 'Une Réponse Concrète aux Défis de la Jeunesse au Rwanda')
+                        : e($aboutIntro['heading'] ?? 'A Purpose-Driven Response to Youth Vulnerability in Rwanda'); ?>
                 </h2>
 
-                <p class="lead text-primary fw-semibold mb-3">
-                    <?php echo $isFr
-                        ? 'Vision Jeunesse Nouvelle a été créée au lendemain des bouleversements socio-économiques pour offrir aux jeunes un refuge d\'apprentissage, de paix et d\'autonomie.'
-                        : 'Vision Jeunesse Nouvelle was established to rebuild social fabric, create job-ready skills, and provide vulnerable youth with dignity, hope, and marketable livelihoods.'; ?>
-                </p>
-
-                <p class="text-muted mb-3" style="line-height: 1.8;">
-                    <?php echo $isFr
-                        ? 'Initiée par la congrégation des Frères de l\'Instruction Chrétienne (FIC) avec les partenaires locaux et internationaux, Vision Jeunesse Nouvelle a débuté avec des ateliers modestes d\'alphabétisation et d\'apprentissage manuel à Rubavu. Aujourd\'hui, notre organisation est devenue une référence nationale reconnue par le Rwanda Governance Board (RGB) et le Ministère de l\'Éducation.'
-                        : 'Initiated through the visionary leadership of the Brothers of Christian Instruction (FIC) alongside grassroots and international partners, Vision Jeunesse Nouvelle began with modest carpentry and literacy workshops in Rubavu. Today, it has grown into an accredited institution celebrated by the Rwanda Governance Board (RGB), TVET authorities, and international development agencies.'; ?>
-                </p>
-
-                <p class="text-muted mb-4" style="line-height: 1.8;">
-                    <?php echo $isFr
-                        ? 'Notre approche holistique 360° intègre simultanément le savoir-faire technique, la santé mentale et reproductive, l\'expression artistique, la cohésion communautaire et l\'accès aux micro-financements coopératifs.'
-                        : 'Our 360-degree holistic approach blends market-driven vocational certifications with adolescent health, psychosocial healing, sportsmanship, and micro-savings cooperatives (VSLAs) ensuring lifelong self-reliance.'; ?>
-                </p>
+                <div class="text-muted about-rich-copy" style="line-height: 1.8;">
+                    <?php
+                    $introDefault = '<p class="lead text-primary fw-semibold mb-3">Vision Jeunesse Nouvelle was established to rebuild social fabric, create job-ready skills, and provide vulnerable youth with dignity, hope, and marketable livelihoods.</p>'
+                        . '<p class="mb-3">Initiated through the visionary leadership of the Brothers of Christian Instruction (FIC) alongside grassroots and international partners, Vision Jeunesse Nouvelle began with modest carpentry and literacy workshops in Rubavu. Today, it has grown into an accredited institution celebrated by the Rwanda Governance Board (RGB), TVET authorities, and international development agencies.</p>'
+                        . '<p class="mb-0">Our 360-degree holistic approach blends market-driven vocational certifications with adolescent health, psychosocial healing, sportsmanship, and micro-savings cooperatives (VSLAs) ensuring lifelong self-reliance.</p>';
+                    $introDefaultFr = '<p class="lead text-primary fw-semibold mb-3">Vision Jeunesse Nouvelle a été créée au lendemain des bouleversements socio-économiques pour offrir aux jeunes un refuge d\'apprentissage, de paix et d\'autonomie.</p>'
+                        . '<p class="mb-3">Initiée par la congrégation des Frères de l\'Instruction Chrétienne (FIC) avec les partenaires locaux et internationaux, Vision Jeunesse Nouvelle a débuté avec des ateliers modestes d\'alphabétisation et d\'apprentissage manuel à Rubavu. Aujourd\'hui, notre organisation est devenue une référence nationale reconnue par le Rwanda Governance Board (RGB) et le Ministère de l\'Éducation.</p>'
+                        . '<p class="mb-0">Notre approche holistique 360° intègre simultanément le savoir-faire technique, la santé mentale et reproductive, l\'expression artistique, la cohésion communautaire et l\'accès aux micro-financements coopératifs.</p>';
+                    echo $isFr
+                        ? ($aboutIntro['body_html_fr'] ?? $aboutIntro['body_html'] ?? $introDefaultFr)
+                        : ($aboutIntro['body_html'] ?? $introDefault);
+                    ?>
+                </div>
 
                 <div class="row g-3 pt-2">
                     <div class="col-sm-6">
@@ -401,15 +418,23 @@ require_once INCLUDES_DIR . '/navbar.php';
     </div>
 </section>
 
+<?php endif; ?>
+
 <!-- 4. Vision, Mission & Core Values (Interactive Cards) -->
 <section class="py-5 bg-white">
     <div class="container py-lg-4">
+        <?php if (!page_section_hidden('about', 'mission_vision')): ?>
         <div class="text-center max-w-700 mx-auto mb-5">
             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-2">
-                <i class="bi bi-compass me-1"></i> <?php echo $isFr ? 'Notre Boussole' : 'Our Guiding Principles'; ?>
+                <i class="bi bi-compass me-1"></i>
+                <?php echo $isFr
+                    ? e($aboutMission['eyebrow_fr'] ?? $aboutMission['eyebrow'] ?? 'Notre Boussole')
+                    : e($aboutMission['eyebrow'] ?? 'Our Guiding Principles'); ?>
             </span>
             <h2 class="display-5 fw-bold text-dark mb-3">
-                <?php echo $isFr ? 'Mission, Vision & Valeurs Fondamentales' : 'Mission, Vision & Core Values'; ?>
+                <?php echo $isFr
+                    ? e($aboutMission['heading_fr'] ?? $aboutMission['heading'] ?? 'Mission, Vision & Valeurs Fondamentales')
+                    : e($aboutMission['heading'] ?? 'Mission, Vision & Core Values'); ?>
             </h2>
             <p class="text-muted fs-5">
                 <?php echo $isFr
@@ -433,15 +458,15 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <?php echo $isFr ? 'NOTRE VISION' : 'OUR VISION'; ?>
                     </span>
                     <h3 class="fw-bold mb-3">
-                        <?php echo $isFr 
-                            ? 'Une jeunesse rwandaise renouvelée et dynamique' 
-                            : 'Our Vision'; ?>
-                    </h3>
-                    <p class="text-white fs-5 mb-0" style="line-height: 1.7;">
                         <?php echo $isFr
-                            ? 'La jeunesse rwandaise est renouvelée physiquement, moralement et spirituellement, et est productive et dynamique pour un avenir meilleur.'
-                            : 'Rwandan youth are physically, morally, spiritually renewed and are productive and dynamic for a better future.'; ?>
-                    </p>
+                            ? e($aboutMission['vision_heading_fr'] ?? $aboutMission['vision_heading'] ?? 'Notre Vision')
+                            : e($aboutMission['vision_heading'] ?? 'Our Vision'); ?>
+                    </h3>
+                    <div class="text-white fs-5 mb-0" style="line-height: 1.7;">
+                        <?php echo $isFr
+                            ? ($aboutMission['vision_body_fr'] ?? $aboutMission['vision_body'] ?? '<p>La jeunesse rwandaise est renouvelée physiquement, moralement et spirituellement, et est productive et dynamique pour un avenir meilleur.</p>')
+                            : ($aboutMission['vision_body'] ?? '<p>Rwandan youth are physically, morally, spiritually renewed and are productive and dynamic for a better future.</p>'); ?>
+                    </div>
                 </div>
             </div>
 
@@ -458,22 +483,27 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <?php echo $isFr ? 'NOTRE MISSION' : 'OUR MISSION'; ?>
                     </span>
                     <h3 class="fw-bold mb-3">
-                        <?php echo $isFr 
-                            ? 'Développer les talents et les capacités des jeunes' 
-                            : 'Our Mission'; ?>
-                    </h3>
-                    <p class="text-white fs-5 mb-0" style="line-height: 1.7;">
                         <?php echo $isFr
-                            ? 'La mission de Vision Jeunesse Nouvelle est de développer les talents et les capacités des jeunes tout en promouvant des valeurs positives et spirituelles pour leur implication active dans le développement socio-économique durable.'
-                            : 'The mission of Vision Jeunesse Nouvelle is to develop the talents and capacities of young people while promoting positive and spiritual values for their active involvement in sustainable socio-economic development.'; ?>
-                    </p>
+                            ? e($aboutMission['mission_heading_fr'] ?? $aboutMission['mission_heading'] ?? 'Notre Mission')
+                            : e($aboutMission['mission_heading'] ?? 'Our Mission'); ?>
+                    </h3>
+                    <div class="text-white fs-5 mb-0" style="line-height: 1.7;">
+                        <?php echo $isFr
+                            ? ($aboutMission['mission_body_fr'] ?? $aboutMission['mission_body'] ?? '<p>La mission de Vision Jeunesse Nouvelle est de développer les talents et les capacités des jeunes tout en promouvant des valeurs positives et spirituelles pour leur implication active dans le développement socio-économique durable.</p>')
+                            : ($aboutMission['mission_body'] ?? '<p>The mission of Vision Jeunesse Nouvelle is to develop the talents and capacities of young people while promoting positive and spiritual values for their active involvement in sustainable socio-economic development.</p>'); ?>
+                    </div>
                 </div>
             </div>
         </div>
+        <?php endif; ?>
 
+        <?php if (!page_section_hidden('about', 'values')): ?>
         <!-- 5 Core Values Grid -->
         <h4 class="fw-bold text-center mb-4 text-dark">
-            <i class="bi bi-gem text-warning me-2"></i><?php echo $isFr ? 'Nos 5 Valeurs Fondamentales' : 'Our 5 Core Values'; ?>
+            <i class="bi bi-gem text-warning me-2"></i>
+            <?php echo $isFr
+                ? e($aboutValues['heading_fr'] ?? $aboutValues['heading'] ?? 'Nos 5 Valeurs Fondamentales')
+                : e($aboutValues['heading'] ?? 'Our 5 Core Values'); ?>
         </h4>
 
         <div class="row g-4 justify-content-center">
@@ -562,29 +592,38 @@ require_once INCLUDES_DIR . '/navbar.php';
                 </div>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </section>
 
 <!-- 5. Our 5 Pillars of Strategic Intervention -->
+<?php if (!page_section_hidden('about', 'approach')): ?>
 <section class="py-5 bg-light">
     <div class="container py-lg-4">
         <div class="row align-items-end justify-content-between mb-5">
             <div class="col-lg-7">
                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-2">
-                    <i class="bi bi-diagram-3 me-1"></i> <?php echo $isFr ? 'Piliers Stratégiques' : 'Strategic Focus Areas'; ?>
+                    <i class="bi bi-diagram-3 me-1"></i>
+                    <?php echo $isFr
+                        ? e($aboutApproach['eyebrow_fr'] ?? $aboutApproach['eyebrow'] ?? 'Piliers Stratégiques')
+                        : e($aboutApproach['eyebrow'] ?? 'Strategic Focus Areas'); ?>
                 </span>
                 <h2 class="display-5 fw-bold text-dark mb-2">
-                    <?php echo $isFr ? 'Notre Écosystème d\'Intervention' : 'Our 5 Integrated Program Pillars'; ?>
+                    <?php echo $isFr
+                        ? e($aboutApproach['heading_fr'] ?? $aboutApproach['heading'] ?? "Notre Écosystème d'Intervention")
+                        : e($aboutApproach['heading'] ?? 'Our 5 Integrated Program Pillars'); ?>
                 </h2>
-                <p class="text-muted fs-5 mb-0">
-                    <?php echo $isFr 
-                        ? 'Une synergie d\'actions ciblées pour accompagner le jeune dans toutes les dimensions de sa vie.' 
-                        : 'A multi-dimensional methodology addressing skills, health, peace, athletics, and enterprise.'; ?>
-                </p>
+                <div class="text-muted fs-5 mb-0">
+                    <?php echo $isFr
+                        ? ($aboutApproach['body_html_fr'] ?? $aboutApproach['body_html'] ?? "<p>Une synergie d'actions ciblées pour accompagner le jeune dans toutes les dimensions de sa vie.</p>")
+                        : ($aboutApproach['body_html'] ?? '<p>A multi-dimensional methodology addressing skills, health, peace, athletics, and enterprise.</p>'); ?>
+                </div>
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-                <a href="<?php echo url('programs'); ?>" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
-                    <?php echo $isFr ? 'Voir Tous les Programmes' : 'Explore Detailed Programs'; ?> <i class="bi bi-arrow-right ms-1"></i>
+                <a href="<?php echo url($aboutApproach['button_url'] ?? 'programs'); ?>" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+                    <?php echo $isFr
+                        ? e($aboutApproach['button_text_fr'] ?? $aboutApproach['button_text'] ?? 'Voir Tous les Programmes')
+                        : e($aboutApproach['button_text'] ?? 'Explore Detailed Programs'); ?> <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
         </div>
@@ -720,6 +759,8 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </section>
+
+<?php endif; ?>
 
 <!-- 6. Our Milestone Timeline / 20+ Years Journey -->
 <section class="py-5 bg-white">
@@ -941,15 +982,26 @@ require_once INCLUDES_DIR . '/navbar.php';
 </section>
 
 <!-- 9. Featured Partners & Collaborators -->
-<?php if (!empty($featuredPartners)): ?>
+<?php if (!empty($featuredPartners) && !page_section_hidden('about', 'partners_cta')): ?>
 <section class="py-5 bg-light border-top border-bottom">
     <div class="container py-lg-3">
         <div class="text-center max-w-700 mx-auto mb-4">
             <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill fw-bold mb-2">
-                <i class="bi bi-buildings-fill me-1"></i> <?php echo $isFr ? 'Nos Alliés' : 'Strategic Alliances'; ?>
+                <i class="bi bi-buildings-fill me-1"></i>
+                <?php echo $isFr
+                    ? e($aboutPartnersCta['eyebrow_fr'] ?? $aboutPartnersCta['eyebrow'] ?? 'Nos Alliés')
+                    : e($aboutPartnersCta['eyebrow'] ?? 'Strategic Alliances'); ?>
             </span>
-            <h3 class="fw-bold text-dark mb-2"><?php echo $isFr ? 'Ils Nous Font Confiance' : 'Supported by Leading Partners & Donors'; ?></h3>
-            <p class="text-muted small mb-0"><?php echo $isFr ? 'Partenaires institutionnels, fondations et agences de développement' : 'Institutional donors, international NGOs, and governmental bodies'; ?></p>
+            <h3 class="fw-bold text-dark mb-2">
+                <?php echo $isFr
+                    ? e($aboutPartnersCta['heading_fr'] ?? $aboutPartnersCta['heading'] ?? 'Ils Nous Font Confiance')
+                    : e($aboutPartnersCta['heading'] ?? 'Supported by Leading Partners & Donors'); ?>
+            </h3>
+            <div class="text-muted small mb-0">
+                <?php echo $isFr
+                    ? ($aboutPartnersCta['body_html_fr'] ?? $aboutPartnersCta['body_html'] ?? '<p>Partenaires institutionnels, fondations et agences de développement</p>')
+                    : ($aboutPartnersCta['body_html'] ?? '<p>Institutional donors, international NGOs, and governmental bodies</p>'); ?>
+            </div>
         </div>
 
         <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-4 align-items-center justify-content-center text-center">
@@ -975,8 +1027,10 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
 
         <div class="text-center mt-4">
-            <a href="<?php echo url('partners'); ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                <?php echo $isFr ? 'Voir Tous Nos Partenaires' : 'View All Partner Organizations'; ?> <i class="bi bi-arrow-right ms-1"></i>
+            <a href="<?php echo url($aboutPartnersCta['button_url'] ?? 'partners'); ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <?php echo $isFr
+                    ? e($aboutPartnersCta['button_text_fr'] ?? $aboutPartnersCta['button_text'] ?? 'Voir Tous Nos Partenaires')
+                    : e($aboutPartnersCta['button_text'] ?? 'View All Partner Organizations'); ?> <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
     </div>
@@ -984,20 +1038,28 @@ require_once INCLUDES_DIR . '/navbar.php';
 <?php endif; ?>
 
 <!-- 10. Visit Us / Campus Location Card -->
+<?php if (!page_section_hidden('about', 'location')): ?>
 <section class="py-5 bg-white">
     <div class="container py-lg-3">
         <div class="row g-4 align-items-center">
             <div class="col-lg-6">
                 <div class="p-4 p-md-5 rounded-4 bg-light border h-100">
                     <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-3">
-                        <i class="bi bi-pin-map-fill me-1"></i> <?php echo $isFr ? 'Venez Nous Rendre Visite' : 'Visit Our Center'; ?>
-                    </span>
-                    <h3 class="fw-bold text-dark mb-3"><?php echo $isFr ? 'Campus Principal de Rubavu' : 'Main Youth Hub in Rubavu'; ?></h3>
-                    <p class="text-muted mb-4" style="line-height: 1.8;">
+                        <i class="bi bi-pin-map-fill me-1"></i>
                         <?php echo $isFr
-                            ? 'Nos portes sont ouvertes aux jeunes, aux parents, aux chercheurs et à tous les visiteurs désireux de découvrir nos ateliers en direct.'
-                            : 'Our doors are always open to youth, community members, researchers, and volunteers eager to see our workshops in action.'; ?>
-                    </p>
+                            ? e($aboutLocation['eyebrow_fr'] ?? $aboutLocation['eyebrow'] ?? 'Venez Nous Rendre Visite')
+                            : e($aboutLocation['eyebrow'] ?? 'Visit Our Center'); ?>
+                    </span>
+                    <h3 class="fw-bold text-dark mb-3">
+                        <?php echo $isFr
+                            ? e($aboutLocation['heading_fr'] ?? $aboutLocation['heading'] ?? 'Campus Principal de Rubavu')
+                            : e($aboutLocation['heading'] ?? 'Main Youth Hub in Rubavu'); ?>
+                    </h3>
+                    <div class="text-muted mb-4" style="line-height: 1.8;">
+                        <?php echo $isFr
+                            ? ($aboutLocation['body_html_fr'] ?? $aboutLocation['body_html'] ?? '<p>Nos portes sont ouvertes aux jeunes, aux parents, aux chercheurs et à tous les visiteurs désireux de découvrir nos ateliers en direct.</p>')
+                            : ($aboutLocation['body_html'] ?? '<p>Our doors are always open to youth, community members, researchers, and volunteers eager to see our workshops in action.</p>'); ?>
+                    </div>
 
                     <ul class="list-unstyled mb-4">
                         <li class="d-flex align-items-start gap-3 mb-3">
@@ -1023,8 +1085,11 @@ require_once INCLUDES_DIR . '/navbar.php';
                         </li>
                     </ul>
 
-                    <a href="<?php echo url('contact'); ?>" class="btn btn-primary rounded-pill px-4 fw-semibold">
-                        <i class="bi bi-send me-1"></i> <?php echo $isFr ? 'Planifier une Visite' : 'Schedule a Campus Visit'; ?>
+                    <a href="<?php echo url($aboutLocation['button_url'] ?? 'contact'); ?>" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-send me-1"></i>
+                        <?php echo $isFr
+                            ? e($aboutLocation['button_text_fr'] ?? $aboutLocation['button_text'] ?? 'Planifier une Visite')
+                            : e($aboutLocation['button_text'] ?? 'Schedule a Campus Visit'); ?>
                     </a>
                 </div>
             </div>
@@ -1045,29 +1110,39 @@ require_once INCLUDES_DIR . '/navbar.php';
     </div>
 </section>
 
+<?php endif; ?>
+
 <!-- 11. Final High-Impact Call to Action -->
+<?php if (!page_section_hidden('about', 'cta')): ?>
 <section class="py-5 text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, #0d47a1 0%, #00897b 100%);">
     <div class="container position-relative py-lg-4 text-center" style="z-index: 2;">
         <div class="max-w-700 mx-auto">
             <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
-                <i class="bi bi-heart-fill text-danger me-1"></i> <?php echo $isFr ? 'Participez au Changement' : 'Make an Impact Today'; ?>
+                <i class="bi bi-heart-fill text-danger me-1"></i>
+                <?php echo $isFr
+                    ? e($aboutCta['label_fr'] ?? $aboutCta['label'] ?? 'Participez au Changement')
+                    : e($aboutCta['label'] ?? 'Make an Impact Today'); ?>
             </span>
             <h2 class="display-5 fw-bold mb-3 text-white">
-                <?php echo $isFr 
-                    ? 'Ensemble, Offrons un Avenir Digne à Chaque Jeune' 
-                    : 'Together, Let\'s Build a Future of Hope & Opportunity'; ?>
+                <?php echo $isFr
+                    ? e($aboutCta['heading_fr'] ?? $aboutCta['heading'] ?? 'Ensemble, Offrons un Avenir Digne à Chaque Jeune')
+                    : e($aboutCta['heading'] ?? "Together, Let's Build a Future of Hope & Opportunity"); ?>
             </h2>
             <p class="lead text-white-50 mb-4 fs-5">
                 <?php echo $isFr
-                    ? 'Chaque don, chaque partenariat et chaque engagement contribue directement à former un jeune, soigner un adolescent et bâtir une communauté pacifique.'
-                    : 'Your support funds vocational toolkits, health checkups, and peace workshops for vulnerable young people striving for a better tomorrow.'; ?>
+                    ? e($aboutCta['description_fr'] ?? $aboutCta['description'] ?? 'Chaque don, chaque partenariat et chaque engagement contribue directement à former un jeune, soigner un adolescent et bâtir une communauté pacifique.')
+                    : e($aboutCta['description'] ?? 'Your support funds vocational toolkits, health checkups, and peace workshops for vulnerable young people striving for a better tomorrow.'); ?>
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-3">
-                <a href="<?php echo url('donate'); ?>" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-5 shadow">
-                    <i class="bi bi-heart-fill text-danger me-2"></i><?php echo $isFr ? 'Faire un Don' : 'Donate Now'; ?>
+                <a href="<?php echo url($aboutCta['primary_url'] ?? 'donate'); ?>" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-5 shadow">
+                    <i class="bi bi-heart-fill text-danger me-2"></i><?php echo $isFr
+                        ? e($aboutCta['primary_text_fr'] ?? $aboutCta['primary_text'] ?? 'Faire un Don')
+                        : e($aboutCta['primary_text'] ?? 'Donate Now'); ?>
                 </a>
-                <a href="<?php echo url('volunteer'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
-                    <i class="bi bi-hand-thumbs-up me-2"></i><?php echo $isFr ? 'Devenir Bénévole' : 'Volunteer With Us'; ?>
+                <a href="<?php echo url($aboutCta['secondary_url'] ?? 'volunteer'); ?>" class="btn btn-outline-light btn-lg rounded-pill fw-semibold px-4">
+                    <i class="bi bi-hand-thumbs-up me-2"></i><?php echo $isFr
+                        ? e($aboutCta['secondary_text_fr'] ?? $aboutCta['secondary_text'] ?? 'Devenir Bénévole')
+                        : e($aboutCta['secondary_text'] ?? 'Volunteer With Us'); ?>
                 </a>
                 <a href="<?php echo url('contact'); ?>" class="btn btn-light bg-opacity-20 text-white btn-lg rounded-pill fw-semibold px-4 border-0">
                     <i class="bi bi-telephone me-2"></i><?php echo $isFr ? 'Nous Contacter' : 'Contact Team'; ?>
@@ -1076,5 +1151,6 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <?php require_once INCLUDES_DIR . '/footer.php'; ?>

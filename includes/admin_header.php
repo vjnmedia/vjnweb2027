@@ -32,7 +32,8 @@ $activeNav = $activeNav ?? '';
 
 // Determine active section if not explicitly passed
 if (empty($activeNav)) {
-    if (str_contains($currentPath, 'admin/donations')) $activeNav = 'donations';
+    if (str_contains($currentPath, 'admin/pages')) $activeNav = 'pages';
+    elseif (str_contains($currentPath, 'admin/donations')) $activeNav = 'donations';
     elseif (str_contains($currentPath, 'admin/events')) $activeNav = 'events';
     elseif (str_contains($currentPath, 'admin/media')) $activeNav = 'media';
     elseif (str_contains($currentPath, 'admin/blog') || str_contains($currentPath, 'admin/news')) $activeNav = 'blog';
@@ -454,6 +455,10 @@ if (empty($activeNav)) {
         </a>
 
         <div class="nav-section-label">Content</div>
+        <a href="<?php echo url('admin/pages'); ?>" class="sidebar-link <?php echo $activeNav === 'pages' ? 'active' : ''; ?>">
+            <i class="bi bi-file-earmark-richtext nav-icon"></i>
+            <span class="nav-label">Pages</span>
+        </a>
         <a href="<?php echo url('admin/media'); ?>" class="sidebar-link <?php echo $activeNav === 'media' ? 'active' : ''; ?>">
             <i class="bi bi-images nav-icon text-info"></i>
             <span class="nav-label">Media Library</span>

@@ -61,8 +61,13 @@ class StaffRepository {
     }
 
     public static function getFeatured($limit = 6) {
-        $sql = self::publicBaseSql() . " AND s.is_featured = 1 ORDER BY s.display_order ASC, s.full_name ASC LIMIT " . (int)$limit;
-        return Database::fetchAll($sql);
+        $sql = self::publicBaseSql() . " AND s.is_featured = 1 AND s.photo IS NOT NULL AND s.photo != '' ORDER BY s.display_order ASC, s.full_name ASC LIMIT " . (int)$limit;
+        $items = Database::fetchAll($sql);
+        if (count($items) < 4) {
+            $sql = self::publicBaseSql() . " AND (s.is_featured = 1 OR s.is_leadership = 1) AND s.photo IS NOT NULL AND s.photo != '' ORDER BY s.is_featured DESC, s.display_order ASC, s.full_name ASC LIMIT " . (int)$limit;
+            $items = Database::fetchAll($sql);
+        }
+        return $items;
     }
 
     /** Public directory grouped by department, for the default "browse" view. */

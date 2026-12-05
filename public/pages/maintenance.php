@@ -23,7 +23,7 @@ $message = $isFr
     ? getSetting('maintenance_message_fr', 'Vision Jeunesse Nouvelle effectue actuellement une maintenance système programmée pour mieux vous servir. Nous serons de retour très bientôt.') 
     : getSetting('maintenance_message', 'Vision Jeunesse Nouvelle is currently undergoing scheduled system maintenance to serve you better. We will be back online shortly.');
 $estimatedReturn = getSetting('maintenance_estimated_return', '');
-$phone = getSetting('contact_phone', '+250 784 847 218');
+$phone = receptionPhone();
 $email = getSetting('contact_email', 'info@vjn.rw');
 $address = getSetting('contact_address', 'Rubavu District, Western Province, Rwanda');
 ?>

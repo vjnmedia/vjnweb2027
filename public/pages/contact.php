@@ -21,16 +21,40 @@ $pageDescription = $isFr
 $old = $_SESSION['old_input'] ?? [];
 unset($_SESSION['old_input']);
 
-$phoneDisplay = '+250 784 847 218';
-$phoneTel     = '+250784847218';
-$phoneWa      = '250784847218'; // wa.me wants digits only, no leading +
-$emailAddr    = 'visionjeunesse2050@gmail.com';
+// Contact details are the single source of truth in Admin → Settings →
+// Contact, not duplicated here (this page and donate.php used to each
+// hardcode their own copy, with two different emails — fixed).
+// Phones and office hours use the same settings as the site footer, so the two
+// can never disagree. Reception is the main line (call + WhatsApp buttons); see
+// receptionPhone() for the fallback if that field is cleared.
+$phoneDisplay = receptionPhone();
+$phoneTel    = preg_replace('/[^0-9+]/', '', $phoneDisplay);
+$phoneWa      = ltrim($phoneTel, '+'); // wa.me wants digits only, no leading +
+$secretariatDisplay = trim((string)getSetting('contact_phone_secretariat', '+250 780 587 072'));
+$secretariatTel     = preg_replace('/[^0-9+]/', '', $secretariatDisplay);
+$officeHours  = trim((string)($isFr
+    ? getSetting('contact_hours_fr', 'Du lundi au vendredi, de 08h00 à 17h00')
+    : getSetting('contact_hours', 'Monday to Friday, 08h00 – 17h00')));
+$emailAddr    = getSetting('contact_email_general', 'info@visionjeunessenouvelle.org.rw');
+$contactAddress = getSetting('contact_address', 'Western Province, Rubavu District, Gisenyi Sector, Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach');
+$addressCity  = getSetting('contact_city', 'Gisenyi');
+$addressDistrict = getSetting('contact_district', 'Rubavu District');
+$addressRegion    = getSetting('contact_province', 'Western Province') . ', ' . getSetting('contact_country', 'Rwanda');
 
-// Rubavu (Gisenyi), Rwanda — Wikipedia: 1°42'S 29°15'E (-1.700, 29.250)
-$mapLat = -1.7000;
-$mapLng = 29.2500;
+$mapLat = (float)getSetting('contact_latitude', -1.7000);
+$mapLng = (float)getSetting('contact_longitude', 29.2500);
 $mapEmbedUrl = "https://www.google.com/maps?q={$mapLat},{$mapLng}&z=14&output=embed";
 $mapDirectionsUrl = "https://www.google.com/maps/dir/?api=1&destination={$mapLat},{$mapLng}";
+
+$socialLinks = [
+    'facebook'  => getSetting('social_facebook', ''),
+    'twitter'   => getSetting('social_twitter', ''),
+    'instagram' => getSetting('social_instagram', ''),
+    'linkedin'  => getSetting('social_linkedin', ''),
+];
+
+$contactHero = page_section('contact', 'hero');
+$mapHeading  = page_section('contact', 'map_heading');
 
 $subjects = [
     'general'     => $isFr ? 'Demande Générale' : 'General Inquiry',
@@ -40,6 +64,7 @@ $subjects = [
     'other'       => $isFr ? 'Autre' : 'Other',
 ];
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('contact', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
 ?>
@@ -47,6 +72,7 @@ require_once INCLUDES_DIR . '/navbar.php';
 <div class="contact-page">
 
 <!-- Intro band -->
+<?php if (!page_section_hidden('contact', 'hero')): ?>
 <section class="contact-hero py-5">
     <div class="contact-hero__pattern"></div>
     <div class="container position-relative py-lg-4" style="z-index: 2;">
@@ -60,18 +86,26 @@ require_once INCLUDES_DIR . '/navbar.php';
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
                 <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold shadow-sm mb-3">
-                    <i class="bi bi-chat-dots-fill me-1"></i> <?php echo $isFr ? 'Parlons-en' : "Let's Talk"; ?>
+                    <i class="bi bi-chat-dots-fill me-1"></i>
+                    <?php echo $isFr
+                        ? e($contactHero['eyebrow_fr'] ?? $contactHero['eyebrow'] ?? 'Parlons-en')
+                        : e($contactHero['eyebrow'] ?? "Let's Talk"); ?>
                 </span>
-                <h1 class="display-5 fw-bold mb-2 text-white"><?php echo $isFr ? 'Nous Contacter' : 'Contact Us'; ?></h1>
+                <h1 class="display-5 fw-bold mb-2 text-white">
+                    <?php echo $isFr
+                        ? e($contactHero['heading_fr'] ?? $contactHero['heading'] ?? 'Nous Contacter')
+                        : e($contactHero['heading'] ?? 'Contact Us'); ?>
+                </h1>
                 <p class="lead text-white-50 mb-0 fs-6">
                     <?php echo $isFr
-                        ? 'Une question, une idée de partenariat, ou simplement envie de nous encourager — nous aimerions avoir de vos nouvelles.'
-                        : "A question, a partnership idea, or just a word of encouragement — we'd love to hear from you."; ?>
+                        ? e($contactHero['description_fr'] ?? $contactHero['description'] ?? 'Une question, une idée de partenariat, ou simplement envie de nous encourager — nous aimerions avoir de vos nouvelles.')
+                        : e($contactHero['description'] ?? "A question, a partnership idea, or just a word of encouragement — we'd love to hear from you."); ?>
                 </p>
             </div>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- Info + Form -->
 <section class="py-5 bg-light">
@@ -93,10 +127,19 @@ require_once INCLUDES_DIR . '/navbar.php';
                     <a href="tel:<?php echo $phoneTel; ?>" class="ct-info-item">
                         <span class="ct-info-icon"><i class="bi bi-telephone-fill"></i></span>
                         <span>
-                            <span class="ct-info-label"><?php echo $isFr ? 'Téléphone' : 'Phone'; ?></span>
+                            <span class="ct-info-label"><?php echo $isFr ? 'Réception' : 'Reception'; ?></span>
                             <span class="ct-info-value"><?php echo e($phoneDisplay); ?></span>
                         </span>
                     </a>
+                    <?php if ($secretariatDisplay !== ''): ?>
+                    <a href="tel:<?php echo $secretariatTel; ?>" class="ct-info-item">
+                        <span class="ct-info-icon"><i class="bi bi-telephone-fill"></i></span>
+                        <span>
+                            <span class="ct-info-label"><?php echo $isFr ? 'Secrétariat central' : 'Central Secretariat'; ?></span>
+                            <span class="ct-info-value"><?php echo e($secretariatDisplay); ?></span>
+                        </span>
+                    </a>
+                    <?php endif; ?>
                     <a href="mailto:<?php echo $emailAddr; ?>" class="ct-info-item">
                         <span class="ct-info-icon ct-info-icon--teal"><i class="bi bi-envelope-fill"></i></span>
                         <span>
@@ -109,34 +152,28 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <span>
                             <span class="ct-info-label"><?php echo $isFr ? 'Adresse' : 'Address'; ?></span>
                             <span class="ct-info-value">
-                                Gisenyi, Rubavu District
-                                <small><?php echo $isFr ? 'Province de l\'Ouest, Rwanda' : 'Western Province, Rwanda'; ?></small>
+                                <?php echo e($contactAddress); ?>
                             </span>
                         </span>
                     </a>
+                    <?php if ($officeHours !== ''): ?>
                     <div class="ct-info-item">
                         <span class="ct-info-icon ct-info-icon--green"><i class="bi bi-clock-fill"></i></span>
                         <span>
-                            <span class="ct-info-label"><?php echo $isFr ? 'Horaires' : 'Office Hours'; ?></span>
-                            <span class="ct-info-value">
-                                <?php echo $isFr ? 'Lun - Ven : 08h00 - 17h00' : 'Mon - Fri: 08:00 - 17:00'; ?>
-                                <small>
-                                    <?php echo $isFr
-                                        ? 'Samedi : 09h00 - 13h00 · Dimanche : Fermé'
-                                        : 'Saturday: 09:00 - 13:00 · Sunday: Closed'; ?>
-                                </small>
-                            </span>
+                            <span class="ct-info-label"><?php echo $isFr ? 'Horaires d\'ouverture' : 'Office Hours'; ?></span>
+                            <span class="ct-info-value"><?php echo e($officeHours); ?></span>
                         </span>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <div>
                     <h2 class="h6 fw-bold text-dark mb-3"><?php echo $isFr ? 'Suivez-nous' : 'Follow Us'; ?></h2>
                     <div class="ct-social">
-                        <a href="https://facebook.com/visionjeunesse2" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                        <a href="https://twitter.com/visionjeunesse2" target="_blank" rel="noopener" aria-label="X (Twitter)"><i class="bi bi-twitter-x"></i></a>
-                        <a href="https://instagram.com/visionjeunesse2" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                        <a href="https://linkedin.com/company/visionjeunesse2" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <?php if ($socialLinks['facebook']): ?><a href="<?php echo attr($socialLinks['facebook']); ?>" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a><?php endif; ?>
+                        <?php if ($socialLinks['twitter']): ?><a href="<?php echo attr($socialLinks['twitter']); ?>" target="_blank" rel="noopener" aria-label="X (Twitter)"><i class="bi bi-twitter-x"></i></a><?php endif; ?>
+                        <?php if ($socialLinks['instagram']): ?><a href="<?php echo attr($socialLinks['instagram']); ?>" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a><?php endif; ?>
+                        <?php if ($socialLinks['linkedin']): ?><a href="<?php echo attr($socialLinks['linkedin']); ?>" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a><?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -226,12 +263,21 @@ require_once INCLUDES_DIR . '/navbar.php';
 <!-- Map -->
 <section class="py-5">
     <div class="container">
+        <?php if (!page_section_hidden('contact', 'map_heading')): ?>
         <div class="text-center mb-4">
             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
-                <i class="bi bi-pin-map-fill me-1"></i> <?php echo $isFr ? 'Nous Trouver' : 'Find Us'; ?>
+                <i class="bi bi-pin-map-fill me-1"></i>
+                <?php echo $isFr
+                    ? e($mapHeading['eyebrow_fr'] ?? $mapHeading['eyebrow'] ?? 'Nous Trouver')
+                    : e($mapHeading['eyebrow'] ?? 'Find Us'); ?>
             </span>
-            <h2 class="fw-bold mb-0"><?php echo $isFr ? 'Notre Localisation' : 'Our Location'; ?></h2>
+            <h2 class="fw-bold mb-0">
+                <?php echo $isFr
+                    ? e($mapHeading['heading_fr'] ?? $mapHeading['heading'] ?? 'Notre Localisation')
+                    : e($mapHeading['heading'] ?? 'Our Location'); ?>
+            </h2>
         </div>
+        <?php endif; ?>
 
         <div class="ct-map-card">
             <div class="ct-map-frame">
@@ -245,7 +291,7 @@ require_once INCLUDES_DIR . '/navbar.php';
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-4">
                 <div>
                     <div class="fw-bold text-dark"><i class="bi bi-building me-2 text-primary"></i>Vision Jeunesse Nouvelle</div>
-                    <div class="text-muted small">Gisenyi, Rubavu District, Western Province, Rwanda</div>
+                    <div class="text-muted small"><?php echo e($addressCity . ', ' . $addressDistrict . ', ' . $addressRegion); ?></div>
                 </div>
                 <a href="<?php echo attr($mapDirectionsUrl); ?>" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
                     <i class="bi bi-compass me-1"></i> <?php echo $isFr ? 'Itinéraire' : 'Get Directions'; ?>

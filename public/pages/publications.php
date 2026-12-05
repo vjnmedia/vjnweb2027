@@ -53,13 +53,18 @@ function pubUrl(array $overrides = []) {
     return url('publications') . ($qs ? '?' . $qs : '');
 }
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('publications', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
+
+// Editable copy — Admin → Pages → Publications
+$pubHero = page_section('publications', 'hero');
 ?>
 
 <div class="pub-repo" data-pub-repo data-view="grid">
 
 <!-- Intro band -->
+<?php if (!page_section_hidden('publications', 'hero')): ?>
 <section class="pub-hero py-5">
     <div class="pub-hero__pattern"></div>
     <div class="container position-relative py-lg-4" style="z-index: 2;">
@@ -72,16 +77,21 @@ require_once INCLUDES_DIR . '/navbar.php';
 
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
-                <h1 class="display-5 fw-bold mb-2 text-white"><?php echo $isFr ? 'Publications & Ressources' : 'Publications & Resources'; ?></h1>
+                <h1 class="display-5 fw-bold mb-2 text-white">
+                    <?php echo $isFr
+                        ? e($pubHero['heading_fr'] ?? $pubHero['heading'] ?? 'Publications & Ressources')
+                        : e($pubHero['heading'] ?? 'Publications & Resources'); ?>
+                </h1>
                 <p class="lead text-white-50 mb-0 fs-6">
                     <?php echo $isFr
-                        ? 'Rapports, politiques, plans stratégiques et directives officielles — prêts à consulter ou télécharger.'
-                        : 'Reports, policies, strategic plans and official guidelines from Vision Jeunesse Nouvelle — ready to view or download.'; ?>
+                        ? e($pubHero['description_fr'] ?? $pubHero['description'] ?? 'Rapports, politiques, plans stratégiques et directives officielles — prêts à consulter ou télécharger.')
+                        : e($pubHero['description'] ?? 'Reports, policies, strategic plans and official guidelines from Vision Jeunesse Nouvelle — ready to view or download.'); ?>
                 </p>
             </div>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- Filters & repository -->
 <section class="py-5 bg-light">
@@ -198,7 +208,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                         </div>
 
                         <h2 class="pub-card__title">
-                            <a href="<?php echo $detailUrl; ?>"><?php echo e($pub['title']); ?></a>
+                            <a href="<?php echo $detailUrl; ?>"><?php echo e(PublicationRepository::formatTitle($pub['title'])); ?></a>
                         </h2>
 
                         <?php if (!empty($pub['short_description'])): ?>
@@ -213,10 +223,10 @@ require_once INCLUDES_DIR . '/navbar.php';
 
                         <?php if ($hasFile): ?>
                         <div class="pub-card__actions">
-                            <a href="<?php echo attr($openUrl); ?>" target="_blank" rel="noopener" class="pub-btn pub-btn--ghost" aria-label="<?php echo attr(($isFr ? 'Ouvrir : ' : 'Open: ') . $pub['title']); ?>">
+                            <a href="<?php echo attr($openUrl); ?>" target="_blank" rel="noopener" class="pub-btn pub-btn--ghost" aria-label="<?php echo attr(($isFr ? 'Ouvrir : ' : 'Open: ') . PublicationRepository::formatTitle($pub['title'])); ?>">
                                 <i class="bi bi-box-arrow-up-right"></i><span><?php echo $isFr ? 'Ouvrir' : 'Open'; ?></span>
                             </a>
-                            <a href="<?php echo attr($downloadUrl); ?>" class="pub-btn pub-btn--solid" aria-label="<?php echo attr(($isFr ? 'Télécharger : ' : 'Download: ') . $pub['title']); ?>">
+                            <a href="<?php echo attr($downloadUrl); ?>" class="pub-btn pub-btn--solid" aria-label="<?php echo attr(($isFr ? 'Télécharger : ' : 'Download: ') . PublicationRepository::formatTitle($pub['title'])); ?>">
                                 <i class="bi bi-download"></i><span><?php echo $isFr ? 'Télécharger' : 'Download'; ?></span>
                             </a>
                         </div>

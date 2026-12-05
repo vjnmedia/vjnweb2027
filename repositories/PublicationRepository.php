@@ -60,6 +60,18 @@ class PublicationRepository {
     ];
 
     /**
+     * Sanitize publication title: removes stray space before comma, converts ALL-CAPS to Title Case
+     */
+    public static function formatTitle(?string $title): string {
+        if ($title === null || $title === '') return '';
+        $t = preg_replace('/\s+,/', ',', trim($title));
+        if (mb_strtoupper($t, 'UTF-8') === $t && mb_strlen($t, 'UTF-8') > 3) {
+            $t = mb_convert_case(mb_strtolower($t, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
+        }
+        return $t;
+    }
+
+    /**
      * Resolve the bucket taxonomy against the live publication_types table.
      *
      * @return array<string,array> bucket slug => bucket definition + type_ids

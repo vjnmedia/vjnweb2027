@@ -60,7 +60,7 @@ class NewsRepository {
                          nc.slug as category_slug,
                          nc.color as category_color,
                          nc.icon as category_icon,
-                         COALESCE(u.name, n.author, 'Vision Jeunesse Nouvelle Editorial Team') as author_name
+                         COALESCE(NULLIF(n.author, ''), NULLIF(u.name, ''), 'Communications Team') as author_name
                   FROM news n
                   LEFT JOIN news_categories nc ON n.category_id = nc.id
                   LEFT JOIN profiles u ON n.author_id = u.id
@@ -95,7 +95,7 @@ class NewsRepository {
                          nc.slug as category_slug,
                          nc.color as category_color,
                          nc.icon as category_icon,
-                         COALESCE(u.name, n.author, 'Vision Jeunesse Nouvelle Editorial Team') as author_name,
+                         COALESCE(NULLIF(n.author, ''), NULLIF(u.name, ''), 'Communications Team') as author_name,
                          GROUP_CONCAT(nt.name SEPARATOR ',') as tags_list
                   FROM news n
                   LEFT JOIN news_categories nc ON n.category_id = nc.id
@@ -121,7 +121,7 @@ class NewsRepository {
                          nc.slug as category_slug,
                          nc.color as category_color,
                          nc.icon as category_icon,
-                         COALESCE(u.name, n.author, 'Vision Jeunesse Nouvelle Editorial Team') as author_name,
+                         COALESCE(NULLIF(n.author, ''), NULLIF(u.name, ''), 'Communications Team') as author_name,
                          GROUP_CONCAT(nt.name SEPARATOR ',') as tags_list
                   FROM news n
                   LEFT JOIN news_categories nc ON n.category_id = nc.id
@@ -466,7 +466,12 @@ class NewsRepository {
                           FROM news n 
                           WHERE n.category_id = nc.id 
                             AND n.status = 'published' 
-                            AND n.visibility = 'public') as articles_count
+                            AND n.visibility = 'public') as articles_count,
+                         (SELECT COUNT(*) 
+                          FROM news n 
+                          WHERE n.category_id = nc.id 
+                            AND n.status = 'published' 
+                            AND n.visibility = 'public') as article_count
                   FROM news_categories nc
                   $where
                   ORDER BY nc.display_order ASC, nc.name ASC";

@@ -412,8 +412,10 @@
 .hero__nav-btn {
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.06);
@@ -479,6 +481,14 @@
 
     .hero-slide {
         align-items: flex-end;
+    }
+
+    .hero-slide__scrim {
+        background: linear-gradient(0deg,
+            rgba(4, 12, 30, 0.94) 0%,
+            rgba(4, 12, 30, 0.85) 35%,
+            rgba(4, 12, 30, 0.55) 65%,
+            rgba(4, 12, 30, 0.20) 100%) !important;
     }
 
     .hero-slide__inner,
@@ -547,9 +557,13 @@
         width: 40px;
     }
 
-    /* Bigger hit area than the visible bar, so a 2px line is still tappable */
+    /* Bigger hit area than the visible bar: at least 44px tap target */
     .hero__tab {
-        padding: 10px 0;
+        padding: 14px 4px;
+        min-height: 44px;
+        min-width: 32px;
+        display: flex;
+        justify-content: center;
     }
 
     .hero__nav {
@@ -557,15 +571,19 @@
     }
 
     .hero__nav-btn {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
 @media (max-width: 359.98px) {
     .hero__nav-btn {
-        width: 36px;
-        height: 36px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
     }
 
     .hero__tabs {

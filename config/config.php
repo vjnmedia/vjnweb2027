@@ -131,7 +131,23 @@ if (session_status() === PHP_SESSION_NONE) {
 // SITE CONFIGURATION
 // ============================================================================
 
-define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost', '/'));
+$envSiteUrl = getenv('SITE_URL') ?: '';
+if (!empty($_SERVER['HTTP_HOST'])) {
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443) ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'];
+    $subpath = '';
+    if (!empty($envSiteUrl)) {
+        $parsed = parse_url($envSiteUrl);
+        if (!empty($parsed['path'])) {
+            $subpath = rtrim($parsed['path'], '/');
+        }
+    } elseif (!empty($_SERVER['SCRIPT_NAME']) && strpos($_SERVER['SCRIPT_NAME'], '/vjn-php') !== false) {
+        $subpath = '/vjn-php';
+    }
+    define('SITE_URL', "{$scheme}://{$host}{$subpath}");
+} else {
+    define('SITE_URL', rtrim($envSiteUrl ?: 'http://localhost/vjn-php', '/'));
+}
 define('SITE_NAME', getenv('SITE_NAME') ?: 'Vision Jeunesse Nouvelle');
 define('SITE_DESCRIPTION', getenv('SITE_DESCRIPTION') ?: 'Empowering youth for a better future');
 define('ADMIN_EMAIL', getenv('ADMIN_EMAIL') ?: 'admin@vjn.local');

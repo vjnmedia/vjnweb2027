@@ -329,8 +329,9 @@ require_once INCLUDES_DIR . '/navbar.php';
         <?php if (!empty($photos)): ?>
             <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4" id="albumPhotoGrid">
                 <?php foreach ($photos as $idx => $photo): 
-                    $thumb = !empty($photo['thumbnail_url']) ? $photo['thumbnail_url'] : $photo['file_url'];
-                    $full = $photo['file_url'];
+                    $fallbackPhoto = asset('images/hero/youth-1280.jpg');
+                    $thumb = !empty($photo['thumbnail_url']) ? media_url($photo['thumbnail_url'], 'images/hero/youth-1280.jpg') : (!empty($photo['file_url']) ? media_url($photo['file_url'], 'images/hero/youth-1280.jpg') : $fallbackPhoto);
+                    $full = !empty($photo['file_url']) ? media_url($photo['file_url'], 'images/hero/youth-1280.jpg') : $fallbackPhoto;
                     $caption = $photo['display_caption'] ?? '';
                     $alt = $photo['display_alt'] ?? $album['title'];
                     $isEager = ($idx < 4);
@@ -349,7 +350,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                              alt="<?php echo attr($alt); ?>"
                              class="gallery-photo-img"
                              loading="<?php echo $isEager ? 'eager' : 'lazy'; ?>"
-                             onerror="this.src='<?php echo asset('images/hero/youth-1280.jpg'); ?>'">
+                             onerror="this.onerror=null; this.src='<?php echo $fallbackPhoto; ?>'">
                         
                         <div class="gallery-photo-overlay">
                             <?php if (!empty($caption)): ?>
@@ -499,8 +500,8 @@ require_once INCLUDES_DIR . '/navbar.php';
 <script>
 const albumPhotosData = <?php echo json_encode(array_map(function($p) {
     return [
-        'full'     => $p['file_url'],
-        'thumb'    => !empty($p['thumbnail_url']) ? $p['thumbnail_url'] : $p['file_url'],
+        'full'     => media_url($p['file_url'], 'images/hero/youth-1280.jpg'),
+        'thumb'    => !empty($p['thumbnail_url']) ? media_url($p['thumbnail_url'], 'images/hero/youth-1280.jpg') : media_url($p['file_url'], 'images/hero/youth-1280.jpg'),
         'caption'  => $p['display_caption'] ?? '',
         'alt'      => $p['display_alt'] ?? ''
     ];
