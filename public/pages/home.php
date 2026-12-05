@@ -16,8 +16,13 @@ $isFr = ($lang === 'fr');
 // logo preload in favour of the hero's own above-the-fold image.
 $pageHasHero = true;
 
-$pageTitle = SITE_NAME . ' - ' . ($lang === 'fr' ? 'Autonomiser les jeunes pour un avenir meilleur' : 'Empowering Youth for a Better Future in Rwanda');
-$pageDescription = SITE_DESCRIPTION;
+$pageTitle = SITE_NAME . ' - ' . ($lang === 'fr' ? 'Autonomiser les jeunes pour un avenir meilleur au Rwanda' : 'Empowering Youth for a Better Future in Rwanda');
+// Per-language default. An admin-entered SEO override (Admin → Pages → Home)
+// still wins via resolvePageSeo(), but it is a single value shared by both
+// languages, so leave it blank to keep these localized defaults.
+$pageDescription = $lang === 'fr'
+    ? 'Vision Jeunesse Nouvelle accompagne les jeunes Rwandais depuis 2002 à travers l\'éducation, la formation professionnelle, le sport, la paix, l\'autonomisation économique et la santé, dans le district de Rubavu.'
+    : 'Vision Jeunesse Nouvelle has worked alongside young Rwandans since 2002 through education, vocational training, sport, peace building, economic empowerment and health in Rubavu District.';
 
 // Dynamic database queries
 $upcomingEvents = EventRepository::getUpcoming((int)getSetting('homepage_events_count', 3));
@@ -52,9 +57,9 @@ require_once INCLUDES_DIR . '/navbar.php';
     <div class="container">
         <?php
         $homeStatsToShow = $homeStatsRows ?: [
-            ['number' => '5+', 'label' => 'Core Focus Programs', 'label_fr' => "Piliers d'Intervention"],
-            ['number' => '45+', 'label' => 'Staff & Trainers', 'label_fr' => 'Personnel & Formateurs'],
-            ['number' => '17+', 'label' => 'Partner Institutions', 'label_fr' => 'Partenaires & Bailleurs'],
+            ['number' => '5+', 'label' => 'Core Focus Programs', 'label_fr' => 'Programmes principaux'],
+            ['number' => '45+', 'label' => 'Staff & Trainers', 'label_fr' => 'Personnel et formateurs'],
+            ['number' => '17+', 'label' => 'Partner Institutions', 'label_fr' => 'Partenaires et bailleurs'],
             ['number' => '20+', 'label' => 'Years of Community Service', 'label_fr' => "Années d'Impact"],
         ];
         $homeStatColors = ['primary', 'success', 'warning', 'info'];
@@ -79,12 +84,12 @@ require_once INCLUDES_DIR . '/navbar.php';
             <div class="col-lg-8">
                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
                     <?php echo $lang === 'fr'
-                        ? e($homeProgramsIntro['eyebrow_fr'] ?? $homeProgramsIntro['eyebrow'] ?? "Champs d'Action")
+                        ? e($homeProgramsIntro['eyebrow_fr'] ?? $homeProgramsIntro['eyebrow'] ?? 'Programmes principaux')
                         : e($homeProgramsIntro['eyebrow'] ?? 'Core Programs'); ?>
                 </span>
                 <h2 class="display-5 fw-bold mb-2">
                     <?php echo $lang === 'fr'
-                        ? e($homeProgramsIntro['heading_fr'] ?? $homeProgramsIntro['heading'] ?? "Nos Domaines d'Intervention")
+                        ? e($homeProgramsIntro['heading_fr'] ?? $homeProgramsIntro['heading'] ?? 'Ce que nous faisons')
                         : e($homeProgramsIntro['heading'] ?? 'What We Do'); ?>
                 </h2>
                 <div class="lead text-muted mb-0">
@@ -132,12 +137,18 @@ require_once INCLUDES_DIR . '/navbar.php';
             <?php endforeach; ?>
         </div>
 
-        <!-- Mobile Toggle / View All Programs Button -->
+        <!-- Mobile Toggle / View All Programs Button (only when some cards are hidden) -->
+        <?php
+        $programCount = count($featuredPrograms);
+        $viewAllLabel = $lang === 'fr' ? "Voir les {$programCount} programmes" : "View All {$programCount} Programs";
+        ?>
+        <?php if ($programCount > 3): ?>
         <div class="text-center d-md-none mt-4">
-            <button type="button" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold shadow-sm" id="toggleAllProgramsBtn" onclick="document.querySelectorAll('.extra-program-card').forEach(function(el){ el.classList.toggle('d-none'); }); this.innerHTML = this.innerHTML.indexOf('chevron-down') !== -1 ? '<?php echo $lang === 'fr' ? 'Voir moins' : 'Show Fewer'; ?> <i class=\'bi bi-chevron-up ms-1\'></i>' : '<?php echo $lang === 'fr' ? 'Voir tous les 6 programmes' : 'View All 6 Programs'; ?> <i class=\'bi bi-chevron-down ms-1\'></i>';">
-                <?php echo $lang === 'fr' ? 'Voir tous les 6 programmes' : 'View All 6 Programs'; ?> <i class="bi bi-chevron-down ms-1"></i>
+            <button type="button" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold shadow-sm" id="toggleAllProgramsBtn" onclick="document.querySelectorAll('.extra-program-card').forEach(function(el){ el.classList.toggle('d-none'); }); this.innerHTML = this.innerHTML.indexOf('chevron-down') !== -1 ? '<?php echo $lang === 'fr' ? 'Voir moins' : 'Show Fewer'; ?> <i class=\'bi bi-chevron-up ms-1\'></i>' : '<?php echo $viewAllLabel; ?> <i class=\'bi bi-chevron-down ms-1\'></i>';">
+                <?php echo $viewAllLabel; ?> <i class="bi bi-chevron-down ms-1"></i>
             </button>
         </div>
+        <?php endif; ?>
     </div>
 </section>
 <?php endif; ?>
@@ -156,7 +167,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                 </span>
                 <h2 class="display-5 fw-bold mb-2">
                     <?php echo $lang === 'fr'
-                        ? e($homeEventsIntro['heading_fr'] ?? $homeEventsIntro['heading'] ?? 'Événements à Venir')
+                        ? e($homeEventsIntro['heading_fr'] ?? $homeEventsIntro['heading'] ?? 'Événements à venir')
                         : e($homeEventsIntro['heading'] ?? 'Upcoming Events & Workshops'); ?>
                 </h2>
                 <div class="lead text-muted mb-0">
@@ -187,14 +198,14 @@ require_once INCLUDES_DIR . '/navbar.php';
                             <div class="position-relative" style="height: 190px;">
                                 <img src="<?php echo $imageUrl; ?>" alt="<?php echo attr($ev['title']); ?>" class="w-100 h-100 object-fit-cover" loading="lazy" onerror="this.onerror=null; this.src='<?php echo asset('images/home/graduation.jpg'); ?>'">
                                 <div class="position-absolute top-0 start-0 m-3 bg-white text-dark rounded-3 px-3 py-1 text-center shadow">
-                                    <div class="small fw-bold text-primary text-uppercase"><?php echo $dateObj->format('M'); ?></div>
+                                    <div class="small fw-bold text-primary text-uppercase"><?php echo e(localizedDate($ev['event_date'], 'month', $lang)); ?></div>
                                     <div class="h4 fw-bold mb-0 lh-1"><?php echo $dateObj->format('d'); ?></div>
                                 </div>
                             </div>
                             <div class="card-body d-flex flex-column p-4">
                                 <div class="text-muted small mb-2">
                                     <i class="bi bi-clock me-1 text-primary"></i>
-                                    <?php echo !empty($ev['start_time']) ? date('g:i A', strtotime($ev['start_time'])) : 'TBD'; ?>
+                                    <?php echo !empty($ev['start_time']) ? e(localizedTime($ev['start_time'], $lang)) : ($lang === 'fr' ? 'À confirmer' : 'TBD'); ?>
                                 </div>
                                 <h5 class="fw-bold mb-2">
                                     <a href="<?php echo $detailUrl; ?>" class="text-dark text-decoration-none hover-primary">
@@ -210,7 +221,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                                 </p>
                                 <div class="mt-auto pt-3 border-top">
                                     <a href="<?php echo $detailUrl; ?>" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-semibold">
-                                        <?php echo $lang === 'fr' ? 'Détails & Inscription' : 'View Details & RSVP'; ?>
+                                        <?php echo $lang === 'fr' ? 'Détails et inscription' : 'View Details & RSVP'; ?>
                                     </a>
                                 </div>
                             </div>
@@ -232,18 +243,18 @@ require_once INCLUDES_DIR . '/navbar.php';
                 <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill fw-semibold mb-2">
                     <i class="bi bi-newspaper me-1"></i>
                     <?php echo $lang === 'fr'
-                        ? e($homeNewsIntro['eyebrow_fr'] ?? $homeNewsIntro['eyebrow'] ?? 'Nouvelles')
+                        ? e($homeNewsIntro['eyebrow_fr'] ?? $homeNewsIntro['eyebrow'] ?? 'Dernières nouvelles')
                         : e($homeNewsIntro['eyebrow'] ?? 'Latest Updates'); ?>
                 </span>
                 <h2 class="display-5 fw-bold mb-2">
                     <?php echo $lang === 'fr'
-                        ? e($homeNewsIntro['heading_fr'] ?? $homeNewsIntro['heading'] ?? "Actualités & Histoires d'Impact")
+                        ? e($homeNewsIntro['heading_fr'] ?? $homeNewsIntro['heading'] ?? "Actualités et histoires d'impact")
                         : e($homeNewsIntro['heading'] ?? 'News & Impact Stories'); ?>
                 </h2>
                 <div class="lead text-muted mb-0">
                     <?php echo $lang === 'fr'
-                        ? ($homeNewsIntro['body_html_fr'] ?? $homeNewsIntro['body_html'] ?? '<p>Découvrez les histoires inspirantes de nos jeunes diplômés et bénéficiaires.</p>')
-                        : ($homeNewsIntro['body_html'] ?? '<p>Read about our latest milestones, student graduation success, and community stories.</p>'); ?>
+                        ? ($homeNewsIntro['body_html_fr'] ?? $homeNewsIntro['body_html'] ?? '<p>Découvrez nos dernières avancées, les diplômes remis à nos jeunes et les histoires de nos communautés.</p>')
+                        : ($homeNewsIntro['body_html'] ?? '<p>Read about our latest milestones, graduations and community stories.</p>'); ?>
                 </div>
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
@@ -276,7 +287,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                                     $rawDate = !empty($article['published_at']) && $article['published_at'] !== '0000-00-00 00:00:00' 
                                         ? $article['published_at'] 
                                         : $article['created_at'];
-                                    echo date('M d, Y', strtotime($rawDate)); 
+                                    echo e(localizedDate($rawDate, 'short', $lang));
                                 ?>
                             </span>
                         </div>
@@ -316,12 +327,12 @@ require_once INCLUDES_DIR . '/navbar.php';
                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
                     <i class="bi bi-camera-fill me-1"></i>
                     <?php echo $lang === 'fr'
-                        ? e($homeGalleryIntro['eyebrow_fr'] ?? $homeGalleryIntro['eyebrow'] ?? 'Récits en Images')
+                        ? e($homeGalleryIntro['eyebrow_fr'] ?? $homeGalleryIntro['eyebrow'] ?? 'Récits en images')
                         : e($homeGalleryIntro['eyebrow'] ?? 'Stories in Pictures'); ?>
                 </span>
                 <h2 class="display-6 fw-bold mb-2">
                     <?php echo $lang === 'fr'
-                        ? e($homeGalleryIntro['heading_fr'] ?? $homeGalleryIntro['heading'] ?? "Moments d'Impact sur le Terrain")
+                        ? e($homeGalleryIntro['heading_fr'] ?? $homeGalleryIntro['heading'] ?? "Moments d'impact sur le terrain")
                         : e($homeGalleryIntro['heading'] ?? 'Moments from Our Field Initiatives'); ?>
                 </h2>
                 <div class="lead text-muted mb-0">
@@ -332,7 +343,7 @@ require_once INCLUDES_DIR . '/navbar.php';
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
                 <a href="<?php echo url('gallery'); ?>" class="btn btn-outline-primary rounded-pill fw-semibold px-4">
-                    <?php echo $lang === 'fr' ? 'Explorer Toute la Galerie' : 'Explore Full Gallery'; ?> <i class="bi bi-arrow-right ms-1"></i>
+                    <?php echo $lang === 'fr' ? 'Explorer toute la galerie' : 'Explore Full Gallery'; ?> <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
         </div>
@@ -344,7 +355,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                     ? media_url($gal['cover_thumbnail'], 'images/hero/youth-1280.jpg')
                     : (!empty($gal['cover_url']) ? media_url($gal['cover_url'], 'images/hero/youth-1280.jpg') : $fallbackCover);
                 $gUrl = url('gallery/' . $gal['slug']);
-                $gDate = !empty($gal['album_date']) ? date('M Y', strtotime($gal['album_date'])) : '';
+                $gDate = !empty($gal['album_date']) ? localizedDate($gal['album_date'], 'month_year', $lang) : '';
             ?>
             <div class="col-6 col-md-3">
                 <article class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-light transition hover-shadow">
@@ -389,12 +400,12 @@ require_once INCLUDES_DIR . '/navbar.php';
         <div class="text-center mb-5">
             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
                 <?php echo $lang === 'fr'
-                    ? e($homePartnersIntro['eyebrow_fr'] ?? $homePartnersIntro['eyebrow'] ?? 'Nos Bailleurs & Partenaires')
+                    ? e($homePartnersIntro['eyebrow_fr'] ?? $homePartnersIntro['eyebrow'] ?? 'Nos bailleurs et partenaires')
                     : e($homePartnersIntro['eyebrow'] ?? 'Our Institutional Partners'); ?>
             </span>
             <h2 class="display-6 fw-bold mb-2">
                 <?php echo $lang === 'fr'
-                    ? e($homePartnersIntro['heading_fr'] ?? $homePartnersIntro['heading'] ?? 'Ils Nous Font Confiance')
+                    ? e($homePartnersIntro['heading_fr'] ?? $homePartnersIntro['heading'] ?? 'Ils nous font confiance')
                     : e($homePartnersIntro['heading'] ?? 'Supported by Leading Organizations'); ?>
             </h2>
             <div class="text-muted">
@@ -423,7 +434,7 @@ require_once INCLUDES_DIR . '/navbar.php';
 
         <div class="text-center mt-5">
             <a href="<?php echo url('partners'); ?>" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
-                <?php echo $lang === 'fr' ? 'Voir tous les partenaires' : 'Explore All Partners & Donors'; ?>
+                <?php echo $lang === 'fr' ? 'Voir tous les partenaires et bailleurs' : 'Explore All Partners & Donors'; ?>
                 <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
@@ -440,12 +451,12 @@ require_once INCLUDES_DIR . '/navbar.php';
                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
                     <i class="bi bi-people-fill me-1"></i>
                     <?php echo $isFr
-                        ? e($homeStaffIntro['eyebrow_fr'] ?? $homeStaffIntro['eyebrow'] ?? 'Notre Équipe')
+                        ? e($homeStaffIntro['eyebrow_fr'] ?? $homeStaffIntro['eyebrow'] ?? 'Notre équipe')
                         : e($homeStaffIntro['eyebrow'] ?? 'Meet Our Team'); ?>
                 </span>
                 <h2 class="display-6 fw-bold mb-2">
                     <?php echo $isFr
-                        ? e($homeStaffIntro['heading_fr'] ?? $homeStaffIntro['heading'] ?? 'Les Personnes Derrière Vision Jeunesse Nouvelle')
+                        ? e($homeStaffIntro['heading_fr'] ?? $homeStaffIntro['heading'] ?? 'Les personnes derrière Vision Jeunesse Nouvelle')
                         : e($homeStaffIntro['heading'] ?? 'The People Behind Vision Jeunesse Nouvelle'); ?>
                 </h2>
                 <div class="text-muted mb-0">
@@ -456,7 +467,7 @@ require_once INCLUDES_DIR . '/navbar.php';
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
                 <a href="<?php echo url('staff'); ?>" class="btn btn-outline-primary rounded-pill fw-semibold">
-                    <?php echo $isFr ? 'Voir Toute l\'Équipe' : 'Meet the Full Team'; ?> <i class="bi bi-arrow-right"></i>
+                    <?php echo $isFr ? 'Voir toute l\'équipe' : 'Meet the Full Team'; ?> <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
         </div>
@@ -492,12 +503,12 @@ require_once INCLUDES_DIR . '/navbar.php';
             <div class="col-lg-8">
                 <h2 class="display-5 fw-bold mb-2">
                     <?php echo $lang === 'fr'
-                        ? e($homeCta['heading_fr'] ?? $homeCta['heading'] ?? 'Soutenez la Jeunesse Rwandaise')
+                        ? e($homeCta['heading_fr'] ?? $homeCta['heading'] ?? 'Soutenez la jeunesse rwandaise')
                         : e($homeCta['heading'] ?? 'Support Rwandan Youth Today'); ?>
                 </h2>
                 <p class="lead text-white-50 mb-0">
                     <?php echo $lang === 'fr'
-                        ? e($homeCta['description_fr'] ?? $homeCta['description'] ?? "Votre générosité finance des bourses d'études, des trousses d'outils professionnels et des soins de santé.")
+                        ? e($homeCta['description_fr'] ?? $homeCta['description'] ?? "Votre don finance directement des bourses de formation professionnelle, des kits de démarrage pour les diplômés et la santé des jeunes.")
                         : e($homeCta['description'] ?? 'Your donation directly funds vocational scholarships, starter toolkits for graduates, and youth healthcare.'); ?>
                 </p>
             </div>
@@ -505,7 +516,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                 <a href="<?php echo url($homeCta['primary_url'] ?? 'donate'); ?>" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark px-5 py-3 shadow">
                     <i class="bi bi-heart-fill text-danger me-1"></i>
                     <?php echo $lang === 'fr'
-                        ? e($homeCta['primary_text_fr'] ?? $homeCta['primary_text'] ?? 'Faire un Don')
+                        ? e($homeCta['primary_text_fr'] ?? $homeCta['primary_text'] ?? 'Faire un don')
                         : e($homeCta['primary_text'] ?? 'Make a Donation'); ?>
                 </a>
             </div>

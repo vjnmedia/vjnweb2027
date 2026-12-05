@@ -365,6 +365,68 @@ function formatDateTime($datetime, $format = 'M d, Y H:i') {
 }
 
 /**
+ * Locale-aware date for public pages.
+ *
+ * PHP's date() always returns English month names, so French visitors saw
+ * "Dec 05, 2026". This avoids the intl extension (not guaranteed on shared
+ * hosting) by using a small month table.
+ *
+ * Styles:
+ *   'month'      EN "Dec"           FR "déc."
+ *   'month_year' EN "Dec 2026"      FR "déc. 2026"
+ *   'short'      EN "Dec 05, 2026"  FR "5 déc. 2026"
+ *
+ * @param int|string $date  Unix timestamp or any strtotime()-parsable string
+ * @param string     $style 'month' | 'month_year' | 'short'
+ * @param string|null $lang 'en' | 'fr'; defaults to the session language
+ */
+function localizedDate($date, $style = 'short', $lang = null) {
+    // MySQL zero-dates parse to a bogus year -0001 rather than failing
+    if (is_string($date) && strpos($date, '0000-00-00') === 0) {
+        return '';
+    }
+    $ts = is_numeric($date) ? (int)$date : strtotime((string)$date);
+    if (!$ts) {
+        return '';
+    }
+    $lang = $lang ?: ($_SESSION['language'] ?? 'en');
+
+    $months = [
+        'en' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        'fr' => ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+    ];
+    $set = $months[$lang] ?? $months['en'];
+    $month = $set[(int)date('n', $ts) - 1];
+    $year = date('Y', $ts);
+
+    if ($style === 'month') {
+        return $month;
+    }
+    if ($style === 'month_year') {
+        return $month . ' ' . $year;
+    }
+    // 'short'
+    return $lang === 'fr'
+        ? (int)date('j', $ts) . ' ' . $month . ' ' . $year
+        : $month . ' ' . date('d', $ts) . ', ' . $year;
+}
+
+/**
+ * Locale-aware time of day: EN "2:00 PM", FR "14h00".
+ *
+ * @param int|string $time  Unix timestamp or strtotime()-parsable string (e.g. "14:00:00")
+ * @param string|null $lang 'en' | 'fr'; defaults to the session language
+ */
+function localizedTime($time, $lang = null) {
+    $ts = is_numeric($time) ? (int)$time : strtotime((string)$time);
+    if (!$ts) {
+        return '';
+    }
+    $lang = $lang ?: ($_SESSION['language'] ?? 'en');
+    return $lang === 'fr' ? date('G\hi', $ts) : date('g:i A', $ts);
+}
+
+/**
  * Get relative time (e.g., "2 hours ago")
  */
 function relativeTime($datetime) {

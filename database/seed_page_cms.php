@@ -340,66 +340,67 @@ $homeId = upsertPage('Homepage', 'home', 'home');
 
 $homeStatsSection = upsertSection($homeId, 'stats', 'stats', 'Impact Stats Bar', [], 0);
 PageSectionRepository::saveStats($homeStatsSection['id'], [
-    ['number' => '5+', 'label' => 'Core Focus Programs', 'label_fr' => "Piliers d'Intervention", 'is_active' => 1],
-    ['number' => '45+', 'label' => 'Staff & Trainers', 'label_fr' => 'Personnel & Formateurs', 'is_active' => 1],
-    ['number' => '17+', 'label' => 'Partner Institutions', 'label_fr' => 'Partenaires & Bailleurs', 'is_active' => 1],
+    ['number' => '5+', 'label' => 'Core Focus Programs', 'label_fr' => 'Programmes principaux', 'is_active' => 1],
+    ['number' => '45+', 'label' => 'Staff & Trainers', 'label_fr' => 'Personnel et formateurs', 'is_active' => 1],
+    ['number' => '17+', 'label' => 'Partner Institutions', 'label_fr' => 'Partenaires et bailleurs', 'is_active' => 1],
     ['number' => '20+', 'label' => 'Years of Community Service', 'label_fr' => "Années d'Impact", 'is_active' => 1],
 ]);
 echo "    seeded 4 stats rows for section #{$homeStatsSection['id']}.\n";
 
 upsertSection($homeId, 'programs_intro', 'text', 'Featured Programs introduction', [
-    'eyebrow' => 'Core Programs', 'eyebrow_fr' => "Champs d'Action",
-    'heading' => 'What We Do', 'heading_fr' => "Nos Domaines d'Intervention",
+    'eyebrow' => 'Core Programs', 'eyebrow_fr' => 'Programmes principaux',
+    'heading' => 'What We Do', 'heading_fr' => 'Ce que nous faisons',
     'body_html' => '<p>Integrated initiatives tackling education, health, economic opportunity, peace, and culture.</p>',
-    'body_html_fr' => '<p>Des programmes intégrés conçus pour répondre aux défis multidimensionnels des jeunes.</p>',
+    'body_html_fr' => '<p>Des initiatives intégrées en faveur de l\'éducation, de la santé, de l\'opportunité économique, de la paix et de la culture.</p>',
 ], 1);
 
 upsertSection($homeId, 'events_intro', 'text', 'Upcoming Events introduction', [
     'eyebrow' => 'Event Calendar', 'eyebrow_fr' => 'Agenda',
-    'heading' => 'Upcoming Events & Workshops', 'heading_fr' => 'Événements à Venir',
+    'heading' => 'Upcoming Events & Workshops', 'heading_fr' => 'Événements à venir',
     'body_html' => '<p>Join our latest community seminars, vocational workshops, and youth leadership events.</p>',
-    'body_html_fr' => '<p>Participez à nos prochains sommets, ateliers de formation et célébrations.</p>',
+    'body_html_fr' => '<p>Rejoignez nos prochains séminaires communautaires, ateliers professionnels et événements de leadership pour les jeunes.</p>',
 ], 2);
 
 upsertSection($homeId, 'news_intro', 'text', 'Latest News introduction', [
-    'eyebrow' => 'Latest Updates', 'eyebrow_fr' => 'Nouvelles',
-    'heading' => 'News & Impact Stories', 'heading_fr' => "Actualités & Histoires d'Impact",
-    'body_html' => '<p>Read about our latest milestones, student graduation success, and community stories.</p>',
-    'body_html_fr' => '<p>Découvrez les histoires inspirantes de nos jeunes diplômés et bénéficiaires.</p>',
+    'eyebrow' => 'Latest Updates', 'eyebrow_fr' => 'Dernières nouvelles',
+    'heading' => 'News & Impact Stories', 'heading_fr' => "Actualités et histoires d'impact",
+    'body_html' => '<p>Read about our latest milestones, graduations and community stories.</p>',
+    'body_html_fr' => '<p>Découvrez nos dernières avancées, les diplômes remis à nos jeunes et les histoires de nos communautés.</p>',
 ], 3);
 
 upsertSection($homeId, 'gallery_intro', 'text', 'Gallery highlight introduction', [
-    'eyebrow' => 'Stories in Pictures', 'eyebrow_fr' => 'Récits en Images',
-    'heading' => 'Moments from Our Field Initiatives', 'heading_fr' => "Moments d'Impact sur le Terrain",
+    'eyebrow' => 'Stories in Pictures', 'eyebrow_fr' => 'Récits en images',
+    'heading' => 'Moments from Our Field Initiatives', 'heading_fr' => "Moments d'impact sur le terrain",
     'body_html' => '<p>Explore photographic journeys of young people mastering skills, creating peace, and building futures.</p>',
     'body_html_fr' => '<p>Découvrez en images la transformation des jeunes et de nos communautés à travers le Rwanda.</p>',
 ], 4);
 
 upsertSection($homeId, 'partners_intro', 'text', 'Partners introduction', [
-    'eyebrow' => 'Our Institutional Partners', 'eyebrow_fr' => 'Nos Bailleurs & Partenaires',
-    'heading' => 'Supported by Leading Organizations', 'heading_fr' => 'Ils Nous Font Confiance',
+    'eyebrow' => 'Our Institutional Partners', 'eyebrow_fr' => 'Nos bailleurs et partenaires',
+    'heading' => 'Supported by Leading Organizations', 'heading_fr' => 'Ils nous font confiance',
     'body_html' => '<p>We collaborate with national and global partners committed to sustainable youth development.</p>',
     'body_html_fr' => '<p>Nous travaillons avec des partenaires nationaux et internationaux pour un impact pérenne.</p>',
 ], 5);
 
 upsertSection($homeId, 'staff_intro', 'text', 'Featured Staff introduction', [
-    'eyebrow' => 'Meet Our Team', 'eyebrow_fr' => 'Notre Équipe',
-    'heading' => 'The People Behind Vision Jeunesse Nouvelle', 'heading_fr' => 'Les Personnes Derrière Vision Jeunesse Nouvelle',
+    'eyebrow' => 'Meet Our Team', 'eyebrow_fr' => 'Notre équipe',
+    'heading' => 'The People Behind Vision Jeunesse Nouvelle', 'heading_fr' => 'Les personnes derrière Vision Jeunesse Nouvelle',
     'body_html' => '<p>A committed team working alongside young people and communities.</p>',
     'body_html_fr' => '<p>Une équipe engagée au service des jeunes et des communautés.</p>',
 ], 6);
 
 upsertSection($homeId, 'cta', 'cta', 'Final call to action', [
-    'heading' => 'Support Rwandan Youth Today', 'heading_fr' => 'Soutenez la Jeunesse Rwandaise',
+    'heading' => 'Support Rwandan Youth Today', 'heading_fr' => 'Soutenez la jeunesse rwandaise',
     'description' => 'Your donation directly funds vocational scholarships, starter toolkits for graduates, and youth healthcare.',
-    'description_fr' => "Votre générosité finance des bourses d'études, des trousses d'outils professionnels et des soins de santé.",
-    'primary_text' => 'Make a Donation', 'primary_text_fr' => 'Faire un Don', 'primary_url' => 'donate',
+    'description_fr' => 'Votre don finance directement des bourses de formation professionnelle, des kits de démarrage pour les diplômés et la santé des jeunes.',
+    'primary_text' => 'Make a Donation', 'primary_text_fr' => 'Faire un don', 'primary_url' => 'donate',
 ], 7);
 
-PageRepository::saveSeo('home', [
-    'meta_title' => SITE_NAME . ' - Empowering Youth for a Better Future in Rwanda',
-    'meta_description' => 'Empowering youth for a better future in Rwanda.',
-]);
+// No SEO override for Home on purpose. seo_settings holds ONE title and ONE
+// description shared by both languages, so seeding English text here forced
+// English into the French page's <title> and meta description. home.php
+// supplies per-language defaults instead; an admin can still set an override
+// in Admin → Pages → Home if they accept it applies to both languages.
 
 // ============================================================================
 // NEWS PAGE
