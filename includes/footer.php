@@ -176,7 +176,7 @@ $involvementLinks = [
                     <a href="<?php echo attr($telHref($phoneReception)); ?>">
                         <span class="site-footer__chip"><i class="bi bi-telephone-fill" aria-hidden="true"></i></span>
                         <span>
-                            <small class="site-footer__contact-label"><?php echo $isFr ? 'Réception' : 'Reception'; ?></small>
+                            <small class="site-footer__contact-label d-block"><?php echo $isFr ? 'Réception' : 'Reception'; ?></small>
                             <?php echo e($phoneReception); ?>
                         </span>
                     </a>
@@ -185,7 +185,7 @@ $involvementLinks = [
                     <a href="<?php echo attr($telHref($phoneSecretariat)); ?>">
                         <span class="site-footer__chip"><i class="bi bi-telephone-fill" aria-hidden="true"></i></span>
                         <span>
-                            <small class="site-footer__contact-label"><?php echo $isFr ? 'Secrétariat central' : 'Central Secretariat'; ?></small>
+                            <small class="site-footer__contact-label d-block"><?php echo $isFr ? 'Secrétariat central' : 'Central Secretariat'; ?></small>
                             <?php echo e($phoneSecretariat); ?>
                         </span>
                     </a>
@@ -194,7 +194,7 @@ $involvementLinks = [
                     <span class="site-footer__contact-static">
                         <span class="site-footer__chip"><i class="bi bi-clock-fill" aria-hidden="true"></i></span>
                         <span>
-                            <small class="site-footer__contact-label"><?php echo $isFr ? 'Horaires d\'ouverture' : 'Office Hours'; ?></small>
+                            <small class="site-footer__contact-label d-block"><?php echo $isFr ? 'Horaires d\'ouverture' : 'Office Hours'; ?></small>
                             <?php echo e($officeHours); ?>
                         </span>
                     </span>
