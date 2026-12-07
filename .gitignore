@@ -9,6 +9,7 @@
 *.tar
 *.bak
 dist/
+dist-update/
 
 # Logs
 logs/*.log

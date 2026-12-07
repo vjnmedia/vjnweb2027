@@ -181,10 +181,10 @@ try {
 
         $albumsData = [
             [
-                'title' => 'Youth Development & Community Action 2026',
-                'slug' => 'youth-development-community-action-2026',
-                'category' => 'Youth',
-                'description' => 'A visual journey through Vision Jeunesse Nouvelle\'s community initiatives across Rubavu and Musanze districts, capturing leadership forums, youth mentorship, and collaborative fieldwork.',
+                'title' => 'Back-to-School Support for Vulnerable Children',
+                'slug' => 'back-to-school-support-vulnerable-children',
+                'category' => 'Education',
+                'description' => 'Children from vulnerable families receiving school materials and equipment from Vision Jeunesse Nouvelle, helping them get back to school and keep learning.',
                 'program_id' => 1,
                 'project_id' => 1,
                 'event_id' => 2,
@@ -197,10 +197,10 @@ try {
                 'media_ids' => array_slice($allImgIds, 0, 16)
             ],
             [
-                'title' => 'VJN Vocational Training Center (VTC) Practical Workshops',
-                'slug' => 'vjn-vtc-practical-workshops',
+                'title' => 'VTC Graduation & Certificate Awards',
+                'slug' => 'vtc-graduation-certificate-awards',
                 'category' => 'Education',
-                'description' => 'Students at VJN VTC mastering automotive mechanics, modern culinary arts, professional tailoring, and welding with state-of-the-art tools and experienced trainers.',
+                'description' => 'VTC graduates receiving their certificates before starting their self-reliance projects.',
                 'program_id' => 2,
                 'project_id' => 6,
                 'event_id' => 3,
@@ -213,10 +213,10 @@ try {
                 'media_ids' => array_slice($allImgIds, 16, 14)
             ],
             [
-                'title' => 'VJN FC Academy & Regional Sports Championship',
-                'slug' => 'vjn-fc-academy-regional-championship',
+                'title' => 'VTC Hands-On Training: Automobile Mechanics Workshop',
+                'slug' => 'vtc-automobile-mechanics-practice',
                 'category' => 'Sports & Culture',
-                'description' => 'Highlights from the annual youth soccer championship, celebrating teamwork, discipline, fair play, and sports excellence among young boys and girls.',
+                'description' => 'VTC trainees in hands-on mechanical practice sessions at the VJN Automobile Mechanics Practice Workshop.',
                 'program_id' => 1,
                 'project_id' => 7,
                 'event_id' => 1,
@@ -229,10 +229,10 @@ try {
                 'media_ids' => array_slice($allImgIds, 30, 15)
             ],
             [
-                'title' => 'Inter-Community Peacebuilding & Cross-Border Dialogue',
-                'slug' => 'inter-community-peacebuilding-dialogue',
-                'category' => 'Peace Building',
-                'description' => 'Young peace ambassadors uniting across borders for conflict resolution workshops, cultural exchange, and collaborative community resilience.',
+                'title' => 'Kung-Fu, Martial Arts, Sports & Culture',
+                'slug' => 'kung-fu-martial-arts-sports-culture',
+                'category' => 'Sports & Culture',
+                'description' => 'Young people training in Kung-fu and other martial arts, alongside sports, culture and arts activities that build discipline, confidence and community.',
                 'program_id' => 3,
                 'project_id' => 8,
                 'event_id' => 4,
