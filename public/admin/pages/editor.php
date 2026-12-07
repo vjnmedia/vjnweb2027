@@ -69,6 +69,7 @@ const PAGE_TEMPLATE_SECTIONS = [
         'gallery_intro'  => ['type' => 'text',  'label' => 'Gallery Highlight Introduction'],
         'partners_intro' => ['type' => 'text',  'label' => 'Partners Introduction'],
         'staff_intro'    => ['type' => 'text',  'label' => 'Featured Staff Introduction'],
+        'success_story'  => ['type' => 'quote', 'label' => 'Graduate Success Story (photo & testimonial)'],
         'cta'            => ['type' => 'cta',   'label' => 'Final Call to Action'],
     ],
 ];
@@ -363,6 +364,9 @@ function buildSectionContentFromPost(array $section, array $post): array {
 
         case 'quote':
             return [
+                'eyebrow' => $t('eyebrow'), 'eyebrow_fr' => $t('eyebrow_fr'),
+                'heading' => $t('heading'), 'heading_fr' => $t('heading_fr'),
+                'photo_caption' => $t('photo_caption'), 'photo_caption_fr' => $t('photo_caption_fr'),
                 'quote' => $t('quote'), 'quote_fr' => $t('quote_fr'),
                 'author' => $t('author'), 'role' => $t('role'), 'role_fr' => $t('role_fr'),
                 'image' => $t('image'),
@@ -705,6 +709,9 @@ require_once INCLUDES_DIR . '/admin_header.php';
 
             <?php elseif ($section['section_type'] === 'quote'): ?>
                 <div class="row g-3">
+                    <div class="col-md-4"><div class="pg-field-label">Badge <span class="text-muted fw-normal">(optional)</span></div><input type="text" name="eyebrow" class="form-control" value="<?php echo attr($c['eyebrow'] ?? ''); ?>"></div>
+                    <div class="col-md-4"><div class="pg-field-label">Heading <span class="text-muted fw-normal">(optional)</span></div><input type="text" name="heading" class="form-control" value="<?php echo attr($c['heading'] ?? ''); ?>"></div>
+                    <div class="col-md-4"><div class="pg-field-label">Photo caption <span class="text-muted fw-normal">(optional)</span></div><input type="text" name="photo_caption" class="form-control" value="<?php echo attr($c['photo_caption'] ?? ''); ?>"></div>
                     <div class="col-12"><div class="pg-field-label">Quote</div><textarea name="quote" rows="3" class="form-control"><?php echo e($c['quote'] ?? ''); ?></textarea></div>
                     <div class="col-md-4"><div class="pg-field-label">Author</div><input type="text" name="author" class="form-control" value="<?php echo attr($c['author'] ?? ''); ?>"></div>
                     <div class="col-md-4"><div class="pg-field-label">Role</div><input type="text" name="role" class="form-control" value="<?php echo attr($c['role'] ?? ''); ?>"></div>
@@ -719,6 +726,9 @@ require_once INCLUDES_DIR . '/admin_header.php';
                 <div class="pg-lang-row">
                     <div class="fw-semibold small text-muted mb-2">French</div>
                     <div class="row g-3">
+                        <div class="col-md-4"><div class="pg-field-label">Badge (FR)</div><input type="text" name="eyebrow_fr" class="form-control" value="<?php echo attr($c['eyebrow_fr'] ?? ''); ?>"></div>
+                        <div class="col-md-4"><div class="pg-field-label">Heading (FR)</div><input type="text" name="heading_fr" class="form-control" value="<?php echo attr($c['heading_fr'] ?? ''); ?>"></div>
+                        <div class="col-md-4"><div class="pg-field-label">Photo caption (FR)</div><input type="text" name="photo_caption_fr" class="form-control" value="<?php echo attr($c['photo_caption_fr'] ?? ''); ?>"></div>
                         <div class="col-12"><div class="pg-field-label">Quote (FR)</div><textarea name="quote_fr" rows="3" class="form-control"><?php echo e($c['quote_fr'] ?? ''); ?></textarea></div>
                         <div class="col-md-6"><div class="pg-field-label">Role (FR)</div><input type="text" name="role_fr" class="form-control" value="<?php echo attr($c['role_fr'] ?? ''); ?>"></div>
                     </div>

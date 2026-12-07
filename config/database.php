@@ -46,7 +46,53 @@ class Database {
         } catch (PDOException $e) {
             $this->lastError = $e->getMessage();
             error_log("Database connection error: " . $e->getMessage());
-            die("Database connection failed. Please check your configuration.");
+
+            if (!empty($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false) {
+                http_response_code(500);
+                header('Content-Type: application/json');
+                echo json_encode(['error' => 'Database connection failed. Check your configuration.']);
+                exit;
+            }
+
+            http_response_code(503);
+            ?>
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Database Connection — Vision Jeunesse Nouvelle</title>
+                <style>
+                    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+                    .card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 40px; max-width: 540px; width: 100%; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); text-align: center; }
+                    .icon { color: #dc2626; margin-bottom: 16px; }
+                    h2 { margin: 0 0 10px 0; color: #0f172a; font-size: 1.4rem; font-weight: 700; }
+                    p { color: #64748b; line-height: 1.6; margin: 0 0 20px 0; font-size: 0.95rem; }
+                    .btn { display: inline-block; background: #0d47a1; color: white; padding: 10px 24px; border-radius: 50px; text-decoration: none; font-weight: 500; font-size: 0.9rem; }
+                    .details { background: #fef2f2; border: 1px solid #fee2e2; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 0.85rem; color: #991b1b; text-align: left; margin-bottom: 20px; word-break: break-all; }
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <div class="icon">
+                        <svg width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                            <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+                        </svg>
+                    </div>
+                    <h2>Database Connection Error</h2>
+                    <p>The system was unable to establish a connection to MySQL. Please verify your database credentials in <code>.env</code> or run the update diagnostics tool.</p>
+                    <?php if (defined('APP_DEBUG') && APP_DEBUG): ?>
+                        <div class="details"><?= htmlspecialchars($e->getMessage()) ?></div>
+                    <?php endif; ?>
+                    <div>
+                        <a href="./update-check.php" class="btn">Run Diagnostics (update-check.php)</a>
+                    </div>
+                </div>
+            </body>
+            </html>
+            <?php
+            exit;
         }
     }
 

@@ -2,60 +2,84 @@
 # Vision Jeunesse Nouvelle Website - Production Apache Configuration
 # ============================================================================
 # Place this file as .htaccess in your cPanel public_html root.
+# Compatible with Apache 2.4, LiteSpeed, and cPanel Shared/VPS Hosting.
 # ============================================================================
 
-# Enable Apache Rewrite Engine
+# Default character set
+AddDefaultCharset UTF-8
+
+# Prevent directory index listing
+Options -Indexes
+
+# Set default index handler
+DirectoryIndex index.php
+
+# ============================================================================
+# SECURITY - Block access to sensitive files and directories
+# ============================================================================
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Block direct web access to sensitive folders and files
-    RewriteRule ^(\.env|\.git|\.gemini|config|database|logs|repositories|services|scratch|tools) - [F,L,NC]
+    # 1. Block direct web access to sensitive backend directories
+    RewriteRule ^(config|database|logs|repositories|services|scratch|tools)($|/) - [F,L,NC]
+
+    # 2. Block direct web access to hidden files (.env, .git, etc.)
+    RewriteRule (^\.|/\.) - [F,L]
 </IfModule>
 
-# ============================================================================
-# SECURITY - Block access to sensitive files
-# ============================================================================
-
-# Block access to environment, config, and hidden files
-<FilesMatch "^\.(env|git|htaccess|htpasswd)$|^config\/">
-    Order allow,deny
-    Deny from all
+# Block access to hidden configuration and environment files
+<FilesMatch "^\.(env|git|htaccess|htpasswd)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
 
-# Block access to database, backup, log, and doc files
-<FilesMatch "\.(sql|db|sqlite|sqlite3|bak|backup|old|tar|gz|zip|log|md|example)$">
-    Order allow,deny
-    Deny from all
+# Block access to database dumps, backups, logs, and sensitive data files
+<FilesMatch "\.(sql|db|sqlite|sqlite3|bak|backup|old|tar|gz|zip|log|md|example|env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
 
-# Prevent directory browsing
-Options -Indexes
-
 # ============================================================================
-# ROUTING - Clean URLs
+# ROUTING - Clean URLs & Front Controller
 # ============================================================================
 
 <IfModule mod_rewrite.c>
-    # Do not rewrite if request is for index.php itself
+    RewriteEngine On
+
+    # Do not rewrite if request is already for index.php
     RewriteRule ^index\.php$ - [L]
 
-    # If requested file exists in public/ (e.g. assets/css/main.css), serve it from public/
-    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f [OR]
-    RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -f [OR]
-    RewriteCond %{REQUEST_FILENAME} -f
+    # Allow direct access to existing physical files or directories (uploads, etc.)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Map root /assets/... requests to public/assets/... if not physically in root
-    RewriteCond %{REQUEST_URI} !^/public/
+    # If requested static asset exists in public/ (e.g. assets/css/main.css), serve it
     RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
     RewriteRule ^(.*)$ public/$1 [L]
 
-    # Rewrite all other requests to index.php with path query parameter
+    # Fallback asset resolution relative to document root
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond public/$1 -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Rewrite all clean page URLs to index.php with path parameter
     RewriteRule ^(.*)$ index.php?path=$1 [QSA,L]
 </IfModule>
 
 # ============================================================================
-# PERFORMANCE - Browser Caching
+# PERFORMANCE - Browser Caching (Expires Headers)
 # ============================================================================
 
 <IfModule mod_expires.c>
@@ -70,7 +94,7 @@ Options -Indexes
     ExpiresByType image/svg+xml "access plus 1 month"
     ExpiresByType image/x-icon "access plus 1 year"
 
-    # CSS & JavaScript
+    # Stylesheets & Scripts
     ExpiresByType text/css "access plus 1 month"
     ExpiresByType application/javascript "access plus 1 month"
     ExpiresByType text/javascript "access plus 1 month"
@@ -87,7 +111,7 @@ Options -Indexes
     ExpiresByType text/html "access plus 12 hours"
 </IfModule>
 
-# Add cache control headers
+# Cache-Control Headers
 <IfModule mod_headers.c>
     <FilesMatch "\.(jpg|jpeg|png|gif|ico|webp)$">
         Header set Cache-Control "max-age=31536000, public"
@@ -138,4 +162,14 @@ Options -Indexes
     Header set X-XSS-Protection "1; mode=block"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ============================================================================
+# MIME TYPES
+# ============================================================================
+
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType font/woff2 .woff2
+    AddType font/woff .woff
 </IfModule>
