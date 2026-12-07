@@ -141,8 +141,8 @@ function navItemIsActive(array $item) {
 
         <!-- Right: Contact, Language & Portal -->
         <div class="d-flex align-items-center gap-3">
-            <a href="tel:+250784847218" class="text-white-50 text-decoration-none hover-white">
-                <i class="bi bi-telephone-fill text-warning me-1"></i> +250 784 847 218
+            <a href="tel:<?php echo attr(preg_replace('/[^0-9+]/', '', receptionPhone())); ?>" class="text-white-50 text-decoration-none hover-white">
+                <i class="bi bi-telephone-fill text-warning me-1"></i> <?php echo e(receptionPhone()); ?>
             </a>
             <span class="opacity-25">|</span>
             <a href="mailto:info@visionjeunessenouvelle.org.rw" class="text-white-50 text-decoration-none hover-white">
