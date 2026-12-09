@@ -56,13 +56,31 @@ if (!in_array($donationType, ['one_time', 'monthly', 'annual'])) {
     $donationType = 'one_time';
 }
 
-$validMethods = ['mtn_momo', 'airtel_money', 'paypal', 'bank_transfer'];
-if (!in_array($paymentMethod, $validMethods)) {
-    $paymentMethod = 'paypal';
+// Only offer channels that are configured in Admin → Settings (see
+// donationChannels()); never fall back to a method we cannot receive money on.
+$channels = donationChannels();
+if (empty($channels)) {
+    http_response_code(503);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Online donations are temporarily unavailable. Please contact us to give another way.'
+    ]);
+    exit;
 }
 
-// Validate Rwandan mobile phone for mobile money
-if (in_array($paymentMethod, ['mtn_momo', 'airtel_money'])) {
+if (!isset($channels[$paymentMethod])) {
+    $errors[] = 'That payment method is not available right now. Please choose another one.';
+}
+
+$isMobileMoney = in_array($paymentMethod, ['mtn_momo', 'airtel_money'], true);
+
+if ($isMobileMoney) {
+    // Mobile Money wallets only move Rwandan francs; a USD/EUR figure dialled
+    // into USSD would be taken as RWF.
+    if ($currency !== 'RWF') {
+        $errors[] = 'Mobile Money donations are paid in Rwandan francs (RWF). Please switch the currency to RWF.';
+    }
+
     $cleanPhone = preg_replace('/[^0-9]/', '', $donorPhone);
     if (empty($cleanPhone) || strlen($cleanPhone) < 9) {
         $errors[] = 'Please provide a valid phone number for Mobile Money payment.';
@@ -109,58 +127,80 @@ $donationRecord = [
 try {
     $donationId = DonationRepository::create($donationRecord);
 
-    // Build specific payment instructions
+    // Build payment instructions from the configured channel details.
     $instructions = [];
-    $merchantNumber = '+250 784 847 218';
     $merchantName = 'Vision Jeunesse Nouvelle';
+    $channel = $channels[$paymentMethod];
 
     switch ($paymentMethod) {
         case 'mtn_momo':
-            $formattedAmount = number_format($amount);
+            // MoMo Pay USSD takes a whole-number amount: no thousands separators.
+            $momoAmount = max(1, (int)round($amount));
+            $momoAmountLabel = number_format($momoAmount) . ' RWF';
+            $ussd = "*182*8*1*{$channel['code']}*{$momoAmount}#";
             $instructions = [
                 'type' => 'momo',
                 'title' => 'MTN Mobile Money Instructions',
-                'ussd_code' => "*182*8*1*0784847218*{$formattedAmount}#",
-                'merchant_number' => $merchantNumber,
+                'ussd_code' => $ussd,
+                'merchant_code' => $channel['code'],
                 'merchant_name' => $merchantName,
                 'reference' => $transactionId,
                 'steps' => [
-                    "Dial *182*8*1*0784847218*{$formattedAmount}# on your MTN phone (or dial *182# and select MoMoPay).",
-                    "Confirm recipient name: {$merchantName}.",
-                    "Enter your MTN MoMo PIN to authorize the payment of {$formattedAmount} {$currency}.",
-                    "Save the MTN confirmation SMS containing your reference number."
+                    "Dial {$ussd} on your MTN phone (or dial *182# and choose MoMoPay, then enter code {$channel['code']}).",
+                    "Check that the recipient name shown is {$merchantName}.",
+                    "Enter your MTN MoMo PIN to authorize the payment of {$momoAmountLabel}.",
+                    "Keep the MTN confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us."
                 ]
             ];
             break;
 
         case 'airtel_money':
-            $formattedAmount = number_format($amount);
-            $instructions = [
-                'type' => 'airtel',
-                'title' => 'Airtel Money Instructions',
-                'ussd_code' => "*500#",
-                'merchant_number' => $merchantNumber,
-                'merchant_name' => $merchantName,
-                'reference' => $transactionId,
-                'steps' => [
-                    "Dial *500# on your Airtel phone.",
-                    "Select Pay Bill / Send Money.",
-                    "Enter Merchant Number {$merchantNumber} ({$merchantName}).",
-                    "Enter Amount: {$formattedAmount} {$currency} and Reference: {$transactionId}.",
-                    "Enter your PIN to complete the transaction."
-                ]
-            ];
+            $momoAmount = max(1, (int)round($amount));
+            $momoAmountLabel = number_format($momoAmount) . ' RWF';
+            $airtelCode = $channel['code'];
+            if ($airtelCode[0] === '*') {
+                // A ready-made USSD string was configured.
+                $instructions = [
+                    'type' => 'airtel',
+                    'title' => 'Airtel Money Instructions',
+                    'ussd_code' => $airtelCode,
+                    'merchant_name' => $merchantName,
+                    'reference' => $transactionId,
+                    'steps' => [
+                        "Dial {$airtelCode} on your Airtel phone.",
+                        "Check that the recipient name shown is {$merchantName}.",
+                        "Enter {$momoAmountLabel} and your PIN to complete the payment.",
+                        "Keep the Airtel confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us."
+                    ]
+                ];
+            } else {
+                $instructions = [
+                    'type' => 'airtel',
+                    'title' => 'Airtel Money Instructions',
+                    'merchant_code' => $airtelCode,
+                    'merchant_name' => $merchantName,
+                    'reference' => $transactionId,
+                    'steps' => [
+                        "Dial *500# on your Airtel phone and choose the payment / merchant option.",
+                        "Enter the merchant code or number {$airtelCode} ({$merchantName}).",
+                        "Enter {$momoAmountLabel} and your PIN to complete the payment.",
+                        "Keep the Airtel confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us."
+                    ]
+                ];
+            }
             break;
 
         case 'paypal':
+            $paypalAmount = number_format($amount, 2) . ' ' . $currency;
             $instructions = [
                 'type' => 'paypal',
-                'title' => 'PayPal Checkout',
-                'paypal_account' => 'donate@visionjeunessenouvelle.org.rw',
+                'title' => 'PayPal Instructions',
+                'paypal_account' => $channel['email'],
                 'reference' => $transactionId,
                 'steps' => [
-                    "Your pledge reference {$transactionId} has been registered.",
-                    "Proceed to complete payment securely via PayPal gateway or direct donation link."
+                    "Log in to PayPal and choose Send.",
+                    "Send {$paypalAmount} to {$channel['email']}.",
+                    "Add '{$transactionId}' in the note so we can match your gift."
                 ]
             ];
             break;
@@ -168,18 +208,14 @@ try {
         case 'bank_transfer':
             $instructions = [
                 'type' => 'bank',
-                'title' => 'Bank Wire Transfer Information',
-                'bank_name' => 'Bank of Kigali (BK)',
-                'account_name' => 'Vision Jeunesse Nouvelle',
-                'account_number' => '0070-1234567-89',
-                'swift_code' => 'BOKABE24',
+                'title' => 'Bank Transfer Information',
+                'details' => $channel['details'],
                 'currency' => $currency,
                 'reference' => $transactionId,
                 'steps' => [
-                    "Initiate a wire transfer from your bank to Bank of Kigali.",
-                    "Account Name: Vision Jeunesse Nouvelle | Account No: 0070-1234567-89.",
-                    "SWIFT Code: BOKABE24.",
-                    "Crucial: Please include '{$transactionId}' in the transfer narration/reference field."
+                    "Make a transfer in {$currency} to the account above.",
+                    "Crucial: please put '{$transactionId}' in the transfer narration / reference field.",
+                    "Email your transfer slip to us if you would like a receipt."
                 ]
             ];
             break;

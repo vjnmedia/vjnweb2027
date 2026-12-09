@@ -14,6 +14,16 @@ $pageDescription = $lang === 'fr'
 
 $stats = DonationRepository::getStats();
 
+// Only payment channels that are configured in Admin → Settings are offered
+// (see donationChannels()); the first one is pre-selected.
+$donationChannels = donationChannels();
+$donationMethods = array_keys($donationChannels);
+$firstMethod = $donationMethods[0] ?? '';
+$mobileMethods = ['mtn_momo', 'airtel_money'];
+$hasMobileChannel = (bool)array_intersect($donationMethods, $mobileMethods);
+// USD/EUR gifts only make sense on a channel that can take them (not mobile money).
+$hasForeignChannel = (bool)array_diff($donationMethods, $mobileMethods);
+
 // Contact details are the single source of truth in Admin → Settings →
 // Contact (this page used to hardcode its own copy with a different email
 // than contact.php — fixed).
@@ -135,7 +145,14 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 d-flex align-items-center gap-3">
                             <i class="bi bi-phone-vibrate text-warning fs-2"></i>
                             <div>
-                                <div class="fw-bold text-white"><?php echo $lang === 'fr' ? 'MTN MoMo & Airtel Money Disponibles' : 'MTN MoMo & Airtel Money Accepted'; ?></div>
+                                <div class="fw-bold text-white"><?php
+                                    $hasAirtel = isset($donationChannels['airtel_money']);
+                                    if ($lang === 'fr') {
+                                        echo $hasAirtel ? 'MTN MoMo & Airtel Money Disponibles' : 'MTN MoMo Disponible';
+                                    } else {
+                                        echo $hasAirtel ? 'MTN MoMo & Airtel Money Accepted' : 'MTN MoMo Accepted';
+                                    }
+                                ?></div>
                                 <div class="small text-white-50"><?php echo $lang === 'fr' ? 'Paiement local instantané en RWF' : 'Fast local donations directly from your mobile wallet'; ?></div>
                             </div>
                         </div>
@@ -240,9 +257,13 @@ require_once INCLUDES_DIR . '/navbar.php';
                         
                         <!-- Currency Selector -->
                         <div class="btn-group p-1 bg-white rounded-pill border shadow-sm" role="group">
+                            <?php if ($hasForeignChannel): ?>
                             <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold currency-btn active" data-currency="USD" onclick="setCurrency('USD')">$ USD</button>
-                            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold currency-btn" data-currency="RWF" onclick="setCurrency('RWF')">Frw RWF</button>
+                            <?php endif; ?>
+                            <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold currency-btn<?php echo $hasForeignChannel ? '' : ' active'; ?>" data-currency="RWF" onclick="setCurrency('RWF')">Frw RWF</button>
+                            <?php if ($hasForeignChannel): ?>
                             <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold currency-btn" data-currency="EUR" onclick="setCurrency('EUR')">€ EUR</button>
+                            <?php endif; ?>
                         </div>
                     </div>
 
@@ -312,74 +333,101 @@ require_once INCLUDES_DIR . '/navbar.php';
                             </label>
 
                             <div class="row g-3">
+                                <?php if (isset($donationChannels['mtn_momo'])): ?>
                                 <!-- MTN MoMo -->
                                 <div class="col-md-6">
-                                    <div class="p-3 bg-white rounded-4 payment-tile active" id="tile_mtn_momo" onclick="selectPaymentMethod('mtn_momo')">
+                                    <div class="p-3 bg-white rounded-4 payment-tile<?php echo $firstMethod === 'mtn_momo' ? ' active' : ''; ?>" id="tile_mtn_momo" onclick="selectPaymentMethod('mtn_momo')">
                                         <div class="d-flex align-items-center">
                                             <div class="rounded-circle bg-warning p-2 me-3 text-dark fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
                                                 <i class="bi bi-phone-fill fs-5"></i>
                                             </div>
                                             <div class="flex-grow-1">
                                                 <div class="fw-bold text-dark">MTN Mobile Money</div>
-                                                <div class="small text-muted">Direct MoMoPay (*182#)</div>
+                                                <div class="small text-muted">Direct MoMoPay (*182#) · RWF</div>
                                             </div>
-                                            <input type="radio" name="payment_method_radio" value="mtn_momo" checked>
-                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check"></i>
+                                            <input type="radio" name="payment_method_radio" value="mtn_momo"<?php echo $firstMethod === 'mtn_momo' ? ' checked' : ''; ?>>
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check<?php echo $firstMethod === 'mtn_momo' ? '' : ' d-none'; ?>"></i>
                                         </div>
                                     </div>
                                 </div>
+                                <?php endif; ?>
 
+                                <?php if (isset($donationChannels['airtel_money'])): ?>
                                 <!-- Airtel Money -->
                                 <div class="col-md-6">
-                                    <div class="p-3 bg-white rounded-4 payment-tile" id="tile_airtel_money" onclick="selectPaymentMethod('airtel_money')">
+                                    <div class="p-3 bg-white rounded-4 payment-tile<?php echo $firstMethod === 'airtel_money' ? ' active' : ''; ?>" id="tile_airtel_money" onclick="selectPaymentMethod('airtel_money')">
                                         <div class="d-flex align-items-center">
                                             <div class="rounded-circle bg-danger p-2 me-3 text-white fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
                                                 <i class="bi bi-broadcast fs-5"></i>
                                             </div>
                                             <div class="flex-grow-1">
                                                 <div class="fw-bold text-dark">Airtel Money</div>
-                                                <div class="small text-muted">Airtel Rwanda (*500#)</div>
+                                                <div class="small text-muted">Airtel Rwanda (*500#) · RWF</div>
                                             </div>
-                                            <input type="radio" name="payment_method_radio" value="airtel_money">
-                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check d-none"></i>
+                                            <input type="radio" name="payment_method_radio" value="airtel_money"<?php echo $firstMethod === 'airtel_money' ? ' checked' : ''; ?>>
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check<?php echo $firstMethod === 'airtel_money' ? '' : ' d-none'; ?>"></i>
                                         </div>
                                     </div>
                                 </div>
+                                <?php endif; ?>
 
-                                <!-- PayPal / Credit Card -->
+                                <?php if (isset($donationChannels['paypal'])): ?>
+                                <!-- PayPal -->
                                 <div class="col-md-6">
-                                    <div class="p-3 bg-white rounded-4 payment-tile" id="tile_paypal" onclick="selectPaymentMethod('paypal')">
+                                    <div class="p-3 bg-white rounded-4 payment-tile<?php echo $firstMethod === 'paypal' ? ' active' : ''; ?>" id="tile_paypal" onclick="selectPaymentMethod('paypal')">
                                         <div class="d-flex align-items-center">
                                             <div class="rounded-circle bg-primary p-2 me-3 text-white fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
                                                 <i class="bi bi-paypal fs-5"></i>
                                             </div>
                                             <div class="flex-grow-1">
-                                                <div class="fw-bold text-dark">PayPal / Card</div>
-                                                <div class="small text-muted">International Cards & PayPal</div>
+                                                <div class="fw-bold text-dark">PayPal</div>
+                                                <div class="small text-muted">International gifts via PayPal</div>
                                             </div>
-                                            <input type="radio" name="payment_method_radio" value="paypal">
-                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check d-none"></i>
+                                            <input type="radio" name="payment_method_radio" value="paypal"<?php echo $firstMethod === 'paypal' ? ' checked' : ''; ?>>
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check<?php echo $firstMethod === 'paypal' ? '' : ' d-none'; ?>"></i>
                                         </div>
                                     </div>
                                 </div>
+                                <?php endif; ?>
 
+                                <?php if (isset($donationChannels['bank_transfer'])): ?>
                                 <!-- Bank Transfer -->
                                 <div class="col-md-6">
-                                    <div class="p-3 bg-white rounded-4 payment-tile" id="tile_bank_transfer" onclick="selectPaymentMethod('bank_transfer')">
+                                    <div class="p-3 bg-white rounded-4 payment-tile<?php echo $firstMethod === 'bank_transfer' ? ' active' : ''; ?>" id="tile_bank_transfer" onclick="selectPaymentMethod('bank_transfer')">
                                         <div class="d-flex align-items-center">
                                             <div class="rounded-circle bg-secondary p-2 me-3 text-white fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
                                                 <i class="bi bi-bank fs-5"></i>
                                             </div>
                                             <div class="flex-grow-1">
-                                                <div class="fw-bold text-dark">Bank Wire (BK)</div>
-                                                <div class="small text-muted">Bank of Kigali SWIFT Wire</div>
+                                                <div class="fw-bold text-dark">Bank Transfer</div>
+                                                <div class="small text-muted">Direct deposit or international wire</div>
                                             </div>
-                                            <input type="radio" name="payment_method_radio" value="bank_transfer">
-                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check d-none"></i>
+                                            <input type="radio" name="payment_method_radio" value="bank_transfer"<?php echo $firstMethod === 'bank_transfer' ? ' checked' : ''; ?>>
+                                            <i class="bi bi-check-circle-fill text-primary fs-5 payment-check<?php echo $firstMethod === 'bank_transfer' ? '' : ' d-none'; ?>"></i>
                                         </div>
                                     </div>
                                 </div>
+                                <?php endif; ?>
+
+                                <?php if (empty($donationChannels)): ?>
+                                <div class="col-12">
+                                    <div class="alert alert-warning mb-0 small">
+                                        <?php echo $lang === 'fr'
+                                            ? 'Les dons en ligne sont momentanément indisponibles. Merci de nous contacter pour donner autrement.'
+                                            : 'Online donations are temporarily unavailable. Please contact us to give another way.'; ?>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
                             </div>
+
+                            <?php if ($hasMobileChannel): ?>
+                            <div id="mobileMoneyNote" class="form-text small text-muted mt-2<?php echo in_array($firstMethod, $mobileMethods, true) ? '' : ' d-none'; ?>">
+                                <i class="bi bi-info-circle me-1"></i>
+                                <?php echo $lang === 'fr'
+                                    ? 'Les dons Mobile Money se font en francs rwandais (RWF).'
+                                    : 'Mobile Money donations are paid in Rwandan francs (RWF).'; ?>
+                            </div>
+                            <?php endif; ?>
                         </div>
 
                         <!-- Donor Information Fields -->
@@ -418,7 +466,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                         </div>
 
                         <!-- Submit Button -->
-                        <button type="submit" id="submitBtn" class="btn btn-warning btn-lg w-100 rounded-pill py-3 fw-bold text-dark shadow-sm">
+                        <button type="submit" id="submitBtn" class="btn btn-warning btn-lg w-100 rounded-pill py-3 fw-bold text-dark shadow-sm"<?php echo empty($donationChannels) ? ' disabled' : ''; ?>>
                             <i class="bi bi-heart-fill text-danger me-2"></i>
                             <span id="submitBtnText"><?php echo $lang === 'fr' ? 'Finaliser Mon Don' : 'Proceed to Complete Donation'; ?></span>
                         </button>
@@ -556,10 +604,14 @@ require_once INCLUDES_DIR . '/navbar.php';
 
 <script>
 // State
+// Payment channels configured in Admin → Settings (first one is pre-selected)
+const availableMethods = <?php echo json_encode($donationMethods); ?>;
+const MOBILE_METHODS = ['mtn_momo', 'airtel_money'];
+
 let currentCurrency = 'USD';
 let currentFrequency = 'one_time';
 let currentAmount = 50;
-let currentMethod = 'mtn_momo';
+let currentMethod = availableMethods[0] || '';
 let lastResponseData = null;
 
 const presetsByCurrency = {
@@ -577,17 +629,30 @@ const currencySymbols = {
 const methodNames = {
     mtn_momo: 'MTN Mobile Money (*182#)',
     airtel_money: 'Airtel Money Rwanda (*500#)',
-    paypal: 'PayPal / Debit & Credit Card',
-    bank_transfer: 'Bank Transfer (Bank of Kigali)'
+    paypal: 'PayPal',
+    bank_transfer: 'Bank Transfer'
 };
 
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
+    // Mobile Money is RWF-only, so a Mobile Money (or RWF-only) page starts in RWF.
+    const hasForeignMethod = availableMethods.some(m => !MOBILE_METHODS.includes(m));
+    if (currentMethod && (MOBILE_METHODS.includes(currentMethod) || !hasForeignMethod)) {
+        setCurrency('RWF');
+    }
     renderPresets();
     updateSummary();
 });
 
 function setCurrency(curr) {
+    // Mobile Money cannot take USD/EUR: move to a method that can, if there is one.
+    if (curr !== 'RWF' && MOBILE_METHODS.includes(currentMethod)) {
+        const alt = availableMethods.find(m => !MOBILE_METHODS.includes(m));
+        if (!alt) {
+            return;
+        }
+        selectPaymentMethod(alt);
+    }
     currentCurrency = curr;
     document.querySelectorAll('.currency-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.currency === curr);
@@ -643,6 +708,16 @@ function renderPresets() {
 
 function selectPaymentMethod(method) {
     currentMethod = method;
+
+    // Mobile Money donations are paid in RWF only.
+    if (MOBILE_METHODS.includes(method) && currentCurrency !== 'RWF') {
+        setCurrency('RWF');
+    }
+    const mmNote = document.getElementById('mobileMoneyNote');
+    if (mmNote) {
+        mmNote.classList.toggle('d-none', !MOBILE_METHODS.includes(method));
+    }
+
     document.querySelectorAll('.payment-tile').forEach(tile => {
         const isSelected = tile.id === 'tile_' + method;
         tile.classList.toggle('active', isSelected);
@@ -703,6 +778,11 @@ function updateSummary() {
 
 async function handleDonationSubmit(e) {
     e.preventDefault();
+
+    if (!currentMethod) {
+        alert('Online donations are temporarily unavailable. Please contact us to give another way.');
+        return;
+    }
     
     const donorName = document.getElementById('donorName').value.trim();
     const donorEmail = document.getElementById('donorEmail').value.trim();
@@ -761,18 +841,26 @@ async function handleDonationSubmit(e) {
             // Populate Instructions
             const instBox = document.getElementById('modalInstructionsBox');
             if (data.instructions && data.instructions.steps) {
-                let html = `<h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle text-primary me-1"></i> ${data.instructions.title}</h6>`;
+                const esc = (v) => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                let html = `<h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle text-primary me-1"></i> ${esc(data.instructions.title)}</h6>`;
                 if (data.instructions.ussd_code) {
                     html += `
                         <div class="p-2 mb-3 bg-warning bg-opacity-25 rounded-3 border border-warning text-center">
-                            <span class="small text-muted d-block">USSD MoMo Code:</span>
-                            <span class="h4 fw-bold font-monospace text-dark">${data.instructions.ussd_code}</span>
+                            <span class="small text-muted d-block">USSD Code:</span>
+                            <span class="h4 fw-bold font-monospace text-dark">${esc(data.instructions.ussd_code)}</span>
+                        </div>
+                    `;
+                }
+                if (data.instructions.details) {
+                    html += `
+                        <div class="p-2 mb-3 bg-light rounded-3 border">
+                            <span class="small fw-semibold text-dark d-block" style="white-space: pre-line;">${esc(data.instructions.details)}</span>
                         </div>
                     `;
                 }
                 html += `<ol class="small mb-0 ps-3">`;
                 data.instructions.steps.forEach(step => {
-                    html += `<li class="mb-1">${step}</li>`;
+                    html += `<li class="mb-1">${esc(step)}</li>`;
                 });
                 html += `</ol>`;
                 instBox.innerHTML = html;

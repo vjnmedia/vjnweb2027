@@ -1837,23 +1837,29 @@ require_once INCLUDES_DIR . '/admin_header.php';
                         </div>
 
                         <!-- Donation Gateways -->
+                        <?php $donationChannelsForm = donationChannels(); ?>
                         <h6 class="fw-bold text-dark border-top pt-4 mb-3"><i class="bi bi-heart-fill me-2 text-danger"></i>Donations & Payment Channels</h6>
+                        <p class="small text-muted mb-3">Only channels filled in here appear on the public Donate page. Leave a field empty to hide that channel.</p>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">MTN Mobile Money Merchant Code</label>
-                                <input type="text" name="donations_momo_code" class="form-control" value="<?php echo attr(getSetting('donations_momo_code', '*182*8*1*123456# (Code: 123456)')); ?>">
+                                <label class="form-label small fw-bold">MTN MoMo Pay Merchant Code</label>
+                                <input type="text" name="donations_momo_code" class="form-control" inputmode="numeric" placeholder="e.g. 7620" value="<?php echo attr($donationChannelsForm['mtn_momo']['code'] ?? ''); ?>">
+                                <div class="form-text">Digits only. Donors pay by dialling *182*8*1*CODE*AMOUNT#. RWF only.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Airtel Money Merchant Number</label>
-                                <input type="text" name="donations_airtel_code" class="form-control" value="<?php echo attr(getSetting('donations_airtel_code', '*182*8*1*654321# (Code: 654321)')); ?>">
+                                <label class="form-label small fw-bold">Airtel Money Merchant Code / Number</label>
+                                <input type="text" name="donations_airtel_code" class="form-control" placeholder="Leave empty to hide Airtel Money" value="<?php echo attr($donationChannelsForm['airtel_money']['code'] ?? ''); ?>">
+                                <div class="form-text">A merchant code or number, or a full USSD string starting with *. RWF only.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">PayPal Merchant Email</label>
-                                <input type="email" name="donations_paypal_email" class="form-control" value="<?php echo attr(getSetting('donations_paypal_email', 'donations@vjn.org')); ?>">
+                                <label class="form-label small fw-bold">PayPal Account Email</label>
+                                <input type="email" name="donations_paypal_email" class="form-control" placeholder="Leave empty to hide PayPal" value="<?php echo attr($donationChannelsForm['paypal']['email'] ?? ''); ?>">
+                                <div class="form-text">The PayPal account that receives gifts.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Bank Account Details (Bank of Kigali / Equity)</label>
-                                <input type="text" name="donations_bank_details" class="form-control" value="<?php echo attr(getSetting('donations_bank_details', 'Bank of Kigali: 000123-456789-01')); ?>">
+                                <label class="form-label small fw-bold">Bank Account Details</label>
+                                <textarea name="donations_bank_details" class="form-control" rows="4" placeholder="Leave empty to hide bank transfer"><?php echo e($donationChannelsForm['bank_transfer']['details'] ?? ''); ?></textarea>
+                                <div class="form-text">One detail per line: bank name, account name, account number, SWIFT code.</div>
                             </div>
                             <div class="col-12 pt-3 border-top text-end">
                                 <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" style="background: var(--accent); border-color: var(--accent);">

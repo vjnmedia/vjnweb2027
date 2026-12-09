@@ -610,6 +610,72 @@ function receptionPhone() {
     return trim((string)getSetting('contact_phone', '+250 784 847 218'));
 }
 
+/**
+ * Payment channels donors can actually use, read from Admin → Settings →
+ * Content → "Donations & Payment Channels".
+ *
+ * A channel is returned only when it holds a real value, so neither the donate
+ * page nor the donate API ever shows donors a placeholder. The example values
+ * that shipped with the settings table (MoMo code 123456, the sample bank
+ * account, ...) count as "not configured".
+ *
+ * MTN MoMo Pay falls back to the organization's registered merchant code when
+ * the setting is missing or still holds the seed placeholder. Clearing the
+ * field on purpose (saving it empty) hides MoMo.
+ *
+ * @return array<string, array> keyed by payment method id: mtn_momo (code),
+ *         airtel_money (code), paypal (email), bank_transfer (details)
+ */
+function donationChannels() {
+    $placeholders = ['123456', '654321', '000123-456789-01', 'donations@vjn.org'];
+    $isPlaceholder = function ($value) use ($placeholders) {
+        foreach ($placeholders as $p) {
+            if (stripos($value, $p) !== false) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    $channels = [];
+
+    // MTN MoMo Pay: the merchant code (e.g. 7620). A full USSD string such as
+    // "*182*8*1*7620#" is accepted too and reduced to the code.
+    $momoRaw = getSetting('donations_momo_code', null);
+    $momoRaw = $momoRaw === null ? null : trim((string)$momoRaw);
+    if ($momoRaw === null || $isPlaceholder($momoRaw)) {
+        $momoCode = '7620';
+    } elseif (preg_match('/\*182\*8\*1\*(\d{3,10})/', $momoRaw, $m) || preg_match('/(\d{3,10})/', $momoRaw, $m)) {
+        $momoCode = $m[1];
+    } else {
+        $momoCode = '';
+    }
+    if ($momoCode !== '') {
+        $channels['mtn_momo'] = ['code' => $momoCode];
+    }
+
+    // Airtel Money: merchant code/number, or a full USSD string.
+    $airtel = trim((string)getSetting('donations_airtel_code', ''));
+    if ($airtel !== '' && !$isPlaceholder($airtel)) {
+        $channels['airtel_money'] = ['code' => $airtel];
+    }
+
+    // PayPal: the account email that receives gifts.
+    $paypal = trim((string)getSetting('donations_paypal_email', ''));
+    if ($paypal !== '' && !$isPlaceholder($paypal) && filter_var($paypal, FILTER_VALIDATE_EMAIL)) {
+        $channels['paypal'] = ['email' => $paypal];
+    }
+
+    // Bank transfer: free text, one detail per line (bank, account name,
+    // account number, SWIFT, ...).
+    $bank = trim((string)getSetting('donations_bank_details', ''));
+    if ($bank !== '' && !$isPlaceholder($bank)) {
+        $channels['bank_transfer'] = ['details' => $bank];
+    }
+
+    return $channels;
+}
+
 // ============================================================================
 // PAGE CONTENT CMS
 // ============================================================================
