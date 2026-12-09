@@ -611,6 +611,32 @@ function receptionPhone() {
 }
 
 /**
+ * Phone and email shown to donors who need help (the "Need Donation Support?"
+ * card and the downloadable receipt on the Donate page).
+ *
+ * Phone: Admin → Settings → Contact → Donation Support Phone; falls back to the
+ * Reception line if that field is emptied.
+ * Email: Partnerships & Donations Email. The original seed value
+ * (donations@vjn.org) was only a placeholder, so it, or an empty/invalid
+ * value, falls back to the organization's main address.
+ *
+ * @return array{phone: string, email: string}
+ */
+function donationSupportContact() {
+    $phone = trim((string)getSetting('contact_phone_donations', '+250 785 726 750'));
+    if ($phone === '') {
+        $phone = receptionPhone();
+    }
+
+    $email = trim((string)getSetting('contact_email_donations', ''));
+    if ($email === '' || stripos($email, 'donations@vjn.org') !== false || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $email = 'visionjeunesse2050@gmail.com';
+    }
+
+    return ['phone' => $phone, 'email' => $email];
+}
+
+/**
  * Payment channels donors can actually use, read from Admin → Settings →
  * Content → "Donations & Payment Channels".
  *

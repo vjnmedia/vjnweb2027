@@ -154,6 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'contact_email_general'    => trim($_POST['contact_email_general'] ?? ''),
                     'contact_email_inquiries'  => trim($_POST['contact_email_inquiries'] ?? ''),
                     'contact_email_donations'  => trim($_POST['contact_email_donations'] ?? ''),
+                    'contact_phone_donations'  => trim($_POST['contact_phone_donations'] ?? ''),
                     'contact_map_url'          => trim($_POST['contact_map_url'] ?? ''),
                     'contact_latitude'         => trim($_POST['contact_latitude'] ?? ''),
                     'contact_longitude'        => trim($_POST['contact_longitude'] ?? ''),
@@ -1058,9 +1059,15 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                 <label class="form-label small fw-bold">Inquiries / Support Email</label>
                                 <input type="email" name="contact_email_general" class="form-control" value="<?php echo attr(getSetting('contact_email_general', 'visionjeunesse2050@gmail.com')); ?>">
                             </div>
+                            <?php $donationSupportForm = donationSupportContact(); ?>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Partnerships & Donations Email</label>
-                                <input type="email" name="contact_email_donations" class="form-control" value="<?php echo attr(getSetting('contact_email_donations', 'donations@vjn.org')); ?>">
+                                <label class="form-label small fw-bold">Partnerships & Donations Email <span class="text-muted fw-normal">(Donate page support card)</span></label>
+                                <input type="email" name="contact_email_donations" class="form-control" value="<?php echo attr($donationSupportForm['email']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Donation Support Phone <span class="text-muted fw-normal">(Donate page support card)</span></label>
+                                <input type="text" name="contact_phone_donations" class="form-control" placeholder="+250 7XX XXX XXX" value="<?php echo attr(getSetting('contact_phone_donations', '+250 785 726 750')); ?>">
+                                <div class="form-text">Leave empty to show the Reception phone instead.</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Google Maps Embed or Link</label>
