@@ -99,9 +99,8 @@ try {
 
 // Best-effort notifications. Email is a convenience layer on top of the
 // saved record (visible in Admin -> Messages), never a requirement for the
-// submission to count as successful — and PHPMailer is not currently
-// installed in this environment, so a Throwable (not just Exception) must
-// not be allowed to turn a saved message into a failed request.
+// submission to count as successful — so a Throwable (not just Exception)
+// must not be allowed to turn a saved message into a failed request.
 try {
     sendAdminNotification(
         'New contact message: ' . $subject,

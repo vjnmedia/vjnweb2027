@@ -11,10 +11,25 @@ use PHPMailer\PHPMailer\Exception as MailerException;
 
 require_once CONFIG_DIR . '/config.php';
 
+// PHPMailer is bundled in includes/lib/phpmailer because the host has no
+// Composer. A copy that is already autoloadable (e.g. Composer's) is used first.
+if (!class_exists(PHPMailer::class)) {
+    foreach (['Exception', 'PHPMailer', 'SMTP'] as $phpmailerFile) {
+        $phpmailerPath = __DIR__ . '/lib/phpmailer/' . $phpmailerFile . '.php';
+        if (is_file($phpmailerPath)) {
+            require_once $phpmailerPath;
+        }
+    }
+}
+
 /**
  * Create PHPMailer instance with configured SMTP settings
  */
 function createMailer() {
+    if (!class_exists(PHPMailer::class)) {
+        throw new RuntimeException('The PHPMailer library is missing (expected in includes/lib/phpmailer).');
+    }
+
     $mailer = new PHPMailer(true);
 
     $host = getSetting('smtp_host') ?: getenv('SMTP_HOST') ?: 'localhost';
@@ -159,7 +174,9 @@ function sendEmail($to, $subject, $htmlBody, $textBody = null, $options = []) {
             'message' => 'Mailer exception: ' . $e->getMessage(),
             'messageId' => null,
         ];
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
+        // Throwable, not Exception: a missing library or any PHP error must come
+        // back as a failure result, never a fatal error.
         error_log("Email error: " . $e->getMessage());
         return [
             'success' => false,
