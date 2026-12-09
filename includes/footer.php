@@ -86,12 +86,11 @@ $quickLinks = [
     ['url' => url('staff'),        'label' => $isFr ? 'Notre équipe' : 'Our Team'],
 ];
 
-$involvementLinks = [
-    ['url' => url('donate'),    'label' => $isFr ? 'Faire un don'      : 'Donate',        'icon' => 'bi-heart-fill'],
-    ['url' => url('volunteer'), 'label' => $isFr ? 'Devenir bénévole'  : 'Volunteer',     'icon' => 'bi-person-raised-hand'],
-    ['url' => url('partners'),  'label' => $isFr ? 'Nos partenaires'   : 'Our Partners',  'icon' => 'bi-buildings-fill'],
-    ['url' => url('contact'),   'label' => $isFr ? 'Nous contacter'    : 'Contact Us',    'icon' => 'bi-envelope'],
-];
+// Staff entry point: signed-out visitors get the login page, signed-in staff
+// get a shortcut back to the dashboard.
+$adminLink = isLoggedIn()
+    ? ['url' => url('admin'), 'label' => $isFr ? 'Tableau de bord' : 'Dashboard',   'icon' => 'bi-speedometer2']
+    : ['url' => url('login'), 'label' => $isFr ? 'Connexion admin' : 'Admin Login', 'icon' => 'bi-lock-fill'];
 ?>
 
 <!-- Footer -->
@@ -208,17 +207,6 @@ $involvementLinks = [
                         <span><?php echo nl2br(e($address)); ?></span>
                     </span>
                 </address>
-
-                <ul class="site-footer__involve">
-                    <?php foreach ($involvementLinks as $i): ?>
-                        <li>
-                            <a href="<?php echo attr($i['url']); ?>">
-                                <i class="bi <?php echo attr($i['icon']); ?>" aria-hidden="true"></i>
-                                <?php echo e($i['label']); ?>
-                            </a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
             </div>
         </div>
 
@@ -236,6 +224,11 @@ $involvementLinks = [
                 <a href="<?php echo url('terms'); ?>"><?php echo $isFr ? 'Conditions' : 'Terms'; ?></a>
                 <span aria-hidden="true">·</span>
                 <a href="<?php echo url('contact'); ?>"><?php echo $isFr ? 'Contact' : 'Contact'; ?></a>
+                <span aria-hidden="true">·</span>
+                <a href="<?php echo attr($adminLink['url']); ?>" class="site-footer__admin" rel="nofollow">
+                    <i class="bi <?php echo attr($adminLink['icon']); ?>" aria-hidden="true"></i>
+                    <?php echo e($adminLink['label']); ?>
+                </a>
             </nav>
 
             <a href="#top" class="site-footer__top" aria-label="<?php echo attr($isFr ? 'Retour en haut' : 'Back to top'); ?>">

@@ -114,7 +114,8 @@ if (!in_array($lang, ['en', 'fr'])) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?php echo asset('css/style.css'); ?>">
+    <?php $styleVersion = @filemtime(PUBLIC_DIR . '/assets/css/style.css'); ?>
+    <link rel="stylesheet" href="<?php echo asset('css/style.css') . ($styleVersion ? '?v=' . $styleVersion : ''); ?>">
 
     <!-- Dynamic Brand Color & Typography Injection -->
     <style id="vjn-dynamic-theme">
