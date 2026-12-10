@@ -23,6 +23,11 @@ $mobileMethods = ['mtn_momo', 'airtel_money'];
 $hasMobileChannel = (bool)array_intersect($donationMethods, $mobileMethods);
 // USD/EUR gifts only make sense on a channel that can take them (not mobile money).
 $hasForeignChannel = (bool)array_diff($donationMethods, $mobileMethods);
+// MTN MoMo Pay is the primary way to give: it gets its own panel at the top.
+$momoCode = $donationChannels['mtn_momo']['code'] ?? '';
+$momoDial = $momoCode !== '' ? "*182*8*1*{$momoCode}#" : '';
+$momoDialHref = 'tel:' . str_replace('#', '%23', $momoDial);
+$isFr = ($lang === 'fr');
 
 // Contact details are the single source of truth in Admin → Settings →
 // Contact (this page used to hardcode its own copy with a different email
@@ -86,6 +91,47 @@ require_once INCLUDES_DIR . '/navbar.php';
     background-color: #0d6efd !important;
     color: #ffffff !important;
 }
+/* MoMo Pay: the primary way to give */
+.momo-card {
+    background: linear-gradient(135deg, #ffcc00 0%, #ffb800 100%);
+    color: #14181f;
+}
+.momo-code {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: clamp(3.75rem, 14vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: 0.08em;
+}
+.momo-dial {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 1.15rem;
+    background: rgba(255, 255, 255, 0.7);
+    overflow-wrap: anywhere;
+}
+/* The dial string must not break in the middle of the amount */
+.momo-dial-big {
+    font-size: clamp(0.95rem, 4.3vw, 1.75rem);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+.give-num {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 2.5rem;
+    background: #ffcc00;
+    color: #14181f;
+    font-weight: 700;
+}
+.give-num--small {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-basis: 1.75rem;
+    font-size: 0.9rem;
+}
+.payment-tile--primary { border-color: #f0c000; }
+.payment-tile--primary.active { border-color: #e0a800; background: #fff8da; }
+#momo-pay, #give-form { scroll-margin-top: 100px; }
 </style>
 
 <!-- Hero Section -->
@@ -142,23 +188,78 @@ require_once INCLUDES_DIR . '/navbar.php';
                         </div>
                     </div>
                     <?php endforeach; ?>
+                    <?php if ($momoCode !== ''): ?>
                     <div class="col-12">
-                        <div class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-white border-opacity-25 d-flex align-items-center gap-3">
+                        <a href="#momo-pay" class="p-3 bg-white bg-opacity-10 backdrop-blur rounded-4 border border-warning d-flex align-items-center gap-3 text-decoration-none">
                             <i class="bi bi-phone-vibrate text-warning fs-2"></i>
-                            <div>
-                                <div class="fw-bold text-white"><?php
-                                    $hasAirtel = isset($donationChannels['airtel_money']);
-                                    if ($lang === 'fr') {
-                                        echo $hasAirtel ? 'MTN MoMo & Airtel Money Disponibles' : 'MTN MoMo Disponible';
-                                    } else {
-                                        echo $hasAirtel ? 'MTN MoMo & Airtel Money Accepted' : 'MTN MoMo Accepted';
-                                    }
-                                ?></div>
-                                <div class="small text-white-50"><?php echo $lang === 'fr' ? 'Paiement local instantané en RWF' : 'Fast local donations directly from your mobile wallet'; ?></div>
-                            </div>
-                        </div>
+                            <span>
+                                <span class="d-block fw-bold text-white"><?php echo $isFr ? 'Code MoMo Pay :' : 'MoMo Pay code:'; ?> <span class="text-warning fs-4 ms-1"><?php echo e($momoCode); ?></span></span>
+                                <span class="d-block small text-white-50"><?php echo $isFr ? 'Voir comment donner en 4 étapes' : 'See how to give in 4 steps'; ?> <i class="bi bi-arrow-down"></i></span>
+                            </span>
+                        </a>
+                    </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- MoMo Pay: the primary way to give -->
+<?php if ($momoCode !== ''):
+    $momoSteps = $isFr ? [
+        ['Composez le code', "Sur votre ligne MTN, composez {$momoDial}. Ou composez *182#, choisissez MoMoPay et saisissez {$momoCode}."],
+        ['Saisissez le montant', 'Indiquez le montant de votre don en francs rwandais (RWF).'],
+        ['Vérifiez le nom', 'Le bénéficiaire affiché doit être Vision Jeunesse Nouvelle.'],
+        ['Confirmez avec votre code PIN', 'Saisissez votre code PIN MoMo et conservez le SMS de confirmation.'],
+    ] : [
+        ['Dial the code', "On your MTN line, dial {$momoDial}. Or dial *182#, choose MoMoPay and enter {$momoCode}."],
+        ['Enter your amount', 'Type the amount you want to give, in Rwandan francs (RWF).'],
+        ['Check the name', 'The recipient shown should be Vision Jeunesse Nouvelle.'],
+        ['Confirm with your PIN', 'Enter your MoMo PIN and keep the confirmation SMS.'],
+    ];
+?>
+<section id="momo-pay" class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-2"><?php echo $isFr ? 'Recommandé' : 'Recommended'; ?></span>
+            <h2 class="fw-bold mb-1"><?php echo $isFr ? 'Donnez avec MTN MoMo Pay' : 'Give with MTN MoMo Pay'; ?></h2>
+            <p class="text-muted mb-0"><?php echo $isFr ? 'Le moyen le plus rapide de donner depuis une ligne MTN au Rwanda.' : 'The quickest way to give from an MTN line in Rwanda.'; ?></p>
+        </div>
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-lg-5">
+                <div class="momo-card rounded-4 shadow-lg p-4 p-md-5 text-center">
+                    <div class="text-uppercase fw-bold small mb-2"><?php echo $isFr ? 'Code MoMo Pay' : 'MoMo Pay code'; ?></div>
+                    <div class="momo-code mb-2"><?php echo e($momoCode); ?></div>
+                    <div class="fw-semibold mb-3">Vision Jeunesse Nouvelle</div>
+                    <div class="momo-dial rounded-3 py-2 px-3 mb-3 fw-bold"><?php echo e($momoDial); ?></div>
+                    <div class="d-grid gap-2">
+                        <a href="<?php echo attr($momoDialHref); ?>" class="btn btn-dark btn-lg rounded-pill fw-bold d-none" data-momo-dial>
+                            <i class="bi bi-telephone-fill me-2"></i><?php echo $isFr ? 'Composer maintenant' : 'Dial now'; ?>
+                        </a>
+                        <button type="button" class="btn btn-outline-dark rounded-pill fw-bold" data-copy="<?php echo attr($momoDial); ?>" onclick="copyText(this)">
+                            <i class="bi bi-clipboard me-2"></i><span><?php echo $isFr ? 'Copier le code à composer' : 'Copy dial code'; ?></span>
+                        </button>
                     </div>
                 </div>
+            </div>
+            <div class="col-lg-7">
+                <ol class="list-unstyled mb-4">
+                    <?php foreach ($momoSteps as $i => [$stepTitle, $stepText]): ?>
+                    <li class="d-flex gap-3 mb-3">
+                        <span class="give-num rounded-circle d-flex align-items-center justify-content-center"><?php echo $i + 1; ?></span>
+                        <span>
+                            <span class="d-block fw-bold text-dark"><?php echo e($stepTitle); ?></span>
+                            <span class="d-block text-muted"><?php echo e($stepText); ?></span>
+                        </span>
+                    </li>
+                    <?php endforeach; ?>
+                </ol>
+                <a href="#give-form" class="btn btn-primary rounded-pill px-4 py-3 fw-bold">
+                    <?php echo $isFr ? 'Enregistrer mon don pour un reçu' : 'Register my gift for a receipt'; ?> <i class="bi bi-arrow-down ms-1"></i>
+                </a>
+                <p class="small text-muted mt-2 mb-0"><?php echo $isFr ? 'Nous envoyons le reçu par e-mail après confirmation de votre paiement.' : 'We email your receipt once we have confirmed your payment.'; ?></p>
             </div>
         </div>
     </div>
@@ -242,9 +343,9 @@ require_once INCLUDES_DIR . '/navbar.php';
 <?php endif; ?>
 
 <!-- Interactive Donation Builder Section -->
-<section class="py-5 bg-white min-vh-100">
+<section id="give-form" class="py-5 bg-white min-vh-100">
     <div class="container py-3">
-        <div class="row g-5">
+        <div class="row g-4 g-lg-5">
             <!-- Left: Donation Form -->
             <div class="col-lg-8">
                 <!-- Form Card -->
@@ -252,8 +353,8 @@ require_once INCLUDES_DIR . '/navbar.php';
                     <!-- Form Header -->
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom pb-4 mb-4">
                         <div>
-                            <h3 class="fw-bold mb-1"><?php echo $lang === 'fr' ? 'Configurez Votre Don' : 'Custom Donation Setup'; ?></h3>
-                            <p class="text-muted small mb-0"><?php echo $lang === 'fr' ? 'Choisissez la fréquence, le montant et le mode de paiement.' : 'Select your giving frequency, amount, and preferred payment option.'; ?></p>
+                            <h3 class="fw-bold mb-1"><?php echo $lang === 'fr' ? 'Enregistrez Votre Don' : 'Register Your Gift'; ?></h3>
+                            <p class="text-muted small mb-0"><?php echo $lang === 'fr' ? 'Trois étapes courtes, puis vous payez. Nous envoyons votre reçu par e-mail.' : 'Three short steps, then you pay. We email your receipt.'; ?></p>
                         </div>
                         
                         <!-- Currency Selector -->
@@ -269,6 +370,11 @@ require_once INCLUDES_DIR . '/navbar.php';
                     </div>
 
                     <form id="donationForm" onsubmit="handleDonationSubmit(event)">
+                        <h5 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                                <span class="give-num give-num--small rounded-circle d-flex align-items-center justify-content-center">1</span>
+                                <?php echo $isFr ? 'Votre don' : 'Your gift'; ?>
+                            </h5>
+
                         <!-- Frequency Tabs -->
                         <div class="mb-4">
                             <label class="form-label fw-bold text-dark small text-uppercase mb-2">
@@ -328,23 +434,24 @@ require_once INCLUDES_DIR . '/navbar.php';
                         </div>
 
                         <!-- Payment Method Tiles -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold text-dark small text-uppercase mb-2">
-                                <i class="bi bi-credit-card text-warning me-1"></i> <?php echo $lang === 'fr' ? 'Mode de Paiement' : 'Payment Method'; ?>
-                            </label>
+                        <div class="border-top pt-4 mb-4">
+                            <h5 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                                <span class="give-num give-num--small rounded-circle d-flex align-items-center justify-content-center">2</span>
+                                <?php echo $isFr ? 'Mode de paiement' : 'How you pay'; ?>
+                            </h5>
 
                             <div class="row g-3">
                                 <?php if (isset($donationChannels['mtn_momo'])): ?>
                                 <!-- MTN MoMo -->
-                                <div class="col-md-6">
-                                    <div class="p-3 bg-white rounded-4 payment-tile<?php echo $firstMethod === 'mtn_momo' ? ' active' : ''; ?>" id="tile_mtn_momo" onclick="selectPaymentMethod('mtn_momo')">
+                                <div class="col-12">
+                                    <div class="p-3 bg-white rounded-4 payment-tile payment-tile--primary<?php echo $firstMethod === 'mtn_momo' ? ' active' : ''; ?>" id="tile_mtn_momo" onclick="selectPaymentMethod('mtn_momo')">
                                         <div class="d-flex align-items-center">
                                             <div class="rounded-circle bg-warning p-2 me-3 text-dark fw-bold" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
                                                 <i class="bi bi-phone-fill fs-5"></i>
                                             </div>
                                             <div class="flex-grow-1">
-                                                <div class="fw-bold text-dark">MTN Mobile Money</div>
-                                                <div class="small text-muted">Direct MoMoPay (*182#) · RWF</div>
+                                                <div class="fw-bold text-dark">MTN MoMo Pay <span class="badge bg-warning text-dark ms-1"><?php echo $isFr ? 'Recommandé' : 'Recommended'; ?></span></div>
+                                                <div class="small text-muted"><?php echo $isFr ? 'Code' : 'Code'; ?> <strong><?php echo e($momoCode); ?></strong> · RWF</div>
                                             </div>
                                             <input type="radio" name="payment_method_radio" value="mtn_momo"<?php echo $firstMethod === 'mtn_momo' ? ' checked' : ''; ?>>
                                             <i class="bi bi-check-circle-fill text-primary fs-5 payment-check<?php echo $firstMethod === 'mtn_momo' ? '' : ' d-none'; ?>"></i>
@@ -425,15 +532,18 @@ require_once INCLUDES_DIR . '/navbar.php';
                             <div id="mobileMoneyNote" class="form-text small text-muted mt-2<?php echo in_array($firstMethod, $mobileMethods, true) ? '' : ' d-none'; ?>">
                                 <i class="bi bi-info-circle me-1"></i>
                                 <?php echo $lang === 'fr'
-                                    ? 'Les dons Mobile Money se font en francs rwandais (RWF).'
-                                    : 'Mobile Money donations are paid in Rwandan francs (RWF).'; ?>
+                                    ? 'Les dons Mobile Money se font en francs rwandais (RWF). Ils ne sont pas prélevés automatiquement : pour un don mensuel ou annuel, payez à chaque échéance.'
+                                    : 'Mobile Money gifts are in Rwandan francs (RWF). Nothing is charged automatically: for a monthly or annual gift, pay again each time.'; ?>
                             </div>
                             <?php endif; ?>
                         </div>
 
                         <!-- Donor Information Fields -->
                         <div class="border-top pt-4 mb-4">
-                            <h5 class="fw-bold text-dark mb-3"><?php echo $lang === 'fr' ? 'Vos Coordonnées' : 'Donor Information'; ?></h5>
+                            <h5 class="fw-bold text-dark d-flex align-items-center gap-2 mb-3">
+                                <span class="give-num give-num--small rounded-circle d-flex align-items-center justify-content-center">3</span>
+                                <?php echo $isFr ? 'Vos coordonnées' : 'Your details'; ?>
+                            </h5>
                             
                             <div class="row g-3">
                                 <div class="col-md-6">
@@ -469,7 +579,9 @@ require_once INCLUDES_DIR . '/navbar.php';
                         <!-- Submit Button -->
                         <button type="submit" id="submitBtn" class="btn btn-warning btn-lg w-100 rounded-pill py-3 fw-bold text-dark shadow-sm"<?php echo empty($donationChannels) ? ' disabled' : ''; ?>>
                             <i class="bi bi-heart-fill text-danger me-2"></i>
-                            <span id="submitBtnText"><?php echo $lang === 'fr' ? 'Finaliser Mon Don' : 'Proceed to Complete Donation'; ?></span>
+                            <span id="submitBtnText"><?php echo $firstMethod === 'mtn_momo'
+                                ? ($isFr ? 'Continuer vers MoMo Pay' : 'Continue to MoMo Pay')
+                                : ($isFr ? 'Finaliser Mon Don' : 'Proceed to Complete Donation'); ?></span>
                         </button>
                     </form>
                 </div>
@@ -548,7 +660,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                     </div>
                     <div>
                         <h4 class="modal-title fw-bold" id="donationModalLabel"><?php echo $lang === 'fr' ? 'Merci pour Votre Générosité !' : 'Thank You for Your Generosity!'; ?></h4>
-                        <p class="mb-0 small text-white-50"><?php echo $lang === 'fr' ? 'Votre promesse de don a été enregistrée avec succès.' : 'Your donation pledge has been successfully registered.'; ?></p>
+                        <p class="mb-0 small text-white-50" id="donationModalSub"><?php echo $lang === 'fr' ? 'Votre promesse de don a été enregistrée avec succès.' : 'Your donation pledge has been successfully registered.'; ?></p>
                     </div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -592,7 +704,7 @@ require_once INCLUDES_DIR . '/navbar.php';
                 <!-- Instant Receipt Download Button -->
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
                     <button type="button" class="btn btn-primary rounded-pill px-4 py-3 fw-bold shadow-sm" onclick="downloadReceipt()">
-                        <i class="bi bi-download me-2"></i> <?php echo $lang === 'fr' ? 'Télécharger le Reçu Officiel (HTML)' : 'Download Official Receipt (HTML)'; ?>
+                        <i class="bi bi-download me-2"></i> <?php echo $lang === 'fr' ? 'Télécharger le récapitulatif' : 'Download pledge summary'; ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-3" data-bs-dismiss="modal">
                         <?php echo $lang === 'fr' ? 'Fermer' : 'Close & Continue'; ?>
@@ -608,6 +720,88 @@ require_once INCLUDES_DIR . '/navbar.php';
 // Payment channels configured in Admin → Settings (first one is pre-selected)
 const availableMethods = <?php echo json_encode($donationMethods); ?>;
 const MOBILE_METHODS = ['mtn_momo', 'airtel_money'];
+// Wording the script writes onto the page, in the visitor's language
+const T = <?php echo json_encode($isFr ? [
+    'freq' => ['one_time' => 'Don ponctuel', 'monthly' => 'Donateur mensuel', 'annual' => 'Parrain annuel'],
+    'bank' => 'Virement bancaire',
+    'impact' => [
+        'Fournit des fournitures scolaires complètes pour 1 élève vulnérable.',
+        "Finance les soins médicaux et les examens de santé pour 2 jeunes.",
+        "Finance une trousse d'outillage professionnelle pour un diplômé du VTC.",
+        "Finance une bourse d'études complète de formation technique.",
+    ],
+    'impactOther' => "Renforce directement les compétences, la santé et l'éducation des jeunes au Rwanda.",
+    'phoneRequired' => 'Numéro de téléphone (pour Mobile Money) *',
+    'phoneOptional' => 'Numéro de téléphone (facultatif)',
+    'unavailable' => 'Les dons en ligne sont momentanément indisponibles. Merci de nous contacter.',
+    'needNameEmail' => 'Veuillez indiquer votre nom et votre adresse e-mail.',
+    'needPhone' => 'Veuillez indiquer votre numéro de téléphone Mobile Money.',
+    'processing' => 'Enregistrement...',
+    'submit' => 'Finaliser Mon Don',
+    'submitMomo' => 'Continuer vers MoMo Pay',
+    'failed' => "Impossible d'enregistrer le don",
+    'network' => 'Une erreur réseau est survenue. Veuillez réessayer.',
+    'payTitle' => 'Dernière étape : payez avec MoMo Pay',
+    'paySub' => 'Votre don est enregistré. Il est complet dès que vous payez.',
+    'thanksTitle' => 'Merci pour Votre Générosité !',
+    'thanksSub' => 'Votre promesse de don a été enregistrée avec succès.',
+    'dialLabel' => 'Composez sur votre ligne MTN',
+    'dialNow' => 'Composer maintenant',
+    'copyDial' => 'Copier le code à composer',
+    'copied' => 'Copié !',
+    'copyRef' => 'Copier',
+    'summaryTitle' => 'Récapitulatif de promesse de don',
+    'summaryStatus' => 'PROMESSE ENREGISTRÉE · PAIEMENT À CONFIRMER',
+    'summaryAmount' => 'Montant promis',
+    'rows' => ['Référence', 'Nom', 'E-mail', 'Mode de paiement', 'Fréquence', 'Affectation', 'Date'],
+    'summaryFoot' => 'Votre reçu officiel est envoyé par e-mail après confirmation du paiement.',
+] : [
+    'freq' => ['one_time' => 'One-Time Gift', 'monthly' => 'Monthly Supporter', 'annual' => 'Annual Patron'],
+    'bank' => 'Bank Transfer',
+    'impact' => [
+        'Provides essential school uniforms, notebooks, and writing materials for 1 student.',
+        'Covers healthcare, diagnostic screenings, and counseling for 2 adolescents.',
+        'Equips a technical graduate with a professional starter toolkit.',
+        'Funds a full semester scholarship including tuition, certification, and workshop training.',
+    ],
+    'impactOther' => 'Directly empowers youth with vocational skills, healthcare, and education in Rwanda.',
+    'phoneRequired' => 'Phone Number (for Mobile Money) *',
+    'phoneOptional' => 'Phone Number (Optional)',
+    'unavailable' => 'Online donations are temporarily unavailable. Please contact us to give another way.',
+    'needNameEmail' => 'Please fill in your name and email address.',
+    'needPhone' => 'Please enter your Mobile Money phone number.',
+    'processing' => 'Registering your gift...',
+    'submit' => 'Proceed to Complete Donation',
+    'submitMomo' => 'Continue to MoMo Pay',
+    'failed' => 'Failed to process donation',
+    'network' => 'An unexpected network error occurred. Please try again.',
+    'payTitle' => 'One last step: pay with MoMo Pay',
+    'paySub' => 'Your gift is registered. It is complete once you pay.',
+    'thanksTitle' => 'Thank You for Your Generosity!',
+    'thanksSub' => 'Your donation pledge has been successfully registered.',
+    'dialLabel' => 'Dial this on your MTN line',
+    'dialNow' => 'Dial now',
+    'copyDial' => 'Copy dial code',
+    'copied' => 'Copied!',
+    'copyRef' => 'Copy Ref',
+    'summaryTitle' => 'Donation Pledge Summary',
+    'summaryStatus' => 'PLEDGE REGISTERED · PAYMENT TO BE CONFIRMED',
+    'summaryAmount' => 'Amount Pledged',
+    'rows' => ['Reference', 'Donor Name', 'Donor Email', 'Payment Method', 'Frequency', 'Designation', 'Date'],
+    'summaryFoot' => 'Your official receipt is emailed once we have confirmed your payment.',
+]); ?>;
+// tel: links can dial a USSD code on Android only, so the button shows there
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+
+function copyText(btn) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+        const label = btn.querySelector('span') || btn;
+        const before = label.innerText;
+        label.innerText = T.copied;
+        setTimeout(() => { label.innerText = before; }, 2000);
+    });
+}
 
 let currentCurrency = 'USD';
 let currentFrequency = 'one_time';
@@ -628,14 +822,17 @@ const currencySymbols = {
 };
 
 const methodNames = {
-    mtn_momo: 'MTN Mobile Money (*182#)',
+    mtn_momo: 'MTN MoMo Pay',
     airtel_money: 'Airtel Money Rwanda (*500#)',
     paypal: 'PayPal',
-    bank_transfer: 'Bank Transfer'
+    bank_transfer: T.bank
 };
 
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
+    if (IS_ANDROID) {
+        document.querySelectorAll('[data-momo-dial]').forEach(el => el.classList.remove('d-none'));
+    }
     // Mobile Money is RWF-only, so a Mobile Money (or RWF-only) page starts in RWF.
     const hasForeignMethod = availableMethods.some(m => !MOBILE_METHODS.includes(m));
     if (currentMethod && (MOBILE_METHODS.includes(currentMethod) || !hasForeignMethod)) {
@@ -737,13 +934,14 @@ function selectPaymentMethod(method) {
     const phoneLabel = document.getElementById('phoneLabel');
     const phoneInput = document.getElementById('donorPhone');
     if (method === 'mtn_momo' || method === 'airtel_money') {
-        phoneLabel.innerText = "Phone Number (for Mobile Money verification) *";
+        phoneLabel.innerText = T.phoneRequired;
         phoneInput.required = true;
     } else {
-        phoneLabel.innerText = "Phone Number (Optional)";
+        phoneLabel.innerText = T.phoneOptional;
         phoneInput.required = false;
     }
 
+    document.getElementById('submitBtnText').innerText = method === 'mtn_momo' ? T.submitMomo : T.submit;
     updateSummary();
 }
 
@@ -751,7 +949,7 @@ function updateSummary() {
     const symbol = currencySymbols[currentCurrency];
     document.getElementById('summaryAmount').innerText = symbol + currentAmount.toLocaleString() + ' ' + currentCurrency;
     
-    const freqLabels = { one_time: 'One-Time Gift', monthly: 'Monthly Supporter', annual: 'Annual Patron' };
+    const freqLabels = T.freq;
     document.getElementById('summaryFrequency').innerText = freqLabels[currentFrequency];
 
     const designationSelect = document.getElementById('programDesignation');
@@ -762,18 +960,12 @@ function updateSummary() {
 
     // Impact text generator
     const impactText = document.getElementById('summaryImpactText');
-    if (currentCurrency === 'USD') {
-        if (currentAmount < 30) impactText.innerText = "Provides essential school uniforms, notebooks, and writing materials for 1 student.";
-        else if (currentAmount < 75) impactText.innerText = "Covers comprehensive healthcare, diagnostic screenings, and counseling for 2 adolescents.";
-        else if (currentAmount < 150) impactText.innerText = "Equips a technical graduate with professional mechanic, carpentry, or tailoring starter toolkits.";
-        else impactText.innerText = "Funds a full semester scholarship including tuition, certifications, and hands-on workshop training.";
-    } else if (currentCurrency === 'RWF') {
-        if (currentAmount < 35000) impactText.innerText = "Fournit des fournitures scolaires complètes pour 1 élève vulnérable.";
-        else if (currentAmount < 100000) impactText.innerText = "Finance les soins médicaux et les examens de santé pour 2 jeunes.";
-        else if (currentAmount < 200000) impactText.innerText = "Finance une trousse professionnelle complète d'outillage pour un diplômé du VTC.";
-        else impactText.innerText = "Finance une bourse d'études complète de formation technique au Collège VJN.";
+    const bands = { USD: [30, 75, 150], RWF: [35000, 100000, 200000] }[currentCurrency];
+    if (bands) {
+        const band = bands.filter(limit => currentAmount >= limit).length;
+        impactText.innerText = T.impact[band];
     } else {
-        impactText.innerText = "Directly empowers youth with vocational skills, healthcare, and education in Rwanda.";
+        impactText.innerText = T.impactOther;
     }
 }
 
@@ -781,7 +973,7 @@ async function handleDonationSubmit(e) {
     e.preventDefault();
 
     if (!currentMethod) {
-        alert('Online donations are temporarily unavailable. Please contact us to give another way.');
+        alert(T.unavailable);
         return;
     }
     
@@ -792,19 +984,19 @@ async function handleDonationSubmit(e) {
     const designation = document.getElementById('programDesignation').value;
 
     if (!donorName || !donorEmail) {
-        alert('Please fill in your name and email address.');
+        alert(T.needNameEmail);
         return;
     }
 
     if ((currentMethod === 'mtn_momo' || currentMethod === 'airtel_money') && !donorPhone) {
-        alert('Please enter your mobile phone number for Mobile Money processing.');
+        alert(T.needPhone);
         return;
     }
 
     const submitBtn = document.getElementById('submitBtn');
     const submitBtnText = document.getElementById('submitBtnText');
     submitBtn.disabled = true;
-    submitBtnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing Donation...';
+    submitBtnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + T.processing;
 
     const payload = {
         donor_name: donorName,
@@ -845,10 +1037,15 @@ async function handleDonationSubmit(e) {
                 const esc = (v) => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
                 let html = `<h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle text-primary me-1"></i> ${esc(data.instructions.title)}</h6>`;
                 if (data.instructions.ussd_code) {
+                    const dial = data.instructions.ussd_code;
                     html += `
-                        <div class="p-2 mb-3 bg-warning bg-opacity-25 rounded-3 border border-warning text-center">
-                            <span class="small text-muted d-block">USSD Code:</span>
-                            <span class="h4 fw-bold font-monospace text-dark">${esc(data.instructions.ussd_code)}</span>
+                        <div class="p-3 mb-3 bg-warning bg-opacity-25 rounded-3 border border-warning text-center">
+                            <span class="small text-muted d-block">${esc(T.dialLabel)}</span>
+                            <span class="d-block fw-bold font-monospace text-dark mb-3 momo-dial-big">${esc(dial)}</span>
+                            <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                                ${IS_ANDROID ? `<a class="btn btn-dark rounded-pill fw-bold px-4" href="tel:${esc(dial.replace(/#/g, '%23'))}"><i class="bi bi-telephone-fill me-2"></i>${esc(T.dialNow)}</a>` : ''}
+                                <button type="button" class="btn btn-outline-dark rounded-pill fw-bold px-4" data-copy="${esc(dial)}" onclick="copyText(this)"><i class="bi bi-clipboard me-2"></i><span>${esc(T.copyDial)}</span></button>
+                            </div>
                         </div>
                     `;
                 }
@@ -867,6 +1064,10 @@ async function handleDonationSubmit(e) {
                 instBox.innerHTML = html;
             }
 
+            const isMomo = data.payment_method === 'mtn_momo';
+            document.getElementById('donationModalLabel').innerText = isMomo ? T.payTitle : T.thanksTitle;
+            document.getElementById('donationModalSub').innerText = isMomo ? T.paySub : T.thanksSub;
+
             // Show Bootstrap Modal
             const modal = new bootstrap.Modal(document.getElementById('donationSuccessModal'));
             modal.show();
@@ -877,23 +1078,23 @@ async function handleDonationSubmit(e) {
             renderPresets();
             updateSummary();
         } else {
-            alert('Error: ' + (data.error || 'Failed to process donation'));
+            alert(data.error || T.failed);
         }
     } catch (err) {
         console.error(err);
-        alert('An unexpected network error occurred. Please try again.');
+        alert(T.network);
     } finally {
         submitBtn.disabled = false;
-        submitBtnText.innerText = 'Proceed to Complete Donation';
+        submitBtnText.innerText = currentMethod === 'mtn_momo' ? T.submitMomo : T.submit;
     }
 }
 
 function copyTransactionId() {
     if (!lastResponseData) return;
     navigator.clipboard.writeText(lastResponseData.transaction_id).then(() => {
-        document.getElementById('copyBtnText').innerText = 'Copied!';
+        document.getElementById('copyBtnText').innerText = T.copied;
         setTimeout(() => {
-            document.getElementById('copyBtnText').innerText = 'Copy Ref';
+            document.getElementById('copyBtnText').innerText = T.copyRef;
         }, 2000);
     });
 }
@@ -903,10 +1104,10 @@ function downloadReceipt() {
 
     const receiptHtml = `
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo $isFr ? 'fr' : 'en'; ?>">
 <head>
     <meta charset="UTF-8">
-    <title>Official Donation Receipt - Vision Jeunesse Nouvelle</title>
+    <title>${T.summaryTitle} - Vision Jeunesse Nouvelle</title>
     <style>
         body { font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #2d3748; padding: 40px; background: #f8fafc; }
         .receipt-container { max-width: 650px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
@@ -932,26 +1133,26 @@ function downloadReceipt() {
         </div>
 
         <div style="text-align: center;">
-            <div class="status-badge">✓ DONATION PLEDGE REGISTERED</div>
+            <div class="status-badge">${T.summaryStatus}</div>
         </div>
 
         <div class="amount-box">
-            <div style="font-size: 12px; color: #64748b; text-transform: uppercase;">Total Donated Amount</div>
+            <div style="font-size: 12px; color: #64748b; text-transform: uppercase;">${T.summaryAmount}</div>
             <div class="amount">${currencySymbols[lastResponseData.currency]}${lastResponseData.amount.toLocaleString()} ${lastResponseData.currency}</div>
         </div>
 
         <table class="table">
-            <tr><th>Receipt Reference:</th><td>${lastResponseData.transaction_id}</td></tr>
-            <tr><th>Donor Name:</th><td>${lastResponseData.donor_name}</td></tr>
-            <tr><th>Donor Email:</th><td>${lastResponseData.donor_email}</td></tr>
-            <tr><th>Payment Method:</th><td>${methodNames[lastResponseData.payment_method]}</td></tr>
-            <tr><th>Frequency:</th><td>${lastResponseData.donation_type.replace('_', ' ').toUpperCase()}</td></tr>
-            <tr><th>Designation:</th><td>${lastResponseData.designation.toUpperCase()}</td></tr>
-            <tr><th>Date Issued:</th><td>${lastResponseData.created_at}</td></tr>
+            <tr><th>${T.rows[0]}</th><td>${lastResponseData.transaction_id}</td></tr>
+            <tr><th>${T.rows[1]}</th><td>${lastResponseData.donor_name}</td></tr>
+            <tr><th>${T.rows[2]}</th><td>${lastResponseData.donor_email}</td></tr>
+            <tr><th>${T.rows[3]}</th><td>${methodNames[lastResponseData.payment_method]}</td></tr>
+            <tr><th>${T.rows[4]}</th><td>${T.freq[lastResponseData.donation_type]}</td></tr>
+            <tr><th>${T.rows[5]}</th><td>${lastResponseData.designation.toUpperCase()}</td></tr>
+            <tr><th>${T.rows[6]}</th><td>${lastResponseData.created_at}</td></tr>
         </table>
 
         <div class="footer">
-            <p>Thank you for empowering the youth of Rwanda. Your contribution creates sustainable opportunities.</p>
+            <p><strong>${T.summaryFoot}</strong></p>
             <p>Contact: <?php echo e($donateSupportEmail); ?> | Tel: <?php echo e($donateSupportPhone); ?></p>
         </div>
     </div>
@@ -963,7 +1164,7 @@ function downloadReceipt() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `VJN_Donation_Receipt_${lastResponseData.transaction_id}.html`;
+    link.download = `VJN_Pledge_${lastResponseData.transaction_id}.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
