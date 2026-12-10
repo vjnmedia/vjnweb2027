@@ -55,7 +55,7 @@ if (!in_array($lang, ['en', 'fr'])) {
     <!-- Title & Meta -->
     <title><?php echo e($pageTitle); ?></title>
     <meta name="description" content="<?php echo e($pageDescription); ?>">
-    <meta name="keywords" content="<?php echo e($pageKeywords); ?>">
+    <meta name="keywords" content="<?php echo e($pageKeywords ?? ''); ?>">
     <meta name="author" content="<?php echo attr($siteName); ?>">
     <meta name="robots" content="<?php echo attr($robots); ?>">
 
@@ -131,7 +131,7 @@ if (!in_array($lang, ['en', 'fr'])) {
 
     <?php if (!empty($pageHasHero)): ?>
     <!-- Hero slider styles (homepage only) -->
-    <link rel="stylesheet" href="<?php echo asset('css/hero.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('css/hero.css') . '?v=' . (int)@filemtime(PUBLIC_DIR . '/assets/css/hero.css'); ?>">
     <?php endif; ?>
 
     <?php if (!empty($pageHasPublications)): ?>

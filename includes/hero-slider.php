@@ -92,7 +92,7 @@ $heroPreload = heroPreloadTag($heroSlides[0]);
 <?php echo $heroPreload; ?>
 <?php endif; ?>
 
-<section class="hero<?php echo $isSingle ? ' hero--single' : ''; ?>"
+<section class="hero<?php echo $isSingle ? ' hero--single' : ''; ?><?php echo $slideCount > 4 ? ' hero--many' : ''; ?>"
          data-hero
          data-hero-interval="6500"
          aria-roledescription="carousel"
@@ -140,6 +140,18 @@ $heroPreload = heroPreloadTag($heroSlides[0]);
 
                     <?php if (!empty($slide['l_description'])): ?>
                         <p class="hero-slide__desc"><?php echo e($slide['l_description']); ?></p>
+                    <?php endif; ?>
+
+                    <?php
+                    // Key facts, typed as "One | Two | Three"; at most three are shown.
+                    $facts = array_slice(array_filter(array_map('trim', explode('|', (string)($slide['l_highlights'] ?? '')))), 0, 3);
+                    ?>
+                    <?php if ($facts): ?>
+                        <ul class="hero-slide__facts">
+                            <?php foreach ($facts as $fact): ?>
+                                <li><?php echo e($fact); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
                     <?php endif; ?>
 
                     <?php if (($primaryText !== '' && $primaryHref !== '') || ($secondaryText !== '' && $secondaryHref !== '')): ?>

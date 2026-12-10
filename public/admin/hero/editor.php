@@ -26,7 +26,7 @@ $slide = [
     'focal_x' => 50, 'focal_y' => 50, 'text_align' => 'left', 'overlay_strength' => 70,
     'primary_cta_text' => '', 'primary_cta_url' => '', 'primary_cta_text_fr' => '',
     'secondary_cta_text' => '', 'secondary_cta_url' => '', 'secondary_cta_text_fr' => '',
-    'badge' => '', 'display_order' => 0, 'status' => 'draft',
+    'badge' => '', 'highlights' => '', 'highlights_fr' => '', 'display_order' => 0, 'status' => 'draft',
     'start_at' => '', 'end_at' => '',
 ];
 
@@ -111,6 +111,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'start_at'     => trim($_POST['start_at'] ?? '') ?: null,
             'end_at'       => trim($_POST['end_at'] ?? '') ?: null,
         ];
+
+        if (HeroSlideRepository::supportsHighlights()) {
+            $data['highlights']    = mb_substr(trim($_POST['highlights'] ?? ''), 0, 255);
+            $data['highlights_fr'] = mb_substr(trim($_POST['highlights_fr'] ?? ''), 0, 255);
+        }
 
         // Keep existing art unless replaced or explicitly removed
         $data['desktop_image'] = !empty($_POST['remove_desktop']) ? null : ($slide['desktop_image'] ?: null);
@@ -320,6 +325,15 @@ $statusTone = ['draft' => 'warning', 'published' => 'success', 'archived' => 'se
                         <textarea name="description" rows="3" maxlength="500"
                                   class="form-control form-control-sm rounded-3" data-prev="desc"><?php echo e($slide['description']); ?></textarea>
                         <div class="hero-ed-hint mt-1">One or two sentences. Visitors should get the message in about five seconds.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="hero-ed-label">Key facts <span class="text-muted fw-normal">— optional, up to three, separated by |</span></div>
+                        <input type="text" name="highlights" maxlength="255" class="form-control form-control-sm rounded-3 mb-2"
+                               value="<?php echo attr($slide['highlights'] ?? ''); ?>" placeholder="Flexible schedules | Service certificate | On-site or hybrid">
+                        <input type="text" name="highlights_fr" maxlength="255" class="form-control form-control-sm rounded-3"
+                               value="<?php echo attr($slide['highlights_fr'] ?? ''); ?>" placeholder="French: Horaires flexibles | Certificat de service | Sur place ou hybride">
+                        <div class="hero-ed-hint mt-1">Shown as small labels under the description. Use verified facts only.</div>
                     </div>
 
                     <div class="mb-0">

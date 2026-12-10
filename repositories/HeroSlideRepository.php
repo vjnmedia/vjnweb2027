@@ -9,6 +9,17 @@ class HeroSlideRepository {
     /** Status values an editor may assign. */
     const STATUSES = ['published', 'draft', 'archived'];
 
+    /** How many live slides the homepage rotates through, in display order. */
+    const HOMEPAGE_LIMIT = 8;
+
+    /**
+     * Whether the table has the key-facts columns (added by
+     * database/migrations/016_hero_highlights_and_slides.sql).
+     */
+    public static function supportsHighlights() {
+        return (bool)Database::fetchOne("SHOW COLUMNS FROM hero_slides LIKE 'highlights'");
+    }
+
     /**
      * Slides that should be visible to the public right now.
      *
@@ -16,7 +27,7 @@ class HeroSlideRepository {
      * or not-yet-started campaign can never reach the page, whatever the
      * caller does with the result.
      */
-    public static function getActive(?int $limit = 3) {
+    public static function getActive(?int $limit = self::HOMEPAGE_LIMIT) {
         $sql = "SELECT * FROM hero_slides
                 WHERE status = 'published'
                   AND (start_at IS NULL OR start_at <= NOW())
@@ -106,6 +117,7 @@ class HeroSlideRepository {
         $slide['l_description']   = $pick($slide['description_fr']        ?? null, $slide['description']        ?? '');
         $slide['l_primary_text']  = $pick($slide['primary_cta_text_fr']   ?? null, $slide['primary_cta_text']   ?? '');
         $slide['l_secondary_text']= $pick($slide['secondary_cta_text_fr'] ?? null, $slide['secondary_cta_text'] ?? '');
+        $slide['l_highlights']    = $pick($slide['highlights_fr']         ?? null, $slide['highlights']         ?? '');
 
         return $slide;
     }
