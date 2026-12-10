@@ -52,6 +52,72 @@ a:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Header: eight menu items plus the Donate button must stay on one line. The
+   full menu shows from 1200px (see navbar.php); smaller screens get the
+   hamburger. */
+.vjn-navbar .nav-link,
+.vjn-navbar .btn {
+    white-space: nowrap;
+}
+
+@media (min-width: 1200px) {
+    .vjn-navbar .navbar-nav .nav-link {
+        padding-left: 0.6rem !important;
+        padding-right: 0.6rem !important;
+    }
+
+    .vjn-topbar span,
+    .vjn-topbar a {
+        white-space: nowrap;
+    }
+}
+
+/* Common laptop widths, where the page container is only 1140px. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .vjn-navbar .navbar-nav {
+        gap: 0 !important;
+        font-size: 0.9rem;
+    }
+
+    .vjn-navbar .navbar-nav .nav-link {
+        padding-left: 0.35rem !important;
+        padding-right: 0.35rem !important;
+    }
+
+    /* Signed-in staff also get an account button, and an Admin CMS badge in the
+       top bar that the account menu already offers. */
+    .vjn-navbar #userMenuBtn {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    .vjn-navbar #navbarNav .dropdown.ms-2 {
+        margin-left: 0 !important;
+    }
+
+    .vjn-topbar a.badge {
+        display: none;
+    }
+
+    .vjn-navbar .navbar-brand .fs-5 {
+        font-size: 1rem !important;
+    }
+
+    .vjn-navbar #navbarNav .btn-warning {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+        font-size: 0.88rem !important;
+    }
+
+    .vjn-topbar {
+        font-size: 0.76rem !important;
+    }
+
+    .vjn-topbar .gap-3 {
+        gap: 0.55rem !important;
+    }
+}
+
 .navbar-brand {
     font-size: 1.5rem;
     font-weight: 700;
@@ -286,6 +352,12 @@ footer a:hover {
     background-color: var(--color-primary) !important;
 }
 
+/* Keep the light tint light: the rule above would otherwise paint these labels
+   solid and hide the blue text on them. */
+.bg-primary.bg-opacity-10 {
+    background-color: rgba(0, 86, 179, 0.1) !important;
+}
+
 /* Dropdowns */
 .dropdown-menu {
     border: 1px solid #ddd;
@@ -398,7 +470,7 @@ html {
 .site-footer {
     position: relative;
     overflow: hidden;
-    margin-top: 5rem;
+    margin-top: 3rem;
     background: linear-gradient(165deg, #071a3a 0%, #092047 45%, #0b2c5e 100%);
     color: var(--footer-ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -426,12 +498,12 @@ html {
 .site-footer__inner {
     position: relative;
     z-index: 1;
-    padding-top: 4rem;
-    padding-bottom: 1.75rem;
+    padding-top: 2.5rem;
+    padding-bottom: 1rem;
 }
 
 .site-footer__main {
-    padding-bottom: 3rem;
+    padding-bottom: 1.75rem;
 }
 
 /* --- Brand ------------------------------------------------------------- */
@@ -440,7 +512,7 @@ html {
     display: inline-flex;
     align-items: center;
     gap: 0.875rem;
-    margin-bottom: 1.125rem;
+    margin-bottom: 0.75rem;
     text-decoration: none;
 }
 
@@ -474,7 +546,7 @@ html {
 
 .site-footer__tagline {
     max-width: 34ch;
-    margin-bottom: 1.125rem;
+    margin-bottom: 0.875rem;
     color: var(--footer-ink-dim);
     font-size: 0.9375rem;
     line-height: 1.7;
@@ -484,7 +556,7 @@ html {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     padding: 0.4rem 0.85rem;
     border: 1px solid var(--footer-hairline);
     border-radius: 100px;
@@ -512,8 +584,10 @@ html {
 .site-footer__social a {
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border: 1px solid var(--footer-hairline);
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.05);
@@ -535,8 +609,8 @@ html {
 
 .site-footer__heading {
     position: relative;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.75rem;
+    margin-bottom: 1.125rem;
+    padding-bottom: 0.625rem;
     color: #fff;
     font-family: 'Poppins', sans-serif;
     font-size: 0.8125rem;
@@ -565,7 +639,7 @@ html {
 }
 
 .site-footer__links li + li {
-    margin-top: 0.7rem;
+    margin-top: 0.5rem;
 }
 
 .site-footer__links a {
@@ -585,7 +659,7 @@ html {
 /* --- Contact ----------------------------------------------------------- */
 
 .site-footer__contact {
-    margin-bottom: 1.5rem;
+    margin-bottom: 0;
     font-style: normal;
 }
 
@@ -594,7 +668,7 @@ html {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    margin-bottom: 0.875rem;
+    margin-bottom: 0.625rem;
     color: var(--footer-ink-dim);
     font-size: 0.9125rem;
     line-height: 1.55;
@@ -607,6 +681,18 @@ html {
     color: #fff;
 }
 
+/* Small caption above a phone number / hours line (e.g. "Reception") */
+.site-footer__contact-label {
+    display: block;
+    margin-bottom: 0.125rem;
+    color: var(--footer-accent);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
 .site-footer__chip {
     display: grid;
     place-items: center;
@@ -617,45 +703,6 @@ html {
     background: rgba(255, 255, 255, 0.07);
     color: var(--footer-accent);
     font-size: 0.8125rem;
-}
-
-/* --- Get involved ------------------------------------------------------ */
-
-.site-footer__involve {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.site-footer__involve a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.8rem;
-    border: 1px solid var(--footer-hairline);
-    border-radius: 100px;
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--footer-ink);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color 0.2s ease, border-color 0.2s ease,
-                color 0.2s ease, transform 0.2s ease;
-}
-
-.site-footer__involve a:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255, 193, 7, 0.55);
-    background: rgba(255, 193, 7, 0.14);
-    color: #fff;
-}
-
-.site-footer__involve i {
-    color: var(--footer-accent);
-    font-size: 0.875rem;
 }
 
 /* --- Rule & bottom bar ------------------------------------------------- */
@@ -674,8 +721,8 @@ html {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding-top: 1.5rem;
+    gap: 0.75rem 1rem;
+    padding-top: 1rem;
 }
 
 .site-footer__copy {
@@ -710,6 +757,17 @@ html {
 
 .site-footer__legal span {
     color: rgba(255, 255, 255, 0.25);
+}
+
+.site-footer__admin {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.site-footer__admin i {
+    color: var(--footer-accent);
+    font-size: 0.8125rem;
 }
 
 .site-footer__top {
@@ -759,23 +817,22 @@ html {
 
 @media (max-width: 991.98px) {
     .site-footer__inner {
-        padding-top: 3rem;
+        padding-top: 2.25rem;
     }
 
     .site-footer__main {
-        padding-bottom: 2rem;
+        padding-bottom: 1.25rem;
     }
 }
 
 @media (max-width: 575.98px) {
     .site-footer {
-        margin-top: 3rem;
+        margin-top: 2.5rem;
         text-align: center;
     }
 
     .site-footer__brand,
-    .site-footer__social,
-    .site-footer__involve {
+    .site-footer__social {
         justify-content: center;
     }
 

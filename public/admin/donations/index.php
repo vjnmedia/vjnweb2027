@@ -19,10 +19,27 @@ $flashType = 'success';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_status') {
     $donationId = trim($_POST['donation_id'] ?? '');
     $newStatus = trim($_POST['status'] ?? '');
-    if (!empty($donationId) && in_array($newStatus, ['pending', 'completed', 'failed', 'refunded'])) {
+    if (!verifyCsrfToken()) {
+        // A status change can email the donor a receipt, so it must be a deliberate click.
+        $flashMessage = "Your session expired. Please reload the page and try again.";
+        $flashType = 'danger';
+    } elseif (!empty($donationId) && in_array($newStatus, ['pending', 'completed', 'failed', 'refunded'])) {
         try {
+            $before = DonationRepository::getById($donationId);
             DonationRepository::update($donationId, ['status' => $newStatus, 'updated_at' => date('Y-m-d H:i:s')]);
             $flashMessage = "Donation status successfully updated to " . strtoupper($newStatus);
+
+            // First time a donation is confirmed: email the donor their receipt.
+            if ($newStatus === 'completed' && $before && ($before['status'] ?? '') !== 'completed'
+                && filter_var($before['donor_email'] ?? '', FILTER_VALIDATE_EMAIL)) {
+                $receipt = sendDonationReceipt(array_merge($before, ['status' => 'completed', 'updated_at' => date('Y-m-d H:i:s')]));
+                if (!empty($receipt['success'])) {
+                    $flashMessage .= ". A receipt was emailed to " . $before['donor_email'] . ".";
+                } else {
+                    $flashMessage .= ". The receipt email could not be sent (" . ($receipt['message'] ?? 'unknown error') . ").";
+                    $flashType = 'warning';
+                }
+            }
         } catch (Exception $e) {
             $flashMessage = "Error updating donation: " . $e->getMessage();
             $flashType = 'danger';
@@ -239,6 +256,7 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                     <li>
                                         <form method="POST" class="d-inline">
                                             <input type="hidden" name="action" value="update_status">
+                                            <input type="hidden" name="csrf_token" value="<?php echo generateCsrfToken(); ?>">
                                             <input type="hidden" name="donation_id" value="<?php echo e($don['id']); ?>">
                                             <input type="hidden" name="status" value="completed">
                                             <button type="submit" class="dropdown-item py-1 text-success"><i class="bi bi-check-circle me-2"></i>Mark as Completed</button>
@@ -247,6 +265,7 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                     <li>
                                         <form method="POST" class="d-inline">
                                             <input type="hidden" name="action" value="update_status">
+                                            <input type="hidden" name="csrf_token" value="<?php echo generateCsrfToken(); ?>">
                                             <input type="hidden" name="donation_id" value="<?php echo e($don['id']); ?>">
                                             <input type="hidden" name="status" value="pending">
                                             <button type="submit" class="dropdown-item py-1 text-warning"><i class="bi bi-hourglass me-2"></i>Mark as Pending</button>
@@ -255,6 +274,7 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                     <li>
                                         <form method="POST" class="d-inline">
                                             <input type="hidden" name="action" value="update_status">
+                                            <input type="hidden" name="csrf_token" value="<?php echo generateCsrfToken(); ?>">
                                             <input type="hidden" name="donation_id" value="<?php echo e($don['id']); ?>">
                                             <input type="hidden" name="status" value="failed">
                                             <button type="submit" class="dropdown-item py-1 text-danger"><i class="bi bi-x-circle me-2"></i>Mark as Failed</button>

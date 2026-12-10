@@ -20,7 +20,7 @@ $isFr = ($lang === 'fr');
 $footerPrograms = [];
 try {
     if (class_exists('ProgramRepository')) {
-        $footerPrograms = array_slice(ProgramRepository::getAllPublished(), 0, 5);
+        $footerPrograms = array_slice(ProgramRepository::getAllPublished(), 0, 6);
     }
 } catch (Throwable $e) {
     error_log('Footer programs lookup failed: ' . $e->getMessage());
@@ -55,9 +55,22 @@ $sinceText = $isFr
     ? getSetting('footer_since_text_fr', 'Au service de la jeunesse depuis 2002') 
     : getSetting('footer_since_text', 'Serving Rwandan youth since 2002');
 
+// Legacy main number: still used by the Contact page, and as the structured-data
+// fallback below if the footer numbers are cleared in Admin → Settings → Contact.
 $phone = getSetting('contact_phone', '+250 784 847 218');
-$email = getSetting('contact_email', 'info@vjn.rw');
-$address = getSetting('contact_address', 'Gisenyi, Rubavu District, Western Province, Rwanda');
+
+// Footer phone lines + office hours (Admin → Settings → Contact). Clearing a
+// field in the admin hides that line.
+$phoneReception   = trim((string)getSetting('contact_phone_reception', '+250 783 932 360'));
+$phoneSecretariat = trim((string)getSetting('contact_phone_secretariat', '+250 780 587 072'));
+$officeHours      = trim((string)($isFr
+    ? getSetting('contact_hours_fr', 'Du lundi au vendredi, de 08h00 à 17h00')
+    : getSetting('contact_hours', 'Monday to Friday, 08h00 – 17h00')));
+$telHref = function ($number) {
+    return 'tel:' . preg_replace('/[^0-9+]/', '', (string)$number);
+};
+$email =getSetting('contact_email', 'info@visionjeunessenouvelle.org.rw');
+$address = getSetting('contact_address', 'Western Province, Rubavu District, Gisenyi Sector, Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach');
 
 $copyrightTemplate = $isFr
     ? getSetting('footer_copyright_template_fr', '© {year} Vision Jeunesse Nouvelle. Tous droits réservés.')
@@ -73,12 +86,11 @@ $quickLinks = [
     ['url' => url('staff'),        'label' => $isFr ? 'Notre équipe' : 'Our Team'],
 ];
 
-$involvementLinks = [
-    ['url' => url('donate'),    'label' => $isFr ? 'Faire un don'      : 'Donate',        'icon' => 'bi-heart-fill'],
-    ['url' => url('volunteer'), 'label' => $isFr ? 'Devenir bénévole'  : 'Volunteer',     'icon' => 'bi-person-raised-hand'],
-    ['url' => url('partners'),  'label' => $isFr ? 'Nos partenaires'   : 'Our Partners',  'icon' => 'bi-buildings-fill'],
-    ['url' => url('contact'),   'label' => $isFr ? 'Nous contacter'    : 'Contact Us',    'icon' => 'bi-envelope'],
-];
+// Staff entry point: signed-out visitors get the login page, signed-in staff
+// get a shortcut back to the dashboard.
+$adminLink = isLoggedIn()
+    ? ['url' => url('admin'), 'label' => $isFr ? 'Tableau de bord' : 'Dashboard',   'icon' => 'bi-speedometer2']
+    : ['url' => url('login'), 'label' => $isFr ? 'Connexion admin' : 'Admin Login', 'icon' => 'bi-lock-fill'];
 ?>
 
 <!-- Footer -->
@@ -159,10 +171,33 @@ $involvementLinks = [
                 <h2 class="site-footer__heading"><?php echo $isFr ? 'Nous Contacter' : 'Get In Touch'; ?></h2>
 
                 <address class="site-footer__contact">
-                    <a href="tel:<?php echo attr($phone); ?>">
+                    <?php if ($phoneReception !== ''): ?>
+                    <a href="<?php echo attr($telHref($phoneReception)); ?>">
                         <span class="site-footer__chip"><i class="bi bi-telephone-fill" aria-hidden="true"></i></span>
-                        <span><?php echo e($phone); ?></span>
+                        <span>
+                            <small class="site-footer__contact-label d-block"><?php echo $isFr ? 'Réception' : 'Reception'; ?></small>
+                            <?php echo e($phoneReception); ?>
+                        </span>
                     </a>
+                    <?php endif; ?>
+                    <?php if ($phoneSecretariat !== ''): ?>
+                    <a href="<?php echo attr($telHref($phoneSecretariat)); ?>">
+                        <span class="site-footer__chip"><i class="bi bi-telephone-fill" aria-hidden="true"></i></span>
+                        <span>
+                            <small class="site-footer__contact-label d-block"><?php echo $isFr ? 'Secrétariat central' : 'Central Secretariat'; ?></small>
+                            <?php echo e($phoneSecretariat); ?>
+                        </span>
+                    </a>
+                    <?php endif; ?>
+                    <?php if ($officeHours !== ''): ?>
+                    <span class="site-footer__contact-static">
+                        <span class="site-footer__chip"><i class="bi bi-clock-fill" aria-hidden="true"></i></span>
+                        <span>
+                            <small class="site-footer__contact-label d-block"><?php echo $isFr ? 'Horaires d\'ouverture' : 'Office Hours'; ?></small>
+                            <?php echo e($officeHours); ?>
+                        </span>
+                    </span>
+                    <?php endif; ?>
                     <a href="mailto:<?php echo attr($email); ?>">
                         <span class="site-footer__chip"><i class="bi bi-envelope-fill" aria-hidden="true"></i></span>
                         <span><?php echo e($email); ?></span>
@@ -172,17 +207,6 @@ $involvementLinks = [
                         <span><?php echo nl2br(e($address)); ?></span>
                     </span>
                 </address>
-
-                <ul class="site-footer__involve">
-                    <?php foreach ($involvementLinks as $i): ?>
-                        <li>
-                            <a href="<?php echo attr($i['url']); ?>">
-                                <i class="bi <?php echo attr($i['icon']); ?>" aria-hidden="true"></i>
-                                <?php echo e($i['label']); ?>
-                            </a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
             </div>
         </div>
 
@@ -200,6 +224,11 @@ $involvementLinks = [
                 <a href="<?php echo url('terms'); ?>"><?php echo $isFr ? 'Conditions' : 'Terms'; ?></a>
                 <span aria-hidden="true">·</span>
                 <a href="<?php echo url('contact'); ?>"><?php echo $isFr ? 'Contact' : 'Contact'; ?></a>
+                <span aria-hidden="true">·</span>
+                <a href="<?php echo attr($adminLink['url']); ?>" class="site-footer__admin" rel="nofollow">
+                    <i class="bi <?php echo attr($adminLink['icon']); ?>" aria-hidden="true"></i>
+                    <?php echo e($adminLink['label']); ?>
+                </a>
             </nav>
 
             <a href="#top" class="site-footer__top" aria-label="<?php echo attr($isFr ? 'Retour en haut' : 'Back to top'); ?>">
@@ -209,9 +238,49 @@ $involvementLinks = [
     </div>
 </footer>
 
+<!-- Schema.org NGO Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NGO",
+  "name": <?php echo json_encode(SITE_NAME, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
+  "alternateName": "VJN",
+  "url": <?php echo json_encode(rtrim(SITE_URL, '/') . '/', JSON_UNESCAPED_SLASHES); ?>,
+  "logo": <?php echo json_encode(media_url(getSetting('organization_logo', 'assets/images/logo.png')), JSON_UNESCAPED_SLASHES); ?>,
+  "image": <?php echo json_encode(media_url(getSetting('default_og_image', 'assets/images/og-image.png')), JSON_UNESCAPED_SLASHES); ?>,
+  "email": <?php echo json_encode($email, JSON_UNESCAPED_SLASHES); ?>,
+  "telephone": <?php echo json_encode($phoneReception !== '' ? $phoneReception : $phone, JSON_UNESCAPED_SLASHES); ?>,
+<?php
+$contactPoints = [];
+if ($phoneReception !== '') {
+    $contactPoints[] = ['@type' => 'ContactPoint', 'telephone' => $phoneReception, 'contactType' => 'reception', 'availableLanguage' => ['English', 'French']];
+}
+if ($phoneSecretariat !== '') {
+    $contactPoints[] = ['@type' => 'ContactPoint', 'telephone' => $phoneSecretariat, 'contactType' => 'central secretariat', 'availableLanguage' => ['English', 'French']];
+}
+if ($contactPoints): ?>
+  "contactPoint": <?php echo json_encode($contactPoints, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
+<?php endif; ?>
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Nengo Cell, Gikarani Village, opposite Gisenyi Public Beach",
+    "addressLocality": "Gisenyi Sector, Rubavu District",
+    "addressRegion": "Western Province",
+    "addressCountry": "RW"
+  },
+  "sameAs": [
+    "https://www.facebook.com/visionjeunessenouvelle",
+    "https://twitter.com/visionjeunesse2",
+    "https://www.instagram.com/visionjeunessenouvelle",
+    "https://www.youtube.com/@visionjeunesse",
+    "https://www.linkedin.com/company/vision-jeunesse-nouvelle"
+  ]
+}
+</script>
+
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?php echo asset('js/main.js'); ?>"></script>
+<script src="<?php echo asset('js/main.js') . '?v=' . (int)@filemtime(PUBLIC_DIR . '/assets/js/main.js'); ?>"></script>
 <?php if (!empty($pageHasHero)): ?>
 <script src="<?php echo asset('js/hero-slider.js'); ?>" defer></script>
 <?php endif; ?>

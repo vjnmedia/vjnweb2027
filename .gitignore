@@ -8,6 +8,8 @@
 *.tar.gz
 *.tar
 *.bak
+dist/
+dist-update/
 
 # Logs
 logs/*.log
@@ -23,3 +25,8 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Database exports and backups hold personal data: keep them out of Git
+database/vjn_production_complete.sql
+uploads/backups/*
+!uploads/backups/.htaccess

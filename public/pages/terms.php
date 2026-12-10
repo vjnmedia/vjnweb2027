@@ -16,8 +16,8 @@ $pageDescription = $isFr
     ? 'Consultez les conditions d’utilisation du site web de Vision Jeunesse Nouvelle.'
     : 'Read the terms of service governing the use of the Vision Jeunesse Nouvelle website.';
 
-$phone = getSetting('contact_phone', '+250 784 847 218');
-$email = getSetting('contact_email', 'info@vjn.rw');
+$phone = receptionPhone();
+$email = orgEmail();
 $address = getSetting('contact_address', 'Gisenyi, Rubavu District, Western Province, Rwanda');
 $lastUpdated = getSetting('terms_of_service_updated', '28 August 2026');
 

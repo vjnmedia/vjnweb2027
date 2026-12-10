@@ -146,10 +146,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'contact_country'          => trim($_POST['contact_country'] ?? 'Rwanda'),
                     'contact_phone'            => trim($_POST['contact_phone'] ?? ''),
                     'contact_phone_secondary'  => trim($_POST['contact_phone_secondary'] ?? ''),
+                    'contact_phone_reception'   => trim($_POST['contact_phone_reception'] ?? ''),
+                    'contact_phone_secretariat' => trim($_POST['contact_phone_secretariat'] ?? ''),
+                    'contact_hours'             => trim($_POST['contact_hours'] ?? ''),
+                    'contact_hours_fr'          => trim($_POST['contact_hours_fr'] ?? ''),
                     'contact_email'            => trim($_POST['contact_email'] ?? ''),
                     'contact_email_general'    => trim($_POST['contact_email_general'] ?? ''),
                     'contact_email_inquiries'  => trim($_POST['contact_email_inquiries'] ?? ''),
                     'contact_email_donations'  => trim($_POST['contact_email_donations'] ?? ''),
+                    'contact_phone_donations'  => trim($_POST['contact_phone_donations'] ?? ''),
                     'contact_map_url'          => trim($_POST['contact_map_url'] ?? ''),
                     'contact_latitude'         => trim($_POST['contact_latitude'] ?? ''),
                     'contact_longitude'        => trim($_POST['contact_longitude'] ?? ''),
@@ -272,6 +277,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 8. SAVE EMAIL & SMTP SETTINGS
             // ----------------------------------------------------------------
             case 'save_email':
+                // Team notification recipients: one or more addresses separated by commas
+                $recipientList = [];
+                foreach (preg_split('/[\s,;]+/', (string)($_POST['contact_form_recipient'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $addr) {
+                    if (filter_var($addr, FILTER_VALIDATE_EMAIL)) {
+                        $recipientList[] = $addr;
+                    }
+                }
+
                 $settings = [
                     'mail_from_name'                  => trim($_POST['mail_from_name'] ?? 'Vision Jeunesse Nouvelle'),
                     'mail_from_email'                 => trim($_POST['mail_from_email'] ?? ''),
@@ -280,7 +293,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'smtp_port'                       => (int)($_POST['smtp_port'] ?? 587),
                     'smtp_encryption'                 => in_array($_POST['smtp_encryption'] ?? 'tls', ['tls', 'ssl', 'none']) ? $_POST['smtp_encryption'] : 'tls',
                     'smtp_username'                   => trim($_POST['smtp_username'] ?? ''),
-                    'contact_form_recipient'          => trim($_POST['contact_form_recipient'] ?? ''),
+                    'contact_form_recipient'          => implode(', ', array_unique($recipientList)),
                     'contact_form_auto_reply'         => isset($_POST['contact_form_auto_reply']) ? 1 : 0,
                     'contact_form_auto_reply_subject' => trim($_POST['contact_form_auto_reply_subject'] ?? ''),
                     'contact_form_success_message'    => trim($_POST['contact_form_success_message'] ?? ''),
@@ -305,13 +318,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (isValidEmail($testRecipient)) {
                     require_once INCLUDES_DIR . '/mailer.php';
                     $subject = "VJN SMTP Test Email - " . date('Y-m-d H:i:s');
-                    $html = "<div style='font-family: Arial, sans-serif; padding: 20px; color: #1e293b;'>
-                                <h2 style='color: #0d47a1;'>Vision Jeunesse Nouvelle</h2>
-                                <p><strong>SMTP Test Successful!</strong></p>
-                                <p>This test email confirms that your SMTP mail server settings configured in the VJN CMS Settings Center are operational.</p>
-                                <hr style='border: 1px solid #e2e8f0;'>
-                                <p style='font-size: 12px; color: #64748b;'>Sent on " . date('r') . " to {$testRecipient}.</p>
-                            </div>";
+                    $html = emailLayout('en', 'SMTP test successful',
+                        emailP('This test email confirms that the SMTP mail server settings configured in the VJN Settings Center are working.')
+                        . emailP('<span style="font-size:12px; color:#64748b;">Sent on ' . e(date('r')) . ' to ' . e($testRecipient) . '.</span>'));
                     $result = sendEmail($testRecipient, $subject, $html);
                     if ($result['success']) {
                         $flashMessage = "Test email sent successfully to {$testRecipient}!";
@@ -457,6 +466,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
                 break;
+
+            // ----------------------------------------------------------------
+            // 18. NAVIGATION MENU ITEMS
+            // ----------------------------------------------------------------
+            case 'add_menu_item': {
+                $title = trim($_POST['title'] ?? '');
+                if ($title === '') {
+                    $flashMessage = "A menu label is required.";
+                    $flashType = 'danger';
+                    break;
+                }
+                $newId = MenuRepository::create([
+                    'parent_id' => !empty($_POST['parent_id']) ? (int)$_POST['parent_id'] : null,
+                    'title'     => $title,
+                    'title_fr'  => trim($_POST['title_fr'] ?? '') ?: null,
+                    'url'       => ltrim(trim($_POST['url'] ?? ''), '/'),
+                    'target'    => ($_POST['target'] ?? '_self') === '_blank' ? '_blank' : '_self',
+                    'icon'      => trim($_POST['icon'] ?? '') ?: null,
+                    'is_active' => 1,
+                ]);
+                logActivity('create', 'menu_item', "Added navigation item: {$title}", $newId);
+                $flashMessage = "Menu item '{$title}' added.";
+                break;
+            }
+
+            case 'update_menu_item': {
+                $itemId = (int)($_POST['id'] ?? 0);
+                $title = trim($_POST['title'] ?? '');
+                if (!$itemId || $title === '') {
+                    $flashMessage = "A menu label is required.";
+                    $flashType = 'danger';
+                    break;
+                }
+                MenuRepository::update($itemId, [
+                    'parent_id' => !empty($_POST['parent_id']) ? (int)$_POST['parent_id'] : null,
+                    'title'     => $title,
+                    'title_fr'  => trim($_POST['title_fr'] ?? '') ?: null,
+                    'url'       => ltrim(trim($_POST['url'] ?? ''), '/'),
+                    'target'    => ($_POST['target'] ?? '_self') === '_blank' ? '_blank' : '_self',
+                    'icon'      => trim($_POST['icon'] ?? '') ?: null,
+                ]);
+                logActivity('update', 'menu_item', "Updated navigation item: {$title}", $itemId);
+                $flashMessage = "Menu item '{$title}' updated.";
+                break;
+            }
+
+            case 'delete_menu_item': {
+                $itemId = (int)($_POST['id'] ?? 0);
+                $item = MenuRepository::getById($itemId);
+                if ($item) {
+                    MenuRepository::delete($itemId);
+                    logActivity('delete', 'menu_item', "Deleted navigation item: {$item['title']}", $itemId);
+                    $flashMessage = "Menu item deleted.";
+                }
+                break;
+            }
+
+            case 'toggle_menu_item':
+                MenuRepository::toggleActive((int)($_POST['id'] ?? 0));
+                $flashMessage = "Menu item visibility updated.";
+                break;
+
+            case 'nudge_menu_item':
+                MenuRepository::nudge((int)($_POST['id'] ?? 0), $_POST['direction'] ?? 'up');
+                $flashMessage = "Menu order updated.";
+                break;
         }
     }
 }
@@ -464,7 +539,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Load fresh settings, social channels, navigation, backups, diagnostics
 $allSettings = SettingRepository::getAll(true);
 $socialChannels = Database::fetchAll("SELECT * FROM social_links ORDER BY display_order ASC");
-$menuItems = Database::fetchAll("SELECT * FROM menu_items ORDER BY display_order ASC");
+$menuItems = MenuRepository::getAllFlat();
+$menuTopLevel = MenuRepository::getTopLevel();
 $backups = SettingRepository::listBackups();
 $diagnostics = SettingRepository::getDiagnostics();
 
@@ -963,16 +1039,39 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                 <input type="text" name="contact_phone_secondary" class="form-control" value="<?php echo attr(getSetting('contact_phone_secondary', '+250 788 123 456')); ?>">
                             </div>
                             <div class="col-md-6">
+                                <label class="form-label small fw-bold">Reception Phone <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_phone_reception" class="form-control" placeholder="+250 7XX XXX XXX" value="<?php echo attr(getSetting('contact_phone_reception', '+250 783 932 360')); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Central Secretariat Phone <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_phone_secretariat" class="form-control" placeholder="+250 7XX XXX XXX" value="<?php echo attr(getSetting('contact_phone_secretariat', '+250 780 587 072')); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Office Hours, English <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_hours" class="form-control" value="<?php echo attr(getSetting('contact_hours', 'Monday to Friday, 08h00 – 17h00')); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Office Hours, French <span class="text-muted fw-normal">(site footer)</span></label>
+                                <input type="text" name="contact_hours_fr" class="form-control" value="<?php echo attr(getSetting('contact_hours_fr', 'Du lundi au vendredi, de 08h00 à 17h00')); ?>">
+                            </div>
+                            <div class="col-12 small text-muted mt-0">Leave a footer field empty to hide that line.</div>
+                            <div class="col-md-6">
                                 <label class="form-label small fw-bold">General Official Email</label>
-                                <input type="email" name="contact_email" class="form-control" value="<?php echo attr(getSetting('contact_email', 'info@vjn.rw')); ?>">
+                                <input type="email" name="contact_email" class="form-control" value="<?php echo attr(orgEmail()); ?>">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Inquiries / Support Email</label>
                                 <input type="email" name="contact_email_general" class="form-control" value="<?php echo attr(getSetting('contact_email_general', 'visionjeunesse2050@gmail.com')); ?>">
                             </div>
+                            <?php $donationSupportForm = donationSupportContact(); ?>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Partnerships & Donations Email</label>
-                                <input type="email" name="contact_email_donations" class="form-control" value="<?php echo attr(getSetting('contact_email_donations', 'donations@vjn.org')); ?>">
+                                <label class="form-label small fw-bold">Partnerships & Donations Email <span class="text-muted fw-normal">(Donate page support card)</span></label>
+                                <input type="email" name="contact_email_donations" class="form-control" value="<?php echo attr($donationSupportForm['email']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Donation Support Phone <span class="text-muted fw-normal">(Donate page support card)</span></label>
+                                <input type="text" name="contact_phone_donations" class="form-control" placeholder="+250 7XX XXX XXX" value="<?php echo attr(getSetting('contact_phone_donations', '+250 785 726 750')); ?>">
+                                <div class="form-text">Leave empty to show the Reception phone instead.</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Google Maps Embed or Link</label>
@@ -1308,11 +1407,21 @@ require_once INCLUDES_DIR . '/admin_header.php';
         <div class="settings-panel <?php echo $activeTab === 'navigation' ? '' : 'd-none'; ?>" id="panel-navigation" data-tab-name="navigation">
             <div class="dash-card mb-4 shadow-sm">
                 <div class="dash-card-header">
-                    <span class="dash-card-title"><i class="bi bi-list-nested"></i> Main Header Navigation Structure</span>
-                    <span class="badge bg-primary rounded-pill"><?php echo count($menuItems); ?> Menu Items</span>
+                    <span class="dash-card-title"><i class="bi bi-list-nested"></i> Main Header Navigation</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary rounded-pill"><?php echo count($menuItems); ?> Items</span>
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="openMenuItemModal()">
+                            <i class="bi bi-plus-lg me-1"></i> Add Item
+                        </button>
+                    </div>
                 </div>
                 <div class="p-4">
-                    <div class="table-responsive mb-4">
+                    <div class="p-3 bg-light rounded-3 border small text-muted mb-4">
+                        <i class="bi bi-info-circle text-primary me-1"></i>
+                        This controls the main content links in the site header (Home, About Us and its dropdown, Programs, Events, News, Publications, Gallery, Contact).
+                        The Donate button, admin link, language switcher and account menu are fixed and not edited here.
+                    </div>
+                    <div class="table-responsive">
                         <table class="table table-hover align-middle">
                             <thead class="table-light">
                                 <tr>
@@ -1320,7 +1429,8 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                     <th>Label</th>
                                     <th>URL Path</th>
                                     <th>Target</th>
-                                    <th style="width: 100px;">Status</th>
+                                    <th style="width: 90px;">Status</th>
+                                    <th class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1329,29 +1439,126 @@ require_once INCLUDES_DIR . '/admin_header.php';
                                     <td><span class="badge bg-light text-dark border"><?php echo (int)$item['display_order']; ?></span></td>
                                     <td>
                                         <div class="fw-semibold text-dark">
-                                            <?php if ((int)$item['parent_id'] > 0): ?>
+                                            <?php if (!empty($item['parent_id'])): ?>
                                                 <span class="text-muted me-1">└──</span>
                                             <?php endif; ?>
                                             <i class="bi <?php echo attr($item['icon'] ?: 'bi-link'); ?> me-1 text-primary"></i>
                                             <?php echo e($item['title']); ?>
+                                            <?php if (!empty($item['title_fr'])): ?><span class="text-muted small">/ <?php echo e($item['title_fr']); ?></span><?php endif; ?>
                                         </div>
                                     </td>
                                     <td><code>/<?php echo e($item['url']); ?></code></td>
                                     <td><span class="badge bg-light text-secondary border"><?php echo e($item['target']); ?></span></td>
                                     <td>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Active</span>
+                                        <form method="post" class="d-inline">
+                                            <?php echo csrfField(); ?>
+                                            <input type="hidden" name="action" value="toggle_menu_item">
+                                            <input type="hidden" name="tab" value="navigation">
+                                            <input type="hidden" name="id" value="<?php echo (int)$item['id']; ?>">
+                                            <button type="submit" class="badge border-0 rounded-pill <?php echo $item['is_active'] ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'; ?>" style="cursor: pointer;">
+                                                <?php echo $item['is_active'] ? 'Active' : 'Hidden'; ?>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <form method="post" class="d-inline"><?php echo csrfField(); ?><input type="hidden" name="action" value="nudge_menu_item"><input type="hidden" name="tab" value="navigation"><input type="hidden" name="id" value="<?php echo (int)$item['id']; ?>"><button name="direction" value="up" class="btn btn-sm btn-light border" title="Move up"><i class="bi bi-chevron-up"></i></button></form>
+                                            <form method="post" class="d-inline"><?php echo csrfField(); ?><input type="hidden" name="action" value="nudge_menu_item"><input type="hidden" name="tab" value="navigation"><input type="hidden" name="id" value="<?php echo (int)$item['id']; ?>"><button name="direction" value="down" class="btn btn-sm btn-light border" title="Move down"><i class="bi bi-chevron-down"></i></button></form>
+                                            <button type="button" class="btn btn-sm btn-light border" title="Edit"
+                                                onclick='openMenuItemModal(<?php echo json_encode($item, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <form method="post" class="d-inline" onsubmit="return confirm('Delete this menu item? <?php echo !empty($item['parent_id']) ? '' : 'Its dropdown children (if any) will be deleted too. '; ?>This cannot be undone.');">
+                                                <?php echo csrfField(); ?><input type="hidden" name="action" value="delete_menu_item"><input type="hidden" name="tab" value="navigation"><input type="hidden" name="id" value="<?php echo (int)$item['id']; ?>">
+                                                <button class="btn btn-sm btn-light border text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
-                    <div class="p-3 bg-light rounded-3 border small text-muted">
-                        <i class="bi bi-info-circle text-primary me-1"></i> The header navigation is dynamically aligned with VJN standard routes: Home, About Us, Programs, Events, News, Publications, Staff, and Contact.
-                    </div>
                 </div>
             </div>
         </div>
+
+        <!-- Add/Edit Menu Item Modal -->
+        <div class="modal fade" id="menuItemModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <form method="post" id="menuItemForm">
+                        <?php echo csrfField(); ?>
+                        <input type="hidden" name="tab" value="navigation">
+                        <input type="hidden" name="action" id="menuItemAction" value="add_menu_item">
+                        <input type="hidden" name="id" id="menuItemId" value="">
+                        <div class="modal-body p-4">
+                            <h5 class="fw-bold mb-3" id="menuItemModalTitle">Add Menu Item</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Label (English)</label>
+                                    <input type="text" name="title" id="menuItemTitle" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Label (French)</label>
+                                    <input type="text" name="title_fr" id="menuItemTitleFr" class="form-control">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-semibold">URL Path</label>
+                                    <input type="text" name="url" id="menuItemUrl" class="form-control" placeholder="programs or leave blank for Home">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Icon</label>
+                                    <input type="text" name="icon" id="menuItemIcon" class="form-control" placeholder="bi-star">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Parent (dropdown group)</label>
+                                    <select name="parent_id" id="menuItemParent" class="form-select">
+                                        <option value="">None — top-level link</option>
+                                        <?php foreach ($menuTopLevel as $top): ?>
+                                            <option value="<?php echo (int)$top['id']; ?>"><?php echo e($top['title']); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Opens in</label>
+                                    <select name="target" id="menuItemTarget" class="form-select">
+                                        <option value="_self">Same tab</option>
+                                        <option value="_blank">New tab</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-4 pt-0">
+                            <button type="button" class="btn btn-light border rounded-3" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary rounded-3 fw-semibold">Save Menu Item</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <script>
+        function openMenuItemModal(item) {
+            const form = document.getElementById('menuItemForm');
+            form.reset();
+            if (item) {
+                document.getElementById('menuItemModalTitle').textContent = 'Edit Menu Item';
+                document.getElementById('menuItemAction').value = 'update_menu_item';
+                document.getElementById('menuItemId').value = item.id;
+                document.getElementById('menuItemTitle').value = item.title || '';
+                document.getElementById('menuItemTitleFr').value = item.title_fr || '';
+                document.getElementById('menuItemUrl').value = item.url || '';
+                document.getElementById('menuItemIcon').value = item.icon || '';
+                document.getElementById('menuItemParent').value = item.parent_id || '';
+                document.getElementById('menuItemTarget').value = item.target || '_self';
+            } else {
+                document.getElementById('menuItemModalTitle').textContent = 'Add Menu Item';
+                document.getElementById('menuItemAction').value = 'add_menu_item';
+                document.getElementById('menuItemId').value = '';
+            }
+            new bootstrap.Modal(document.getElementById('menuItemModal')).show();
+        }
+        </script>
 
         <!-- 8. FOOTER SETTINGS TAB -->
         <div class="settings-panel <?php echo $activeTab === 'footer' ? '' : 'd-none'; ?>" id="panel-footer" data-tab-name="footer">
@@ -1447,11 +1654,15 @@ require_once INCLUDES_DIR . '/admin_header.php';
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Reply-To Email Address</label>
-                                <input type="email" name="mail_reply_to" class="form-control" value="<?php echo attr(getSetting('mail_reply_to', 'info@vjn.rw')); ?>">
+                                <?php $replyToSetting = (string)getSetting('mail_reply_to', ''); ?>
+                                <input type="email" name="mail_reply_to" class="form-control" value="<?php echo attr(isPlaceholderEmail($replyToSetting) ? '' : $replyToSetting); ?>" placeholder="<?php echo attr(orgEmail()); ?>">
+                                <div class="form-text">Where donors and visitors' replies go. Leave empty to use the contact email (<?php echo e(orgEmail()); ?>).</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Contact Form Recipient Email</label>
-                                <input type="email" name="contact_form_recipient" class="form-control" value="<?php echo attr(getSetting('contact_form_recipient', 'contact@visionjeunessenouvelle.org.rw')); ?>">
+                                <label class="form-label small fw-bold">Team Notification Email(s)</label>
+                                <?php $recipientSetting = (string)getSetting('contact_form_recipient', ''); ?>
+                                <input type="text" name="contact_form_recipient" class="form-control" value="<?php echo attr(isPlaceholderEmail($recipientSetting) ? '' : $recipientSetting); ?>" placeholder="<?php echo attr(implode(', ', adminNotificationEmails())); ?>">
+                                <div class="form-text">Who is alerted about new contact messages, volunteer applications and donation pledges. Separate several addresses with commas. Currently sending to: <?php echo e(implode(', ', adminNotificationEmails())); ?></div>
                             </div>
                         </div>
 
@@ -1641,23 +1852,29 @@ require_once INCLUDES_DIR . '/admin_header.php';
                         </div>
 
                         <!-- Donation Gateways -->
+                        <?php $donationChannelsForm = donationChannels(); ?>
                         <h6 class="fw-bold text-dark border-top pt-4 mb-3"><i class="bi bi-heart-fill me-2 text-danger"></i>Donations & Payment Channels</h6>
+                        <p class="small text-muted mb-3">Only channels filled in here appear on the public Donate page. Leave a field empty to hide that channel.</p>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">MTN Mobile Money Merchant Code</label>
-                                <input type="text" name="donations_momo_code" class="form-control" value="<?php echo attr(getSetting('donations_momo_code', '*182*8*1*123456# (Code: 123456)')); ?>">
+                                <label class="form-label small fw-bold">MTN MoMo Pay Merchant Code</label>
+                                <input type="text" name="donations_momo_code" class="form-control" inputmode="numeric" placeholder="e.g. 7620" value="<?php echo attr($donationChannelsForm['mtn_momo']['code'] ?? ''); ?>">
+                                <div class="form-text">Digits only. Donors pay by dialling *182*8*1*CODE*AMOUNT#. RWF only.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Airtel Money Merchant Number</label>
-                                <input type="text" name="donations_airtel_code" class="form-control" value="<?php echo attr(getSetting('donations_airtel_code', '*182*8*1*654321# (Code: 654321)')); ?>">
+                                <label class="form-label small fw-bold">Airtel Money Merchant Code / Number</label>
+                                <input type="text" name="donations_airtel_code" class="form-control" placeholder="Leave empty to hide Airtel Money" value="<?php echo attr($donationChannelsForm['airtel_money']['code'] ?? ''); ?>">
+                                <div class="form-text">A merchant code or number, or a full USSD string starting with *. RWF only.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">PayPal Merchant Email</label>
-                                <input type="email" name="donations_paypal_email" class="form-control" value="<?php echo attr(getSetting('donations_paypal_email', 'donations@vjn.org')); ?>">
+                                <label class="form-label small fw-bold">PayPal Account Email</label>
+                                <input type="email" name="donations_paypal_email" class="form-control" placeholder="Leave empty to hide PayPal" value="<?php echo attr($donationChannelsForm['paypal']['email'] ?? ''); ?>">
+                                <div class="form-text">The PayPal account that receives gifts.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Bank Account Details (Bank of Kigali / Equity)</label>
-                                <input type="text" name="donations_bank_details" class="form-control" value="<?php echo attr(getSetting('donations_bank_details', 'Bank of Kigali: 000123-456789-01')); ?>">
+                                <label class="form-label small fw-bold">Bank Account Details</label>
+                                <textarea name="donations_bank_details" class="form-control" rows="4" placeholder="Leave empty to hide bank transfer"><?php echo e($donationChannelsForm['bank_transfer']['details'] ?? ''); ?></textarea>
+                                <div class="form-text">One detail per line: bank name, account name, account number, SWIFT code.</div>
                             </div>
                             <div class="col-12 pt-3 border-top text-end">
                                 <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" style="background: var(--accent); border-color: var(--accent);">

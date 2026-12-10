@@ -92,6 +92,8 @@ The deployment bundle `vjn-cpanel-deployment.zip` includes:
 
 ### Step 2: Import the Database (`vjn_production_complete.sql`)
 
+> This file is not stored in Git. Create it on a machine that has the data with `php tools/export_production_db.php`.
+
 1. In cPanel, go to **phpMyAdmin** (under Databases section).
 2. Select your newly created database from the left sidebar (`yourcpaneluser_vjn_db`).
 3. Click the **Import** tab at the top menu.

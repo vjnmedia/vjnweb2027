@@ -18,25 +18,36 @@ $selectedCategory = $_GET['cat'] ?? 'All';
 $categories = PartnerRepository::getCategories();
 $partners = PartnerRepository::getAll(true, $selectedCategory !== 'All' ? $selectedCategory : null);
 
+['pageTitle' => $pageTitle, 'pageDescription' => $pageDescription, 'canonicalUrl' => $canonicalUrl, 'ogImage' => $ogImage, 'robots' => $robots] = resolvePageSeo('partners', $pageTitle, $pageDescription);
 require_once INCLUDES_DIR . '/header.php';
 require_once INCLUDES_DIR . '/navbar.php';
+
+// Editable copy — Admin → Pages → Partners
+$partnersHero = page_section('partners', 'hero');
+$partnersCta = page_section('partners', 'cta');
 ?>
 
 <!-- Page Header Hero -->
+<?php if (!page_section_hidden('partners', 'hero')): ?>
 <section class="bg-primary text-white py-5 position-relative overflow-hidden">
     <div class="container py-4 position-relative" style="z-index: 2;">
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
-                    <i class="bi bi-buildings-fill me-1"></i> <?php echo $lang === 'fr' ? 'Partenariats Stratégiques' : 'Strategic Partnerships'; ?>
+                    <i class="bi bi-buildings-fill me-1"></i>
+                    <?php echo $lang === 'fr'
+                        ? e($partnersHero['eyebrow_fr'] ?? $partnersHero['eyebrow'] ?? 'Partenariats Stratégiques')
+                        : e($partnersHero['eyebrow'] ?? 'Strategic Partnerships'); ?>
                 </span>
                 <h1 class="display-4 fw-bold mb-3">
-                    <?php echo $lang === 'fr' ? 'Nos Partenaires & Bailleurs' : 'Our Partners & Donors'; ?>
+                    <?php echo $lang === 'fr'
+                        ? e($partnersHero['heading_fr'] ?? $partnersHero['heading'] ?? 'Nos Partenaires & Bailleurs')
+                        : e($partnersHero['heading'] ?? 'Our Partners & Donors'); ?>
                 </h1>
                 <p class="lead text-white-50 mb-0">
                     <?php echo $lang === 'fr'
-                        ? 'Nous collaborons avec des institutions gouvernementales, des ONG internationales et des donateurs engagés pour maximiser l\'impact auprès des jeunes.'
-                        : 'Collaborating with government agencies, international organizations, and community partners to transform youth development in Rwanda.'; ?>
+                        ? e($partnersHero['description_fr'] ?? $partnersHero['description'] ?? "Nous collaborons avec des institutions gouvernementales, des ONG internationales et des donateurs engagés pour maximiser l'impact auprès des jeunes.")
+                        : e($partnersHero['description'] ?? 'Collaborating with government agencies, international organizations, and community partners to transform youth development in Rwanda.'); ?>
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
@@ -53,6 +64,7 @@ require_once INCLUDES_DIR . '/navbar.php';
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- Category Filter Tabs -->
 <section class="py-3 bg-light border-bottom sticky-top shadow-sm" style="top: 0; z-index: 1020;">
@@ -154,33 +166,45 @@ require_once INCLUDES_DIR . '/navbar.php';
 </section>
 
 <!-- Partnership CTA Banner -->
+<?php if (!page_section_hidden('partners', 'cta')): ?>
 <section class="py-5 bg-white border-top">
     <div class="container text-center py-3">
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
-                    <?php echo $lang === 'fr' ? 'Collaborez avec nous' : 'Partner With Us'; ?>
+                    <?php echo $lang === 'fr'
+                        ? e($partnersCta['label_fr'] ?? $partnersCta['label'] ?? 'Collaborez avec nous')
+                        : e($partnersCta['label'] ?? 'Partner With Us'); ?>
                 </span>
                 <h2 class="fw-bold mb-3">
-                    <?php echo $lang === 'fr' ? 'Devenez Partenaire de Vision Jeunesse Nouvelle' : 'Become a Partner with Vision Jeunesse Nouvelle'; ?>
+                    <?php echo $lang === 'fr'
+                        ? e($partnersCta['heading_fr'] ?? $partnersCta['heading'] ?? 'Devenez Partenaire de Vision Jeunesse Nouvelle')
+                        : e($partnersCta['heading'] ?? 'Become a Partner with Vision Jeunesse Nouvelle'); ?>
                 </h2>
                 <p class="text-muted mb-4 lead fs-6">
                     <?php echo $lang === 'fr'
-                        ? 'Ensemble, créons des opportunités durables d\'éducation, d\'emploi et de paix pour la jeunesse rwandaise.'
-                        : 'Join our growing network of donors, technical partners, and community leaders working together to build a brighter future for the youth.'; ?>
+                        ? e($partnersCta['description_fr'] ?? $partnersCta['description'] ?? "Ensemble, créons des opportunités durables d'éducation, d'emploi et de paix pour la jeunesse rwandaise.")
+                        : e($partnersCta['description'] ?? 'Join our growing network of donors, technical partners, and community leaders working together to build a brighter future for the youth.'); ?>
                 </p>
                 <div class="d-flex justify-content-center gap-3">
-                    <a href="<?php echo url('contact'); ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
-                        <i class="bi bi-envelope-fill me-1"></i> <?php echo $lang === 'fr' ? 'Initier un Partenariat' : 'Inquire About Partnership'; ?>
+                    <a href="<?php echo url($partnersCta['primary_url'] ?? 'contact'); ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                        <i class="bi bi-envelope-fill me-1"></i>
+                        <?php echo $lang === 'fr'
+                            ? e($partnersCta['primary_text_fr'] ?? $partnersCta['primary_text'] ?? 'Initier un Partenariat')
+                            : e($partnersCta['primary_text'] ?? 'Inquire About Partnership'); ?>
                     </a>
-                    <a href="<?php echo url('donate'); ?>" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
-                        <i class="bi bi-heart-fill me-1"></i> <?php echo $lang === 'fr' ? 'Faire un Don' : 'Support Our Programs'; ?>
+                    <a href="<?php echo url($partnersCta['secondary_url'] ?? 'donate'); ?>" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                        <i class="bi bi-heart-fill me-1"></i>
+                        <?php echo $lang === 'fr'
+                            ? e($partnersCta['secondary_text_fr'] ?? $partnersCta['secondary_text'] ?? 'Faire un Don')
+                            : e($partnersCta['secondary_text'] ?? 'Support Our Programs'); ?>
                     </a>
                 </div>
             </div>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <?php
 require_once INCLUDES_DIR . '/footer.php';

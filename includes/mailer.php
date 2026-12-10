@@ -10,11 +10,35 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailerException;
 
 require_once CONFIG_DIR . '/config.php';
+require_once __DIR__ . '/email_templates.php';
+
+/**
+ * Load PHPMailer the first time an email is actually sent (so ordinary page
+ * views do not parse it). It is bundled in includes/lib/phpmailer because the
+ * host has no Composer; a copy that is already autoloadable (e.g. Composer's)
+ * is used first.
+ */
+function loadPhpMailer() {
+    if (class_exists(PHPMailer::class)) {
+        return true;
+    }
+    foreach (['Exception', 'PHPMailer', 'SMTP'] as $phpmailerFile) {
+        $phpmailerPath = __DIR__ . '/lib/phpmailer/' . $phpmailerFile . '.php';
+        if (is_file($phpmailerPath)) {
+            require_once $phpmailerPath;
+        }
+    }
+    return class_exists(PHPMailer::class);
+}
 
 /**
  * Create PHPMailer instance with configured SMTP settings
  */
 function createMailer() {
+    if (!loadPhpMailer()) {
+        throw new RuntimeException('The PHPMailer library is missing (expected in includes/lib/phpmailer).');
+    }
+
     $mailer = new PHPMailer(true);
 
     $host = getSetting('smtp_host') ?: getenv('SMTP_HOST') ?: 'localhost';
@@ -47,10 +71,13 @@ function createMailer() {
     $fromName = getSetting('mail_from_name') ?: getenv('SMTP_FROM_NAME') ?: (getSetting('organization_name') ?: 'Vision Jeunesse Nouvelle');
     $mailer->setFrom($fromEmail, $fromName);
 
-    $replyTo = getSetting('mail_reply_to') ?: getSetting('contact_email');
-    if (!empty($replyTo) && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
-        $mailer->addReplyTo($replyTo, $fromName);
+    // Replies go to the configured address, unless it is empty or a placeholder
+    // from the seed data (those domains do not receive mail).
+    $replyTo = trim((string)getSetting('mail_reply_to'));
+    if ($replyTo === '' || !filter_var($replyTo, FILTER_VALIDATE_EMAIL) || isPlaceholderEmail($replyTo)) {
+        $replyTo = orgEmail();
     }
+    $mailer->addReplyTo($replyTo, $fromName);
 
     return $mailer;
 }
@@ -131,8 +158,8 @@ function sendEmail($to, $subject, $htmlBody, $textBody = null, $options = []) {
         if (!empty($textBody)) {
             $mailer->AltBody = $textBody;
         } else {
-            // Auto-generate plain text from HTML
-            $mailer->AltBody = strip_tags($htmlBody);
+            // Auto-generate a readable plain-text version from the HTML
+            $mailer->AltBody = emailHtmlToText($htmlBody);
         }
 
         // Send email (never returns fake success)
@@ -159,7 +186,9 @@ function sendEmail($to, $subject, $htmlBody, $textBody = null, $options = []) {
             'message' => 'Mailer exception: ' . $e->getMessage(),
             'messageId' => null,
         ];
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
+        // Throwable, not Exception: a missing library or any PHP error must come
+        // back as a failure result, never a fatal error.
         error_log("Email error: " . $e->getMessage());
         return [
             'success' => false,
@@ -170,116 +199,110 @@ function sendEmail($to, $subject, $htmlBody, $textBody = null, $options = []) {
 }
 
 /**
- * Send contact form confirmation email
+ * Build-and-send helper: $mail is the ['subject', 'html'] pair from
+ * includes/email_templates.php.
  */
-function sendContactConfirmation($email, $name) {
-    $subject = 'We received your message';
-    $htmlBody = <<<HTML
-    <h2>Thank you for contacting us, $name!</h2>
-    <p>We have received your message and will get back to you as soon as possible.</p>
-    <p>Best regards,<br>Vision Jeunesse Nouvelle Team</p>
-    HTML;
+function sendTemplatedEmail($to, array $mail, $options = []) {
+    return sendEmail($to, $mail['subject'], $mail['html'], null, $options);
+}
 
-    return sendEmail($email, $subject, $htmlBody);
+/**
+ * Send contact form confirmation email to the visitor
+ */
+function sendContactConfirmation($email, $name, $lang = null) {
+    $lang = emailLang($lang);
+    // The auto-reply subject setting is written in English; French visitors get
+    // the French default.
+    $subject = $lang === 'en' ? getSetting('contact_form_auto_reply_subject', '') : null;
+    return sendTemplatedEmail($email, emailContactConfirmation($name, $lang, $subject));
 }
 
 /**
  * Send volunteer application confirmation
  */
-function sendVolunteerConfirmation($email, $name) {
-    $subject = 'Volunteer Application Received';
-    $htmlBody = <<<HTML
-    <h2>Thank you for your interest, $name!</h2>
-    <p>We have received your volunteer application. Our team will review it and contact you shortly.</p>
-    <p>Best regards,<br>Vision Jeunesse Nouvelle Team</p>
-    HTML;
-
-    return sendEmail($email, $subject, $htmlBody);
+function sendVolunteerConfirmation($email, $name, $lang = null) {
+    return sendTemplatedEmail($email, emailVolunteerConfirmation($name, $lang));
 }
 
 /**
  * Send career application confirmation
  */
-function sendCareerApplicationConfirmation($email, $name, $jobTitle) {
-    $subject = 'Job Application Received';
-    $htmlBody = <<<HTML
-    <h2>Thank you for applying, $name!</h2>
-    <p>We have received your application for the position of <strong>$jobTitle</strong>.</p>
-    <p>Our team will review your application and contact you if we wish to proceed.</p>
-    <p>Best regards,<br>Vision Jeunesse Nouvelle Team</p>
-    HTML;
-
-    return sendEmail($email, $subject, $htmlBody);
+function sendCareerApplicationConfirmation($email, $name, $jobTitle, $lang = null) {
+    return sendTemplatedEmail($email, emailCareerConfirmation($name, $jobTitle, $lang));
 }
 
 /**
- * Send donation receipt
+ * Send the donor their pledge confirmation with payment instructions
+ *
+ * @param array $donation      the donation record (donor_email, donor_name, ...)
+ * @param array $instructions  donationPaymentInstructions() in the same language
  */
-function sendDonationReceipt($email, $name, $amount, $currency = 'USD', $transactionId = null) {
-    $subject = 'Donation Receipt';
-    $htmlBody = <<<HTML
-    <h2>Thank you for your generous donation, $name!</h2>
-    <p>We have received your donation of <strong>$amount $currency</strong>.</p>
-    HTML;
+function sendDonationPledgeEmail(array $donation, array $instructions, $lang = null) {
+    return sendTemplatedEmail($donation['donor_email'], emailDonationPledge($donation, $instructions, $lang));
+}
 
-    if ($transactionId) {
-        $htmlBody .= "<p>Transaction ID: $transactionId</p>";
-    }
+/**
+ * Alert the team about a new donation pledge
+ */
+function sendDonationAdminAlert(array $donation) {
+    $text = "A new donation pledge was made on the website. It is PENDING until the payment is received.\n\n"
+        . "Reference:     " . ($donation['transaction_id'] ?? '') . "\n"
+        . "Donor:         " . ($donation['donor_name'] ?? '') . "\n"
+        . "Email:         " . ($donation['donor_email'] ?? '') . "\n"
+        . "Phone:         " . (($donation['donor_phone'] ?? '') ?: 'Not provided') . "\n"
+        . "Amount:        " . emailFormatAmount($donation['amount'] ?? 0, $donation['currency'] ?? 'USD') . "\n"
+        . "Method:        " . donationMethodLabel($donation['payment_method'] ?? '') . "\n"
+        . "Frequency:     " . donationTypeLabel($donation['type'] ?? 'one_time') . "\n"
+        . "Designation:   " . donationDesignationLabel($donation['designation'] ?? 'general')
+        . (!empty($donation['message']) ? "\n\nMessage from donor:\n" . $donation['message'] : '');
 
-    $htmlBody .= <<<HTML
-    <p>Your contribution will make a direct impact on our mission to empower youth.</p>
-    <p>Best regards,<br>Vision Jeunesse Nouvelle Team</p>
-    HTML;
+    return sendAdminNotification(
+        'New donation pledge: ' . emailFormatAmount($donation['amount'] ?? 0, $donation['currency'] ?? 'USD') . ' via ' . donationMethodLabel($donation['payment_method'] ?? ''),
+        $text,
+        null,
+        emailSiteUrl() . '/admin/donations',
+        'Open donations'
+    );
+}
 
-    return sendEmail($email, $subject, $htmlBody);
+/**
+ * Send the donor their receipt once the donation is confirmed as received
+ */
+function sendDonationReceipt(array $donation) {
+    return sendTemplatedEmail($donation['donor_email'], emailDonationReceipt($donation));
 }
 
 /**
  * Send password reset email
  */
-function sendPasswordResetEmail($email, $name, $resetLink) {
-    $subject = 'Password Reset Request';
-    $htmlBody = <<<HTML
-    <h2>Password Reset Request</h2>
-    <p>Hi $name,</p>
-    <p>We received a request to reset your password. Click the link below to proceed:</p>
-    <p><a href="$resetLink" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a></p>
-    <p>This link will expire in 1 hour.</p>
-    <p>If you did not request this reset, please ignore this email.</p>
-    <p>Best regards,<br>Vision Jeunesse Nouvelle Team</p>
-    HTML;
-
-    return sendEmail($email, $subject, $htmlBody);
+function sendPasswordResetEmail($email, $name, $resetLink, $lang = null) {
+    return sendTemplatedEmail($email, emailPasswordReset($name, $resetLink, $lang));
 }
 
 /**
- * Send admin notification
+ * Tell a user their password was changed
  */
-function sendAdminNotification($subject, $message, $adminEmail = null) {
-    $adminEmail = $adminEmail ?: getenv('ADMIN_EMAIL');
-    $htmlBody = <<<HTML
-    <h2>$subject</h2>
-    <p>$message</p>
-    HTML;
+function sendPasswordChangedEmail($email, $name, $lang = null) {
+    return sendTemplatedEmail($email, emailPasswordChanged($name, $lang));
+}
 
-    return sendEmail($adminEmail, $subject, $htmlBody);
+/**
+ * Send an alert to the team. Recipients come from adminNotificationEmails()
+ * unless $adminEmail is given.
+ *
+ * @param string      $message plain text (escaped; line breaks and links kept)
+ * @param string|null $actionUrl optional button link
+ */
+function sendAdminNotification($subject, $message, $adminEmail = null, $actionUrl = null, $actionLabel = 'Open in admin') {
+    $to = $adminEmail ?: adminNotificationEmails();
+    return sendTemplatedEmail($to, emailAdminAlert($subject, $message, $actionUrl, $actionLabel));
 }
 
 /**
  * Send newsletter email
  */
-function sendNewsletterEmail($to, $subject, $content) {
-    $htmlBody = <<<HTML
-    <div style="max-width: 600px; margin: 0 auto;">
-    $content
-    <hr>
-    <p style="font-size: 12px; color: #666;">
-    Vision Jeunesse Nouvelle Newsletter
-    </p>
-    </div>
-    HTML;
-
-    return sendEmail($to, $subject, $htmlBody);
+function sendNewsletterEmail($to, $subject, $content, $lang = null) {
+    return sendTemplatedEmail($to, emailNewsletter($subject, $content, $lang));
 }
 
 /**
@@ -287,13 +310,12 @@ function sendNewsletterEmail($to, $subject, $content) {
  * Sends a test email to verify configuration is working
  */
 function testSmtpConfiguration($testEmail = null) {
-    $testEmail = $testEmail ?: getenv('ADMIN_EMAIL');
+    $testEmail = $testEmail ?: adminNotificationEmails()[0];
 
     $subject = 'SMTP Configuration Test';
-    $htmlBody = <<<HTML
-    <p>This is a test email to verify SMTP configuration is working correctly.</p>
-    <p>If you received this, your email setup is properly configured!</p>
-    HTML;
+    $htmlBody = emailLayout('en', 'SMTP test',
+        emailP('This is a test email to verify SMTP configuration is working correctly.')
+        . emailP('If you received this, your email setup is properly configured!'));
 
     return sendEmail($testEmail, $subject, $htmlBody);
 }

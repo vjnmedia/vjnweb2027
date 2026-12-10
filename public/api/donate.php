@@ -56,13 +56,31 @@ if (!in_array($donationType, ['one_time', 'monthly', 'annual'])) {
     $donationType = 'one_time';
 }
 
-$validMethods = ['mtn_momo', 'airtel_money', 'paypal', 'bank_transfer'];
-if (!in_array($paymentMethod, $validMethods)) {
-    $paymentMethod = 'paypal';
+// Only offer channels that are configured in Admin → Settings (see
+// donationChannels()); never fall back to a method we cannot receive money on.
+$channels = donationChannels();
+if (empty($channels)) {
+    http_response_code(503);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Online donations are temporarily unavailable. Please contact us to give another way.'
+    ]);
+    exit;
 }
 
-// Validate Rwandan mobile phone for mobile money
-if (in_array($paymentMethod, ['mtn_momo', 'airtel_money'])) {
+if (!isset($channels[$paymentMethod])) {
+    $errors[] = 'That payment method is not available right now. Please choose another one.';
+}
+
+$isMobileMoney = in_array($paymentMethod, ['mtn_momo', 'airtel_money'], true);
+
+if ($isMobileMoney) {
+    // Mobile Money wallets only move Rwandan francs; a USD/EUR figure dialled
+    // into USSD would be taken as RWF.
+    if ($currency !== 'RWF') {
+        $errors[] = 'Mobile Money donations are paid in Rwandan francs (RWF). Please switch the currency to RWF.';
+    }
+
     $cleanPhone = preg_replace('/[^0-9]/', '', $donorPhone);
     if (empty($cleanPhone) || strlen($cleanPhone) < 9) {
         $errors[] = 'Please provide a valid phone number for Mobile Money payment.';
@@ -109,83 +127,12 @@ $donationRecord = [
 try {
     $donationId = DonationRepository::create($donationRecord);
 
-    // Build specific payment instructions
-    $instructions = [];
-    $merchantNumber = '+250 784 847 218';
-    $merchantName = 'Vision Jeunesse Nouvelle';
+    // Payment instructions from the configured channel details, in the
+    // visitor's language (shown in the confirmation pop-up and emailed).
+    $channel = $channels[$paymentMethod];
+    $instructions = donationPaymentInstructions($paymentMethod, $channel, $amount, $currency, $transactionId, emailLang());
 
-    switch ($paymentMethod) {
-        case 'mtn_momo':
-            $formattedAmount = number_format($amount);
-            $instructions = [
-                'type' => 'momo',
-                'title' => 'MTN Mobile Money Instructions',
-                'ussd_code' => "*182*8*1*0784847218*{$formattedAmount}#",
-                'merchant_number' => $merchantNumber,
-                'merchant_name' => $merchantName,
-                'reference' => $transactionId,
-                'steps' => [
-                    "Dial *182*8*1*0784847218*{$formattedAmount}# on your MTN phone (or dial *182# and select MoMoPay).",
-                    "Confirm recipient name: {$merchantName}.",
-                    "Enter your MTN MoMo PIN to authorize the payment of {$formattedAmount} {$currency}.",
-                    "Save the MTN confirmation SMS containing your reference number."
-                ]
-            ];
-            break;
-
-        case 'airtel_money':
-            $formattedAmount = number_format($amount);
-            $instructions = [
-                'type' => 'airtel',
-                'title' => 'Airtel Money Instructions',
-                'ussd_code' => "*500#",
-                'merchant_number' => $merchantNumber,
-                'merchant_name' => $merchantName,
-                'reference' => $transactionId,
-                'steps' => [
-                    "Dial *500# on your Airtel phone.",
-                    "Select Pay Bill / Send Money.",
-                    "Enter Merchant Number {$merchantNumber} ({$merchantName}).",
-                    "Enter Amount: {$formattedAmount} {$currency} and Reference: {$transactionId}.",
-                    "Enter your PIN to complete the transaction."
-                ]
-            ];
-            break;
-
-        case 'paypal':
-            $instructions = [
-                'type' => 'paypal',
-                'title' => 'PayPal Checkout',
-                'paypal_account' => 'donate@visionjeunessenouvelle.org.rw',
-                'reference' => $transactionId,
-                'steps' => [
-                    "Your pledge reference {$transactionId} has been registered.",
-                    "Proceed to complete payment securely via PayPal gateway or direct donation link."
-                ]
-            ];
-            break;
-
-        case 'bank_transfer':
-            $instructions = [
-                'type' => 'bank',
-                'title' => 'Bank Wire Transfer Information',
-                'bank_name' => 'Bank of Kigali (BK)',
-                'account_name' => 'Vision Jeunesse Nouvelle',
-                'account_number' => '0070-1234567-89',
-                'swift_code' => 'BOKABE24',
-                'currency' => $currency,
-                'reference' => $transactionId,
-                'steps' => [
-                    "Initiate a wire transfer from your bank to Bank of Kigali.",
-                    "Account Name: Vision Jeunesse Nouvelle | Account No: 0070-1234567-89.",
-                    "SWIFT Code: BOKABE24.",
-                    "Crucial: Please include '{$transactionId}' in the transfer narration/reference field."
-                ]
-            ];
-            break;
-    }
-
-    echo json_encode([
+    $payload = json_encode([
         'success' => true,
         'message' => 'Thank you! Your donation request has been recorded.',
         'donation_id' => $donationId,
@@ -200,6 +147,32 @@ try {
         'instructions' => $instructions,
         'created_at' => date('M d, Y H:i')
     ]);
+
+    // Answer the donor first; the emails below are sent afterwards so nobody
+    // waits on the mail server.
+    if (!headers_sent()) {
+        header('Content-Length: ' . strlen($payload));
+        header('Connection: close');
+    }
+    echo $payload;
+    finishResponse();
+
+    $emailLang = emailLang();
+    $donationRecord['id'] = $donationId;
+    try {
+        sendDonationPledgeEmail(
+            $donationRecord,
+            donationPaymentInstructions($paymentMethod, $channel, $amount, $currency, $transactionId, $emailLang),
+            $emailLang
+        );
+    } catch (Throwable $e) {
+        error_log('Donation pledge email failed: ' . $e->getMessage());
+    }
+    try {
+        sendDonationAdminAlert($donationRecord);
+    } catch (Throwable $e) {
+        error_log('Donation admin alert failed: ' . $e->getMessage());
+    }
 
 } catch (Exception $e) {
     error_log('Donation API error: ' . $e->getMessage());

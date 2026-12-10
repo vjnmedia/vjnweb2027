@@ -237,87 +237,41 @@ try {
     error_log('Volunteer activity log failed: ' . $e->getMessage());
 }
 
-// 9. Send Admin Notification Email
-try {
-    $interestsStr = implode(', ', array_map('ucfirst', $interests));
-    $adminSubject = "New Volunteer Application: {$name} [{$interestsStr}]";
-    $adminBody = "A new volunteer application has been received on Vision Jeunesse Nouvelle website.\n\n"
-        . "Applicant Details:\n"
-        . "------------------\n"
-        . "Full Name:     {$name}\n"
-        . "Email:         {$email}\n"
-        . "Phone:         " . ($phone ?: 'Not provided') . "\n"
-        . "Location:      " . ($location ?: 'Not specified') . "\n"
-        . "Interests:     {$interestsStr}\n"
-        . "Availability:  {$availability}" . (!empty($timeCommitment) ? " ({$timeCommitment})" : '') . "\n"
-        . (!empty($skills) ? "Skills:        {$skills}\n" : '')
-        . (!empty($languages) ? "Languages:     {$languages}\n" : '')
-        . (!empty($linkedin) ? "Portfolio/CV:  {$linkedin}\n" : '')
-        . "\nMotivation & Message:\n"
-        . "---------------------\n"
-        . "{$message}\n\n"
-        . "Review candidate in Admin Portal: " . url('admin/volunteers');
+// Emails go out after the applicant has been answered, so nobody waits on the mail server.
+deferUntilResponseSent(function () use ($interests, $name, $email, $phone, $location, $availability, $timeCommitment, $skills, $languages, $linkedin, $message, $isFr) {
+    // 9. Send Admin Notification Email
+    try {
+        $interestsStr = implode(', ', array_map('ucfirst', $interests));
+        $adminSubject = "New Volunteer Application: {$name} [{$interestsStr}]";
+        $adminBody = "A new volunteer application has been received on Vision Jeunesse Nouvelle website.\n\n"
+            . "Applicant Details:\n"
+            . "------------------\n"
+            . "Full Name:     {$name}\n"
+            . "Email:         {$email}\n"
+            . "Phone:         " . ($phone ?: 'Not provided') . "\n"
+            . "Location:      " . ($location ?: 'Not specified') . "\n"
+            . "Interests:     {$interestsStr}\n"
+            . "Availability:  {$availability}" . (!empty($timeCommitment) ? " ({$timeCommitment})" : '') . "\n"
+            . (!empty($skills) ? "Skills:        {$skills}\n" : '')
+            . (!empty($languages) ? "Languages:     {$languages}\n" : '')
+            . (!empty($linkedin) ? "Portfolio/CV:  {$linkedin}\n" : '')
+            . "\nMotivation & Message:\n"
+            . "---------------------\n"
+            . "{$message}\n\n"
+            . "Review candidate in Admin Portal: " . emailSiteUrl() . '/admin/volunteers';
 
-    sendAdminNotification($adminSubject, $adminBody);
-} catch (Throwable $e) {
-    error_log('Volunteer admin notification failed: ' . $e->getMessage());
-}
+        sendAdminNotification($adminSubject, $adminBody);
+    } catch (Throwable $e) {
+        error_log('Volunteer admin notification failed: ' . $e->getMessage());
+    }
 
-// 10. Send Confirmation Email to Applicant
-try {
-    $candidateSubject = $isFr 
-        ? "Votre candidature de bénévolat auprès de Vision Jeunesse Nouvelle"
-        : "Thank you for applying to volunteer with Vision Jeunesse Nouvelle";
-    
-    $candidateBody = $isFr ? <<<HTML
-    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
-        <div style="background: linear-gradient(135deg, #0d47a1 0%, #00695c 100%); padding: 30px 24px; text-align: center; border-radius: 12px 12px 0 0;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">Vision Jeunesse Nouvelle</h1>
-            <p style="color: #e2e8f0; margin: 6px 0 0 0; font-size: 14px;">Autonomiser la jeunesse pour un avenir radieux</p>
-        </div>
-        <div style="background: #ffffff; padding: 32px 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px;">
-            <h2 style="color: #0f172a; margin-top: 0; font-size: 20px;">Bonjour {$name},</h2>
-            <p>Nous avons bien reçu votre candidature pour rejoindre l'équipe de bénévoles de <strong>Vision Jeunesse Nouvelle</strong>.</p>
-            <p>Votre engagement et votre volonté de mettre vos talents au service des jeunes et des communautés vulnérables à Rubavu et au Rwanda nous touchent profondément.</p>
-            <div style="background: #f8fafc; border-left: 4px solid #0d47a1; padding: 16px; margin: 24px 0; border-radius: 4px;">
-                <p style="margin: 0 0 8px 0; font-weight: 600; color: #0d47a1;">Prochaines étapes :</p>
-                <ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px;">
-                    <li>Notre équipe de coordination examine attentivement votre profil.</li>
-                    <li>Un coordinateur vous contactera sous 2 à 4 jours ouvrables pour un échange de bienvenue.</li>
-                </ul>
-            </div>
-            <p style="font-size: 14px; color: #64748b;">Si vous avez la moindre question, n'hésitez pas à nous contacter à <a href="mailto:info@vjn.rw" style="color: #0d47a1;">info@vjn.rw</a> ou par téléphone au +250 784 847 218.</p>
-            <p style="margin-top: 24px; font-size: 14px; color: #334155;">Bien chaleureusement,<br><strong>L'équipe de Vision Jeunesse Nouvelle</strong></p>
-        </div>
-    </div>
-HTML
-    : <<<HTML
-    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
-        <div style="background: linear-gradient(135deg, #0d47a1 0%, #00695c 100%); padding: 30px 24px; text-align: center; border-radius: 12px 12px 0 0;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">Vision Jeunesse Nouvelle</h1>
-            <p style="color: #e2e8f0; margin: 6px 0 0 0; font-size: 14px;">Empowering Rwandan Youth for a Better Tomorrow</p>
-        </div>
-        <div style="background: #ffffff; padding: 32px 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px;">
-            <h2 style="color: #0f172a; margin-top: 0; font-size: 20px;">Hello {$name},</h2>
-            <p>Thank you for offering your passion, time, and skills to volunteer with <strong>Vision Jeunesse Nouvelle</strong>!</p>
-            <p>Your desire to uplift vulnerable youth and build resilient communities across Rubavu and Rwanda is deeply appreciated.</p>
-            <div style="background: #f8fafc; border-left: 4px solid #0d47a1; padding: 16px; margin: 24px 0; border-radius: 4px;">
-                <p style="margin: 0 0 8px 0; font-weight: 600; color: #0d47a1;">What happens next?</p>
-                <ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px;">
-                    <li>Our program coordination team is reviewing your profile and availability.</li>
-                    <li>A team member will reach out via email or phone within 2-4 business days for a brief introductory conversation.</li>
-                </ul>
-            </div>
-            <p style="font-size: 14px; color: #64748b;">If you have any questions in the meantime, feel free to reach out to us at <a href="mailto:info@vjn.rw" style="color: #0d47a1;">info@vjn.rw</a> or call +250 784 847 218.</p>
-            <p style="margin-top: 24px; font-size: 14px; color: #334155;">With gratitude,<br><strong>Vision Jeunesse Nouvelle Team</strong></p>
-        </div>
-    </div>
-HTML;
-
-    sendEmail($email, $candidateSubject, $candidateBody);
-} catch (Throwable $e) {
-    error_log('Volunteer candidate confirmation email failed: ' . $e->getMessage());
-}
+    // 10. Send Confirmation Email to Applicant (shared branded EN/FR template)
+    try {
+        sendVolunteerConfirmation($email, $name, $isFr ? 'fr' : 'en');
+    } catch (Throwable $e) {
+        error_log('Volunteer candidate confirmation email failed: ' . $e->getMessage());
+    }
+});
 
 // 11. Return Success Response
 volunteerSuccess(

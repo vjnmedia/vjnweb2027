@@ -132,7 +132,7 @@
     z-index: 2;
     width: 100%;
     padding-top: 3rem;
-    padding-bottom: 6.5rem;
+    padding-bottom: 8.5rem;
 }
 
 .hero-slide--right .hero-slide__inner {
@@ -154,6 +154,7 @@
 .hero-slide__eyebrow,
 .hero-slide__title,
 .hero-slide__desc,
+.hero-slide__facts,
 .hero-slide__ctas,
 .hero-slide__badge {
     opacity: 0;
@@ -163,6 +164,7 @@
 .hero-slide.is-active .hero-slide__eyebrow { animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 180ms forwards; }
 .hero-slide.is-active .hero-slide__title   { animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 280ms forwards; }
 .hero-slide.is-active .hero-slide__desc    { animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 400ms forwards; }
+.hero-slide.is-active .hero-slide__facts   { animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 450ms forwards; }
 .hero-slide.is-active .hero-slide__ctas    { animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 500ms forwards; }
 .hero-slide.is-active .hero-slide__badge   { animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 600ms forwards; }
 
@@ -211,6 +213,49 @@
 
 .hero-slide--right .hero-slide__desc {
     margin-left: auto;
+}
+
+/* --------------------------------------------------------------- key facts */
+
+/* Frosted chips between the description and the buttons */
+.hero-slide__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: -0.6rem 0 1.9rem;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-slide--right .hero-slide__facts {
+    justify-content: flex-end;
+}
+
+.hero-slide__facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(9, 24, 52, 0.46);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 22px rgba(4, 12, 30, 0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.hero-slide__facts li::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hero-accent);
 }
 
 /* --------------------------------------------------------------------- CTA */
@@ -313,7 +358,9 @@
     align-self: end;
     z-index: 3;
     width: 100%;
-    padding-bottom: 1.75rem;
+    /* The homepage statistics card overlaps the bottom 45px of the hero;
+       keep the tabs and buttons above it so they can be clicked. */
+    padding-bottom: calc(45px + 0.5rem);
     pointer-events: none;
 }
 
@@ -412,8 +459,10 @@
 .hero__nav-btn {
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.06);
@@ -453,7 +502,7 @@
     }
 
     .hero-slide__inner {
-        padding-bottom: 6rem;
+        padding-bottom: 8rem;
     }
 
     .hero-slide__content {
@@ -481,11 +530,19 @@
         align-items: flex-end;
     }
 
+    .hero-slide__scrim {
+        background: linear-gradient(0deg,
+            rgba(4, 12, 30, 0.94) 0%,
+            rgba(4, 12, 30, 0.85) 35%,
+            rgba(4, 12, 30, 0.55) 65%,
+            rgba(4, 12, 30, 0.20) 100%) !important;
+    }
+
     .hero-slide__inner,
     .hero-slide--right .hero-slide__inner {
         display: block;
         padding-top: 2rem;
-        padding-bottom: 5.5rem;
+        padding-bottom: 7.5rem;
     }
 
     .hero-slide__content,
@@ -500,6 +557,18 @@
         max-width: none;
         font-size: 0.9825rem;
         line-height: 1.6;
+    }
+
+    .hero-slide__facts,
+    .hero-slide--right .hero-slide__facts {
+        justify-content: flex-start;
+        gap: 0.4rem;
+        margin: -0.5rem 0 1.3rem;
+    }
+
+    .hero-slide__facts li {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.72rem;
     }
 
     .hero-slide__ctas,
@@ -523,7 +592,7 @@
     }
 
     .hero__controls {
-        padding-bottom: 1.15rem;
+        padding-bottom: calc(45px + 0.25rem);
     }
 
     .hero__controls-inner {
@@ -547,9 +616,13 @@
         width: 40px;
     }
 
-    /* Bigger hit area than the visible bar, so a 2px line is still tappable */
+    /* Bigger hit area than the visible bar: at least 44px tap target */
     .hero__tab {
-        padding: 10px 0;
+        padding: 14px 4px;
+        min-height: 44px;
+        min-width: 32px;
+        display: flex;
+        justify-content: center;
     }
 
     .hero__nav {
@@ -557,15 +630,51 @@
     }
 
     .hero__nav-btn {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Five or more slides do not fit beside three buttons on a phone: the progress
+   bars share the row evenly, pause stays, and swiping replaces the arrows. */
+@media (max-width: 767.98px) {
+    .hero--many .hero__nav-btn[data-hero-prev],
+    .hero--many .hero__nav-btn[data-hero-next] {
+        display: none;
+    }
+
+    .hero--many .hero__tabs {
+        flex: 1 1 auto;
+        gap: 0.3rem;
+    }
+
+    .hero--many .hero__tabs li {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .hero--many .hero__tab {
+        width: 100%;
+        min-width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        align-items: stretch;
+    }
+
+    .hero--many .hero__tab-track,
+    .hero--many .hero__tab.is-active .hero__tab-track {
+        width: 100%;
     }
 }
 
 @media (max-width: 359.98px) {
     .hero__nav-btn {
-        width: 36px;
-        height: 36px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
     }
 
     .hero__tabs {
@@ -609,6 +718,7 @@
     .hero-slide__eyebrow,
     .hero-slide__title,
     .hero-slide__desc,
+    .hero-slide__facts,
     .hero-slide__ctas,
     .hero-slide__badge {
         opacity: 1;

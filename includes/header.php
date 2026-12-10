@@ -15,11 +15,12 @@ if (!defined('APP_ROOT')) {
 $siteName = getSetting('organization_name', SITE_NAME);
 $pageTitle = $pageTitle ?? getSetting('seo_site_title', $siteName);
 $pageDescription = $pageDescription ?? getSetting('seo_default_description', SITE_DESCRIPTION);
-$pageKeywords = $pageKeywords ?? getSetting('seo_default_keywords', 'youth, development, Rwanda, education, health, economic');
-$canonicalUrl = $canonicalUrl ?? (getSetting('seo_canonical_base_url') ? rtrim(getSetting('seo_canonical_base_url'), '/') . currentPath() : SITE_URL . currentPath());
+$canonicalBase = rtrim((string)(getSetting('seo_canonical_base_url') ?: SITE_URL), '/');
+$canonicalPath = currentPath();
+$canonicalUrl = $canonicalUrl ?? (($canonicalPath === '/' || $canonicalPath === '') ? $canonicalBase . '/' : $canonicalBase . '/' . ltrim($canonicalPath, '/'));
 $ogImage = $ogImage ?? media_url(getSetting('default_og_image', 'assets/images/og-image.png'));
 $twitterCard = $twitterCard ?? 'summary_large_image';
-$robots = getSetting('seo_robots', 'index, follow');
+$robots = $robots ?? getSetting('seo_robots', 'index, follow');
 
 $favicon = media_url(getSetting('favicon', 'assets/images/favicon.png'));
 $appleTouchIcon = media_url(getSetting('apple_touch_icon', 'assets/images/apple-touch-icon.png'));
@@ -54,7 +55,7 @@ if (!in_array($lang, ['en', 'fr'])) {
     <!-- Title & Meta -->
     <title><?php echo e($pageTitle); ?></title>
     <meta name="description" content="<?php echo e($pageDescription); ?>">
-    <meta name="keywords" content="<?php echo e($pageKeywords); ?>">
+    <meta name="keywords" content="<?php echo e($pageKeywords ?? ''); ?>">
     <meta name="author" content="<?php echo attr($siteName); ?>">
     <meta name="robots" content="<?php echo attr($robots); ?>">
 
@@ -113,7 +114,8 @@ if (!in_array($lang, ['en', 'fr'])) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?php echo asset('css/style.css'); ?>">
+    <?php $styleVersion = @filemtime(PUBLIC_DIR . '/assets/css/style.css'); ?>
+    <link rel="stylesheet" href="<?php echo asset('css/style.css') . ($styleVersion ? '?v=' . $styleVersion : ''); ?>">
 
     <!-- Dynamic Brand Color & Typography Injection -->
     <style id="vjn-dynamic-theme">
@@ -129,7 +131,7 @@ if (!in_array($lang, ['en', 'fr'])) {
 
     <?php if (!empty($pageHasHero)): ?>
     <!-- Hero slider styles (homepage only) -->
-    <link rel="stylesheet" href="<?php echo asset('css/hero.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('css/hero.css') . '?v=' . (int)@filemtime(PUBLIC_DIR . '/assets/css/hero.css'); ?>">
     <?php endif; ?>
 
     <?php if (!empty($pageHasPublications)): ?>

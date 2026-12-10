@@ -43,7 +43,7 @@ $subaction = array_shift($segments);
 function load_page($filename) {
     // The required file executes in this function's scope, so the router
     // variables must be imported here or pages see them as undefined.
-    global $path, $action, $id, $subaction, $slug, $adminSection, $endpoint;
+    global $path, $action, $id, $subaction, $slug, $adminSection, $endpoint, $genericPage;
 
     $file = PUBLIC_DIR . '/' . $filename . '.php';
     if (!file_exists($file)) {
@@ -103,6 +103,13 @@ switch ($action) {
     case 'news':
     case 'blog':
         if ($id) {
+            $legacyNewsSlugs = [
+                '2430-august-2026-mahama-refugee-camp-kirehe-district-from-august-24-to-30-mahama-refugee-camp-came-alive-with-energy-teamwork-and-celebration-as-the-4th-edition-of-the-inter-camp-tournament-brought-together-725-young-athletes-from-46-teams-representing-8-' => 'inter-camp-tournament-2026-mahama-refugee-camp',
+            ];
+            if (isset($legacyNewsSlugs[$id])) {
+                header('Location: ' . url('news/' . $legacyNewsSlugs[$id]), true, 301);
+                exit;
+            }
             $slug = $id;
             // Article detail page
             load_page('pages/article-detail');
@@ -125,6 +132,17 @@ switch ($action) {
 
     case 'staff':
         if ($id) {
+            $legacyStaffSlugs = [
+                'vnant-imanantirenganya' => 'venant-imanantirenganya',
+                'jean-damascne-rurihose' => 'jean-damascene-rurihose',
+                'mose-ndakengerwa'       => 'moise-ndakengerwa',
+                'thogne-dusengimana'     => 'theogene-dusengimana',
+                'thophile-dusengimana'   => 'theophile-dusengimana',
+            ];
+            if (isset($legacyStaffSlugs[$id])) {
+                header('Location: ' . url('staff/' . $legacyStaffSlugs[$id]), true, 301);
+                exit;
+            }
             $slug = $id;
             load_page('pages/staff-detail');
         } else {
@@ -299,6 +317,21 @@ switch ($action) {
 
     // 404 - Page Not Found
     default:
+        // No fixed route matched — check for a custom page built entirely
+        // from Admin → Pages sections (template = 'default') before giving
+        // up. Fixed-template pages (about, contact, ...) never reach here,
+        // since their slugs already match a case above.
+        if (empty($id) && class_exists('PageRepository')) {
+            $genericPage = PageRepository::getBySlug($action);
+            if ($genericPage && $genericPage['template'] === 'default') {
+                $canPreview = function_exists('canEdit') && canEdit();
+                if ($genericPage['status'] === 'published' || $canPreview) {
+                    load_page('pages/generic-page');
+                    break;
+                }
+            }
+        }
+
         http_response_code(404);
         $pageTitle = 'Page Not Found';
         $pageDescription = 'The page you are looking for could not be found.';

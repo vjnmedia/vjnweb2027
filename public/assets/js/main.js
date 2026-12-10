@@ -208,14 +208,14 @@ function setupMobileMenu() {
     const navbarToggler = document.querySelector('.navbar-toggler');
     const navbarCollapse = document.querySelector('.navbar-collapse');
 
-    if (navbarToggler) {
-        navbarToggler.addEventListener('click', function() {
-            // Close menu when a link is clicked on mobile
-            const links = navbarCollapse.querySelectorAll('.nav-link');
-            links.forEach(function(link) {
-                link.addEventListener('click', function() {
+    if (navbarToggler && navbarCollapse) {
+        // Close the menu when a page link is tapped. Dropdown headings are left
+        // alone: tapping one must open its submenu, not close the menu.
+        navbarCollapse.querySelectorAll('.nav-link:not(.dropdown-toggle)').forEach(function(link) {
+            link.addEventListener('click', function() {
+                if (navbarCollapse.classList.contains('show')) {
                     navbarToggler.click();
-                });
+                }
             });
         });
     }

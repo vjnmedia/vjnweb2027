@@ -302,6 +302,86 @@ function validateSession() {
     return true;
 }
 
+// ============================================================================
+// PASSWORD RESET
+// ============================================================================
+
+/**
+ * Start a password reset for the account with this email: store a one-hour,
+ * single-use token (only its SHA-256 hash is kept) and email the link.
+ *
+ * Silent by design — it never reveals whether the account exists, and an
+ * account that asked for a link in the last two minutes is not emailed again
+ * (stops the form being used to flood someone's inbox). The email is sent after
+ * the page has been delivered, so response time does not give the answer away.
+ */
+function startPasswordReset($email, $lang = 'en') {
+    $user = Database::fetchOne(
+        'SELECT id, email, name FROM profiles WHERE email = ? AND is_active = 1 LIMIT 1',
+        [$email]
+    );
+    if (!$user) {
+        log_message("Password reset requested for unknown or inactive account: $email", 'WARNING');
+        return;
+    }
+
+    $recent = Database::fetchOne(
+        'SELECT id FROM password_reset_tokens WHERE user_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 2 MINUTE) LIMIT 1',
+        [$user['id']]
+    );
+    if ($recent) {
+        return;
+    }
+
+    // Housekeeping, and any older link for this account stops working
+    Database::query('DELETE FROM password_reset_tokens WHERE expires_at < NOW() OR user_id = ?', [$user['id']]);
+
+    $token = bin2hex(random_bytes(32));
+    Database::query(
+        'INSERT INTO password_reset_tokens (id, user_id, token, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))',
+        [generateUuid(), $user['id'], hash('sha256', $token)]
+    );
+
+    logActivity('password_reset_requested', 'auth', 'Password reset requested for: ' . $user['email']);
+
+    $link = emailSiteUrl() . '/password-reset/' . $token;
+    deferUntilResponseSent(function () use ($user, $link, $lang) {
+        $result = sendPasswordResetEmail($user['email'], $user['name'], $link, $lang);
+        if (empty($result['success'])) {
+            error_log('Password reset email failed: ' . ($result['message'] ?? 'unknown error'));
+        }
+    });
+}
+
+/**
+ * The account a reset link belongs to, or null when the link is unknown,
+ * expired, already used, or its account is deactivated.
+ *
+ * @return array|null id, email, name
+ */
+function findPasswordResetUser($token) {
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+        return null;
+    }
+    $user = Database::fetchOne(
+        'SELECT p.id, p.email, p.name
+           FROM password_reset_tokens t
+           JOIN profiles p ON p.id = t.user_id
+          WHERE t.token = ? AND t.used_at IS NULL AND t.expires_at > NOW() AND p.is_active = 1
+          LIMIT 1',
+        [hash('sha256', $token)]
+    );
+    return $user ?: null;
+}
+
+/**
+ * Set the new password and retire every reset link for the account.
+ */
+function completePasswordReset($userId, $newPassword) {
+    Database::update('profiles', ['password_hash' => password_hash($newPassword, PASSWORD_DEFAULT)], 'id = ?', [$userId]);
+    Database::query('DELETE FROM password_reset_tokens WHERE user_id = ?', [$userId]);
+}
+
 // Validate session on every page load (if logged in)
 if (session_status() === PHP_SESSION_ACTIVE && isLoggedIn()) {
     validateSession();
