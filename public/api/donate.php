@@ -127,101 +127,12 @@ $donationRecord = [
 try {
     $donationId = DonationRepository::create($donationRecord);
 
-    // Build payment instructions from the configured channel details.
-    $instructions = [];
-    $merchantName = 'Vision Jeunesse Nouvelle';
+    // Payment instructions from the configured channel details, in the
+    // visitor's language (shown in the confirmation pop-up and emailed).
     $channel = $channels[$paymentMethod];
+    $instructions = donationPaymentInstructions($paymentMethod, $channel, $amount, $currency, $transactionId, emailLang());
 
-    switch ($paymentMethod) {
-        case 'mtn_momo':
-            // MoMo Pay USSD takes a whole-number amount: no thousands separators.
-            $momoAmount = max(1, (int)round($amount));
-            $momoAmountLabel = number_format($momoAmount) . ' RWF';
-            $ussd = "*182*8*1*{$channel['code']}*{$momoAmount}#";
-            $instructions = [
-                'type' => 'momo',
-                'title' => 'MTN Mobile Money Instructions',
-                'ussd_code' => $ussd,
-                'merchant_code' => $channel['code'],
-                'merchant_name' => $merchantName,
-                'reference' => $transactionId,
-                'steps' => [
-                    "Dial {$ussd} on your MTN phone (or dial *182# and choose MoMoPay, then enter code {$channel['code']}).",
-                    "Check that the recipient name shown is {$merchantName}.",
-                    "Enter your MTN MoMo PIN to authorize the payment of {$momoAmountLabel}.",
-                    "Keep the MTN confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us."
-                ]
-            ];
-            break;
-
-        case 'airtel_money':
-            $momoAmount = max(1, (int)round($amount));
-            $momoAmountLabel = number_format($momoAmount) . ' RWF';
-            $airtelCode = $channel['code'];
-            if ($airtelCode[0] === '*') {
-                // A ready-made USSD string was configured.
-                $instructions = [
-                    'type' => 'airtel',
-                    'title' => 'Airtel Money Instructions',
-                    'ussd_code' => $airtelCode,
-                    'merchant_name' => $merchantName,
-                    'reference' => $transactionId,
-                    'steps' => [
-                        "Dial {$airtelCode} on your Airtel phone.",
-                        "Check that the recipient name shown is {$merchantName}.",
-                        "Enter {$momoAmountLabel} and your PIN to complete the payment.",
-                        "Keep the Airtel confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us."
-                    ]
-                ];
-            } else {
-                $instructions = [
-                    'type' => 'airtel',
-                    'title' => 'Airtel Money Instructions',
-                    'merchant_code' => $airtelCode,
-                    'merchant_name' => $merchantName,
-                    'reference' => $transactionId,
-                    'steps' => [
-                        "Dial *500# on your Airtel phone and choose the payment / merchant option.",
-                        "Enter the merchant code or number {$airtelCode} ({$merchantName}).",
-                        "Enter {$momoAmountLabel} and your PIN to complete the payment.",
-                        "Keep the Airtel confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us."
-                    ]
-                ];
-            }
-            break;
-
-        case 'paypal':
-            $paypalAmount = number_format($amount, 2) . ' ' . $currency;
-            $instructions = [
-                'type' => 'paypal',
-                'title' => 'PayPal Instructions',
-                'paypal_account' => $channel['email'],
-                'reference' => $transactionId,
-                'steps' => [
-                    "Log in to PayPal and choose Send.",
-                    "Send {$paypalAmount} to {$channel['email']}.",
-                    "Add '{$transactionId}' in the note so we can match your gift."
-                ]
-            ];
-            break;
-
-        case 'bank_transfer':
-            $instructions = [
-                'type' => 'bank',
-                'title' => 'Bank Transfer Information',
-                'details' => $channel['details'],
-                'currency' => $currency,
-                'reference' => $transactionId,
-                'steps' => [
-                    "Make a transfer in {$currency} to the account above.",
-                    "Crucial: please put '{$transactionId}' in the transfer narration / reference field.",
-                    "Email your transfer slip to us if you would like a receipt."
-                ]
-            ];
-            break;
-    }
-
-    echo json_encode([
+    $payload = json_encode([
         'success' => true,
         'message' => 'Thank you! Your donation request has been recorded.',
         'donation_id' => $donationId,
@@ -236,6 +147,32 @@ try {
         'instructions' => $instructions,
         'created_at' => date('M d, Y H:i')
     ]);
+
+    // Answer the donor first; the emails below are sent afterwards so nobody
+    // waits on the mail server.
+    if (!headers_sent()) {
+        header('Content-Length: ' . strlen($payload));
+        header('Connection: close');
+    }
+    echo $payload;
+    finishResponse();
+
+    $emailLang = emailLang();
+    $donationRecord['id'] = $donationId;
+    try {
+        sendDonationPledgeEmail(
+            $donationRecord,
+            donationPaymentInstructions($paymentMethod, $channel, $amount, $currency, $transactionId, $emailLang),
+            $emailLang
+        );
+    } catch (Throwable $e) {
+        error_log('Donation pledge email failed: ' . $e->getMessage());
+    }
+    try {
+        sendDonationAdminAlert($donationRecord);
+    } catch (Throwable $e) {
+        error_log('Donation admin alert failed: ' . $e->getMessage());
+    }
 
 } catch (Exception $e) {
     error_log('Donation API error: ' . $e->getMessage());

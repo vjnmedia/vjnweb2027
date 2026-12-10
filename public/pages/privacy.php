@@ -17,7 +17,7 @@ $pageDescription = $isFr
     : 'Learn how Vision Jeunesse Nouvelle collects, uses, and protects your personal data.';
 
 $phone = receptionPhone();
-$email = getSetting('contact_email', 'info@vjn.rw');
+$email = orgEmail();
 $address = getSetting('contact_address', 'Gisenyi, Rubavu District, Western Province, Rwanda');
 $lastUpdated = getSetting('privacy_policy_updated', '28 August 2026');
 

@@ -636,6 +636,232 @@ function donationSupportContact() {
     return ['phone' => $phone, 'email' => $email];
 }
 
+// ============================================================================
+// EMAIL ADDRESSES & RESPONSE HELPERS
+// ============================================================================
+
+/**
+ * True for addresses on the placeholder domains that shipped with the settings
+ * seed data (vjn.rw, vjn.org, vjn.org.rw, vjn.local). None of them is the
+ * organization's real domain, so mail sent to them goes nowhere.
+ */
+function isPlaceholderEmail($email) {
+    $domain = strtolower((string)substr(strrchr((string)$email, '@') ?: '', 1));
+    return in_array($domain, ['vjn.rw', 'vjn.org', 'vjn.org.rw', 'vjn.local'], true);
+}
+
+/**
+ * The organization's public contact address (Admin → Settings → Contact),
+ * ignoring empty, invalid or seed-placeholder values.
+ */
+function orgEmail() {
+    $email = trim((string)getSetting('contact_email', ''));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || isPlaceholderEmail($email)) {
+        return 'visionjeunesse2050@gmail.com';
+    }
+    return $email;
+}
+
+/**
+ * Who receives staff alerts (new contact messages, volunteer applications,
+ * donation pledges). Admin → Settings → Email → "Admin notification email(s)"
+ * (several addresses may be separated by commas); then the ADMIN_EMAIL
+ * environment value; then the organization's contact address. Placeholder and
+ * invalid addresses are skipped, so the list is never empty.
+ *
+ * @return string[]
+ */
+function adminNotificationEmails() {
+    $found = [];
+    $add = function ($list) use (&$found) {
+        foreach (preg_split('/[\s,;]+/', (string)$list, -1, PREG_SPLIT_NO_EMPTY) as $addr) {
+            if (filter_var($addr, FILTER_VALIDATE_EMAIL) && !isPlaceholderEmail($addr)
+                && !in_array(strtolower($addr), array_map('strtolower', $found), true)) {
+                $found[] = $addr;
+            }
+        }
+    };
+
+    $add(getSetting('contact_form_recipient', ''));
+    if (empty($found)) {
+        $add(env('ADMIN_EMAIL', ''));
+    }
+    if (empty($found)) {
+        $add(orgEmail());
+    }
+    return $found;
+}
+
+/**
+ * Base URL for links that are put in emails. Uses the configured SITE_URL when
+ * there is one, so a forged Host header on a request cannot redirect a
+ * password-reset link to another site.
+ */
+function emailSiteUrl() {
+    $configured = trim((string)env('SITE_URL', ''));
+    return rtrim($configured !== '' ? $configured : SITE_URL, '/');
+}
+
+/**
+ * Send what has been output so far to the visitor and let the script carry on
+ * in the background (sending email must not make a visitor wait).
+ */
+function finishResponse() {
+    ignore_user_abort(true);
+    while (ob_get_level() > 0) {
+        @ob_end_flush();
+    }
+    flush();
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } elseif (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    }
+}
+
+/**
+ * Run $task after the page has been delivered to the visitor. Failures are
+ * logged, never shown.
+ */
+function deferUntilResponseSent(callable $task) {
+    register_shutdown_function(function () use ($task) {
+        finishResponse();
+        try {
+            $task();
+        } catch (Throwable $e) {
+            error_log('Deferred task failed: ' . $e->getMessage());
+        }
+    });
+}
+
+// ============================================================================
+// DONATION PAYMENT INSTRUCTIONS
+// ============================================================================
+
+/**
+ * Step-by-step payment instructions for one donation, in English or French.
+ * Built from the channel details configured in Admin → Settings (see
+ * donationChannels()). Used for the confirmation pop-up and the pledge email.
+ *
+ * @param string $method        mtn_momo | airtel_money | paypal | bank_transfer
+ * @param array  $channel       the donationChannels() entry for $method
+ * @return array title, steps and any of ussd_code / details / merchant_code /
+ *               paypal_account for the method
+ */
+function donationPaymentInstructions($method, array $channel, $amount, $currency, $transactionId, $lang = 'en') {
+    $fr = ($lang === 'fr');
+    $merchantName = 'Vision Jeunesse Nouvelle';
+    $base = ['reference' => $transactionId];
+
+    switch ($method) {
+        case 'mtn_momo':
+            // MoMo Pay USSD takes a whole-number amount: no thousands separators.
+            $whole = max(1, (int)round($amount));
+            $label = number_format($whole) . ' RWF';
+            $code = $channel['code'];
+            $ussd = "*182*8*1*{$code}*{$whole}#";
+            return $base + [
+                'type' => 'momo',
+                'title' => $fr ? 'Instructions MTN Mobile Money' : 'MTN Mobile Money Instructions',
+                'ussd_code' => $ussd,
+                'merchant_code' => $code,
+                'merchant_name' => $merchantName,
+                'steps' => $fr ? [
+                    "Composez {$ussd} sur votre téléphone MTN (ou composez *182# et choisissez MoMoPay, puis entrez le code {$code}).",
+                    "Vérifiez que le nom du bénéficiaire affiché est {$merchantName}.",
+                    "Entrez votre code PIN MTN MoMo pour autoriser le paiement de {$label}.",
+                    "Conservez le SMS de confirmation MTN comme preuve de paiement et indiquez {$transactionId} si vous nous contactez.",
+                ] : [
+                    "Dial {$ussd} on your MTN phone (or dial *182# and choose MoMoPay, then enter code {$code}).",
+                    "Check that the recipient name shown is {$merchantName}.",
+                    "Enter your MTN MoMo PIN to authorize the payment of {$label}.",
+                    "Keep the MTN confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us.",
+                ],
+            ];
+
+        case 'airtel_money':
+            $whole = max(1, (int)round($amount));
+            $label = number_format($whole) . ' RWF';
+            $code = $channel['code'];
+            $title = $fr ? 'Instructions Airtel Money' : 'Airtel Money Instructions';
+            $proof = $fr
+                ? "Conservez le SMS de confirmation Airtel comme preuve de paiement et indiquez {$transactionId} si vous nous contactez."
+                : "Keep the Airtel confirmation SMS as your proof of payment, and quote {$transactionId} if you contact us.";
+            if ($code[0] === '*') {
+                return $base + [
+                    'type' => 'airtel',
+                    'title' => $title,
+                    'ussd_code' => $code,
+                    'merchant_name' => $merchantName,
+                    'steps' => $fr ? [
+                        "Composez {$code} sur votre téléphone Airtel.",
+                        "Vérifiez que le nom du bénéficiaire affiché est {$merchantName}.",
+                        "Entrez {$label} et votre code PIN pour terminer le paiement.",
+                        $proof,
+                    ] : [
+                        "Dial {$code} on your Airtel phone.",
+                        "Check that the recipient name shown is {$merchantName}.",
+                        "Enter {$label} and your PIN to complete the payment.",
+                        $proof,
+                    ],
+                ];
+            }
+            return $base + [
+                'type' => 'airtel',
+                'title' => $title,
+                'merchant_code' => $code,
+                'merchant_name' => $merchantName,
+                'steps' => $fr ? [
+                    "Composez *500# sur votre téléphone Airtel et choisissez l'option de paiement / marchand.",
+                    "Entrez le code ou numéro marchand {$code} ({$merchantName}).",
+                    "Entrez {$label} et votre code PIN pour terminer le paiement.",
+                    $proof,
+                ] : [
+                    "Dial *500# on your Airtel phone and choose the payment / merchant option.",
+                    "Enter the merchant code or number {$code} ({$merchantName}).",
+                    "Enter {$label} and your PIN to complete the payment.",
+                    $proof,
+                ],
+            ];
+
+        case 'paypal':
+            $paypalAmount = number_format($amount, 2) . ' ' . $currency;
+            return $base + [
+                'type' => 'paypal',
+                'title' => $fr ? 'Instructions PayPal' : 'PayPal Instructions',
+                'paypal_account' => $channel['email'],
+                'steps' => $fr ? [
+                    "Connectez-vous à PayPal et choisissez Envoyer.",
+                    "Envoyez {$paypalAmount} à {$channel['email']}.",
+                    "Ajoutez '{$transactionId}' dans la note afin que nous puissions identifier votre don.",
+                ] : [
+                    "Log in to PayPal and choose Send.",
+                    "Send {$paypalAmount} to {$channel['email']}.",
+                    "Add '{$transactionId}' in the note so we can match your gift.",
+                ],
+            ];
+
+        case 'bank_transfer':
+            return $base + [
+                'type' => 'bank',
+                'title' => $fr ? 'Coordonnées bancaires pour le virement' : 'Bank Transfer Information',
+                'details' => $channel['details'],
+                'currency' => $currency,
+                'steps' => $fr ? [
+                    "Effectuez un virement en {$currency} vers le compte ci-dessus.",
+                    "Important : indiquez '{$transactionId}' dans le libellé / la référence du virement.",
+                    "Envoyez-nous votre justificatif de virement par email si vous souhaitez un reçu.",
+                ] : [
+                    "Make a transfer in {$currency} to the account above.",
+                    "Crucial: please put '{$transactionId}' in the transfer narration / reference field.",
+                    "Email your transfer slip to us if you would like a receipt.",
+                ],
+            ];
+    }
+
+    return $base + ['type' => 'unknown', 'title' => '', 'steps' => []];
+}
+
 /**
  * Payment channels donors can actually use, read from Admin → Settings →
  * Content → "Donations & Payment Channels".

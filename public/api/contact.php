@@ -101,20 +101,25 @@ try {
 // saved record (visible in Admin -> Messages), never a requirement for the
 // submission to count as successful — so a Throwable (not just Exception)
 // must not be allowed to turn a saved message into a failed request.
-try {
-    sendAdminNotification(
-        'New contact message: ' . $subject,
-        "From: {$name} ({$email})\n" . (!empty($phone) ? "Phone: {$phone}\n" : '') . "\n{$message}"
-    );
-} catch (Throwable $e) {
-    error_log('Contact admin notification failed: ' . $e->getMessage());
-}
+deferUntilResponseSent(function () use ($subject, $name, $email, $phone, $message, $isFr) {
+    try {
+        sendAdminNotification(
+            'New contact message: ' . $subject,
+            "From: {$name} ({$email})\n" . (!empty($phone) ? "Phone: {$phone}\n" : '') . "\n{$message}"
+        );
+    } catch (Throwable $e) {
+        error_log('Contact admin notification failed: ' . $e->getMessage());
+    }
 
-try {
-    sendContactConfirmation($email, $name);
-} catch (Throwable $e) {
-    error_log('Contact confirmation email failed: ' . $e->getMessage());
-}
+    try {
+        // Admin → Settings → Email → "Public Contact Form Auto-Reply" switch
+        if (getSetting('contact_form_auto_reply', 1)) {
+            sendContactConfirmation($email, $name, $isFr ? 'fr' : 'en');
+        }
+    } catch (Throwable $e) {
+        error_log('Contact confirmation email failed: ' . $e->getMessage());
+    }
+});
 
 try {
     logActivity('contact_message', 'contact', "New contact message from {$name} ({$subject})", (int)$messageId);

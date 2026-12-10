@@ -277,6 +277,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 8. SAVE EMAIL & SMTP SETTINGS
             // ----------------------------------------------------------------
             case 'save_email':
+                // Team notification recipients: one or more addresses separated by commas
+                $recipientList = [];
+                foreach (preg_split('/[\s,;]+/', (string)($_POST['contact_form_recipient'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $addr) {
+                    if (filter_var($addr, FILTER_VALIDATE_EMAIL)) {
+                        $recipientList[] = $addr;
+                    }
+                }
+
                 $settings = [
                     'mail_from_name'                  => trim($_POST['mail_from_name'] ?? 'Vision Jeunesse Nouvelle'),
                     'mail_from_email'                 => trim($_POST['mail_from_email'] ?? ''),
@@ -285,7 +293,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'smtp_port'                       => (int)($_POST['smtp_port'] ?? 587),
                     'smtp_encryption'                 => in_array($_POST['smtp_encryption'] ?? 'tls', ['tls', 'ssl', 'none']) ? $_POST['smtp_encryption'] : 'tls',
                     'smtp_username'                   => trim($_POST['smtp_username'] ?? ''),
-                    'contact_form_recipient'          => trim($_POST['contact_form_recipient'] ?? ''),
+                    'contact_form_recipient'          => implode(', ', array_unique($recipientList)),
                     'contact_form_auto_reply'         => isset($_POST['contact_form_auto_reply']) ? 1 : 0,
                     'contact_form_auto_reply_subject' => trim($_POST['contact_form_auto_reply_subject'] ?? ''),
                     'contact_form_success_message'    => trim($_POST['contact_form_success_message'] ?? ''),
@@ -310,13 +318,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (isValidEmail($testRecipient)) {
                     require_once INCLUDES_DIR . '/mailer.php';
                     $subject = "VJN SMTP Test Email - " . date('Y-m-d H:i:s');
-                    $html = "<div style='font-family: Arial, sans-serif; padding: 20px; color: #1e293b;'>
-                                <h2 style='color: #0d47a1;'>Vision Jeunesse Nouvelle</h2>
-                                <p><strong>SMTP Test Successful!</strong></p>
-                                <p>This test email confirms that your SMTP mail server settings configured in the VJN CMS Settings Center are operational.</p>
-                                <hr style='border: 1px solid #e2e8f0;'>
-                                <p style='font-size: 12px; color: #64748b;'>Sent on " . date('r') . " to {$testRecipient}.</p>
-                            </div>";
+                    $html = emailLayout('en', 'SMTP test successful',
+                        emailP('This test email confirms that the SMTP mail server settings configured in the VJN Settings Center are working.')
+                        . emailP('<span style="font-size:12px; color:#64748b;">Sent on ' . e(date('r')) . ' to ' . e($testRecipient) . '.</span>'));
                     $result = sendEmail($testRecipient, $subject, $html);
                     if ($result['success']) {
                         $flashMessage = "Test email sent successfully to {$testRecipient}!";
@@ -1053,7 +1057,7 @@ require_once INCLUDES_DIR . '/admin_header.php';
                             <div class="col-12 small text-muted mt-0">Leave a footer field empty to hide that line.</div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">General Official Email</label>
-                                <input type="email" name="contact_email" class="form-control" value="<?php echo attr(getSetting('contact_email', 'info@vjn.rw')); ?>">
+                                <input type="email" name="contact_email" class="form-control" value="<?php echo attr(orgEmail()); ?>">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Inquiries / Support Email</label>
@@ -1650,11 +1654,15 @@ require_once INCLUDES_DIR . '/admin_header.php';
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Reply-To Email Address</label>
-                                <input type="email" name="mail_reply_to" class="form-control" value="<?php echo attr(getSetting('mail_reply_to', 'info@vjn.rw')); ?>">
+                                <?php $replyToSetting = (string)getSetting('mail_reply_to', ''); ?>
+                                <input type="email" name="mail_reply_to" class="form-control" value="<?php echo attr(isPlaceholderEmail($replyToSetting) ? '' : $replyToSetting); ?>" placeholder="<?php echo attr(orgEmail()); ?>">
+                                <div class="form-text">Where donors and visitors' replies go. Leave empty to use the contact email (<?php echo e(orgEmail()); ?>).</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold">Contact Form Recipient Email</label>
-                                <input type="email" name="contact_form_recipient" class="form-control" value="<?php echo attr(getSetting('contact_form_recipient', 'contact@visionjeunessenouvelle.org.rw')); ?>">
+                                <label class="form-label small fw-bold">Team Notification Email(s)</label>
+                                <?php $recipientSetting = (string)getSetting('contact_form_recipient', ''); ?>
+                                <input type="text" name="contact_form_recipient" class="form-control" value="<?php echo attr(isPlaceholderEmail($recipientSetting) ? '' : $recipientSetting); ?>" placeholder="<?php echo attr(implode(', ', adminNotificationEmails())); ?>">
+                                <div class="form-text">Who is alerted about new contact messages, volunteer applications and donation pledges. Separate several addresses with commas. Currently sending to: <?php echo e(implode(', ', adminNotificationEmails())); ?></div>
                             </div>
                         </div>
 

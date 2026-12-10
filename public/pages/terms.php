@@ -17,7 +17,7 @@ $pageDescription = $isFr
     : 'Read the terms of service governing the use of the Vision Jeunesse Nouvelle website.';
 
 $phone = receptionPhone();
-$email = getSetting('contact_email', 'info@vjn.rw');
+$email = orgEmail();
 $address = getSetting('contact_address', 'Gisenyi, Rubavu District, Western Province, Rwanda');
 $lastUpdated = getSetting('terms_of_service_updated', '28 August 2026');
 

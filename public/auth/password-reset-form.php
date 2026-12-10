@@ -20,24 +20,36 @@ $pageTitle = $lang === 'fr' ? 'Créer Nouveau Mot de Passe' : 'Create New Passwo
 $error = '';
 $success = false;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// The link carries the secret token: keep it out of the Referer header the
+// browser sends to the CDNs this page loads from.
+header('Referrer-Policy: no-referrer');
+
+// Unknown, expired or already-used link (or deactivated account)
+$resetUser = findPasswordResetUser($token);
+$linkInvalid = ($resetUser === null);
+
+if (!$linkInvalid && $_SERVER['REQUEST_METHOD'] === 'POST') {
     requireCsrfToken();
 
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['password_confirm'] ?? '';
 
-    // Validate passwords
     if (empty($password) || empty($confirmPassword)) {
         $error = $lang === 'fr' ? 'Les deux mots de passe sont requis' : 'Both passwords are required';
     } elseif ($password !== $confirmPassword) {
         $error = $lang === 'fr' ? 'Les mots de passe ne correspondent pas' : 'Passwords do not match';
-    } elseif (strlen($password) < 8) {
+    } elseif (($strengthError = validatePasswordStrength($password, 'Password')) !== null) {
         $error = $lang === 'fr'
-            ? 'Le mot de passe doit contenir au moins 8 caractères'
-            : 'Password must be at least 8 characters';
+            ? 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial'
+            : $strengthError;
     } else {
-        // TODO: Verify token in database and update password
-        // For now, just show success message
+        completePasswordReset($resetUser['id'], $password);
+        logActivity('password_reset_completed', 'auth', 'Password reset completed for: ' . $resetUser['email']);
+
+        // Security notice, sent after the page is delivered
+        deferUntilResponseSent(function () use ($resetUser, $lang) {
+            sendPasswordChangedEmail($resetUser['email'], $resetUser['name'], $lang);
+        });
 
         $success = true;
     }
@@ -81,6 +93,23 @@ require_once INCLUDES_DIR . '/header.php';
                                     <?php echo $lang === 'fr' ? 'Se Connecter' : 'Sign In'; ?>
                                 </a>
                             </div>
+                        <?php } elseif ($linkInvalid) { ?>
+                            <!-- Expired / used / unknown link -->
+                            <div class="alert alert-warning" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <?php echo $lang === 'fr'
+                                    ? 'Ce lien de réinitialisation est invalide ou a expiré.'
+                                    : 'This reset link is invalid or has expired.'; ?>
+                            </div>
+                            <p class="text-muted mb-4">
+                                <?php echo $lang === 'fr'
+                                    ? 'Les liens sont valables 1 heure et ne peuvent être utilisés qu\'une seule fois. Demandez-en un nouveau pour continuer.'
+                                    : 'Reset links are valid for 1 hour and can be used once. Request a new one to continue.'; ?>
+                            </p>
+                            <a href="<?php echo url('forgot-password'); ?>" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-envelope"></i>
+                                <?php echo $lang === 'fr' ? 'Demander un nouveau lien' : 'Request a new link'; ?>
+                            </a>
                         <?php } else { ?>
                             <!-- Error Message -->
                             <?php if (!empty($error)) { ?>

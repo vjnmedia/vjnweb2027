@@ -22,31 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($email) || !isValidEmail($email)) {
         $message = $lang === 'fr' ? 'Email valide requis' : 'Valid email required';
     } else {
-        // Check if user exists
-        $user = Database::fetchOne('SELECT id, email, name FROM profiles WHERE email = ?', [$email]);
-
-        if ($user) {
-            // Generate reset token (in production, store this in database with expiry)
-            $resetToken = randomString(32);
-            $resetLink = SITE_URL . '/password-reset/' . $resetToken;
-
-            // Log the attempt
-            logActivity('password_reset_requested', 'auth', "Reset requested for: $email");
-
-            // TODO: Store token in database with expiry (1 hour)
-            // TODO: Send email with reset link
-
-            $success = true;
-            $message = $lang === 'fr'
-                ? 'Si un compte existe, un lien de réinitialisation a été envoyé par email'
-                : 'If an account exists, a reset link has been sent to your email';
-        } else {
-            // Don't reveal if email exists (security)
-            $success = true;
-            $message = $lang === 'fr'
-                ? 'Si un compte existe, un lien de réinitialisation a été envoyé par email'
-                : 'If an account exists, a reset link has been sent to your email';
+        // Same answer whether or not an account exists (no account enumeration)
+        try {
+            startPasswordReset($email, $lang);
+        } catch (Throwable $e) {
+            error_log('Password reset request failed: ' . $e->getMessage());
         }
+
+        $success = true;
+        $message = $lang === 'fr'
+            ? 'Si un compte existe, un lien de réinitialisation a été envoyé par email'
+            : 'If an account exists, a reset link has been sent to your email';
     }
 }
 

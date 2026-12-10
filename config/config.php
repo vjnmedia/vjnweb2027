@@ -195,6 +195,8 @@ require_once INCLUDES_DIR . '/validation.php';
 require_once INCLUDES_DIR . '/csrf.php';
 require_once INCLUDES_DIR . '/auth.php';
 require_once INCLUDES_DIR . '/media_helpers.php';
+// Email sending (PHPMailer itself is only loaded when a message is sent)
+require_once INCLUDES_DIR . '/mailer.php';
 
 // ============================================================================
 // LOAD REPOSITORIES
