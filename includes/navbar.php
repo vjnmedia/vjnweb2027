@@ -174,7 +174,7 @@ function navItemIsActive(array $item) {
 <!-- ========================================================================= -->
 <!-- MAIN NAVIGATION BAR (Sticky, Modern, Elevated) -->
 <!-- ========================================================================= -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm py-2 py-lg-3" style="background: linear-gradient(135deg, #0a2e6b 0%, #0d47a1 100%); z-index: 1020;">
+<nav class="vjn-navbar navbar navbar-expand-xl navbar-dark sticky-top shadow-sm py-2 py-lg-3" style="background: linear-gradient(135deg, #0a2e6b 0%, #0d47a1 100%); z-index: 1020;">
     <div class="container">
         <!-- Organization Brand -->
         <a class="navbar-brand fw-bold d-flex align-items-center py-0" href="<?php echo url(''); ?>">
@@ -193,7 +193,7 @@ function navItemIsActive(array $item) {
         </a>
 
         <!-- Mobile Donate CTA (Visible right next to hamburger for instant conversion) -->
-        <div class="d-flex align-items-center gap-2 d-lg-none ms-auto me-2">
+        <div class="d-flex align-items-center gap-2 d-xl-none ms-auto me-2">
             <a href="<?php echo url('donate'); ?>" class="btn btn-warning btn-sm rounded-pill px-3 py-1 fw-bold text-dark shadow-sm d-flex align-items-center gap-1" style="min-height: 36px; background-color: #f59e0b; border: none;">
                 <i class="bi bi-heart-fill text-danger"></i>
                 <span><?php echo $isFr ? 'Donner' : 'Donate'; ?></span>
@@ -207,7 +207,7 @@ function navItemIsActive(array $item) {
 
         <!-- Navbar Menu Items -->
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-1 my-2 my-lg-0">
+            <ul class="navbar-nav mx-auto align-items-xl-center gap-xl-1 my-2 my-xl-0">
                 <?php foreach ($mainMenu as $item):
                     $itemLabel = $isFr ? ($item['title_fr'] ?: $item['title']) : $item['title'];
                     $itemActive = navItemIsActive($item);
@@ -259,7 +259,7 @@ function navItemIsActive(array $item) {
             </ul>
 
             <!-- Right Actions: High-Impact Donate CTA -->
-            <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+            <div class="d-flex align-items-center gap-2 mt-3 mt-xl-0">
                 <a href="<?php echo url('donate'); ?>" class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-sm d-inline-flex align-items-center gap-2 hover-lift" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; font-size: 0.95rem;">
                     <i class="bi bi-heart-fill text-danger fs-6"></i>
                     <span><?php echo $isFr ? 'Faire un Don' : 'Donate Now'; ?></span>
@@ -270,7 +270,7 @@ function navItemIsActive(array $item) {
                 <div class="dropdown ms-2">
                     <button class="btn btn-outline-light btn-sm rounded-pill dropdown-toggle px-3 py-2 d-flex align-items-center gap-1" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-person-circle"></i>
-                        <span class="d-none d-xl-inline"><?php echo e($user['name'] ?? 'Staff'); ?></span>
+                        <span class="d-xl-none"><?php echo e($user['name'] ?? 'Staff'); ?></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 p-2" aria-labelledby="userMenuBtn">
                         <li><a class="dropdown-item py-2 rounded-2" href="<?php echo url('admin'); ?>"><i class="bi bi-speedometer2 me-2 text-primary"></i> Admin CMS</a></li>

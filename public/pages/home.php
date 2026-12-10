@@ -118,112 +118,79 @@ require_once INCLUDES_DIR . '/navbar.php';
 <!-- ========================================================================= -->
 <section class="py-5 bg-white position-relative overflow-hidden" style="padding-top: 5rem !important;">
     <div class="container py-lg-4">
-        <div class="row align-items-center g-5">
-            <!-- Left Narrative -->
-            <div class="col-lg-7">
-                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
-                    <i class="bi bi-heart-pulse-fill me-1 text-danger"></i>
-                    <?php echo $isFr ? 'À Propos de Vision Jeunesse Nouvelle' : 'About Vision Jeunesse Nouvelle'; ?>
-                </span>
-                <h2 class="display-6 fw-bold text-dark mb-4 lh-sm">
-                    <?php echo $isFr
-                        ? 'Autonomiser les Jeunes Vulnérables pour Devenir les Bâtisseurs de Leur Avenir'
-                        : 'Empowering Vulnerable Youth to Become Architects of Their Own Future'; ?>
-                </h2>
-                <p class="lead text-muted mb-4" style="line-height: 1.7;">
-                    <?php echo $isFr
-                        ? 'Fondée en 2002 à Gisenyi (District de Rubavu), Vision Jeunesse Nouvelle (VJN) est une organisation non gouvernementale rwandaise dédiée à l\'émancipation des jeunes vulnérables, des réfugiés et des communautés locales à travers la formation professionnelle, la paix, le sport et la culture.'
-                        : 'Founded in 2002 in Gisenyi (Rubavu District), Vision Jeunesse Nouvelle (VJN) is a Rwandan non-profit organization dedicated to empowering vulnerable youth, refugee populations, and host communities through market-certified vocational education, peacebuilding, sports, and cultural entrepreneurship.'; ?>
-                </p>
+        <div class="text-center mx-auto mb-5" style="max-width: 860px;">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                <i class="bi bi-heart-pulse-fill me-1 text-danger"></i>
+                <?php echo $isFr ? 'À Propos de Vision Jeunesse Nouvelle' : 'About Vision Jeunesse Nouvelle'; ?>
+            </span>
+            <h2 class="display-6 fw-bold text-dark mb-4 lh-sm">
+                <?php echo $isFr
+                    ? 'Autonomiser les Jeunes Vulnérables pour Devenir les Bâtisseurs de Leur Avenir'
+                    : 'Empowering Vulnerable Youth to Become Architects of Their Own Future'; ?>
+            </h2>
+            <p class="lead text-muted mb-4" style="line-height: 1.7;">
+                <?php echo $isFr
+                    ? 'Fondée en 2002 à Gisenyi (District de Rubavu), Vision Jeunesse Nouvelle (VJN) est une organisation non gouvernementale rwandaise dédiée à l\'émancipation des jeunes vulnérables, des réfugiés et des communautés locales à travers la formation professionnelle, la paix, le sport et la culture.'
+                    : 'Founded in 2002 in Gisenyi (Rubavu District), Vision Jeunesse Nouvelle (VJN) is a Rwandan non-profit organization dedicated to empowering vulnerable youth, refugee populations, and host communities through market-certified vocational education, peacebuilding, sports, and cultural entrepreneurship.'; ?>
+            </p>
+        </div>
 
-                <!-- 3 Pillars Grid -->
-                <div class="row g-3 mb-4">
-                    <div class="col-sm-6">
-                        <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light">
-                            <div class="rounded-3 p-2 bg-primary text-white shadow-sm">
-                                <i class="bi bi-tools fs-5"></i>
-                            </div>
-                            <div>
-                                <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Formation Professionnelle (CFP)' : 'Accredited Vocational Trades'; ?></h6>
-                                <p class="text-muted small mb-0"><?php echo $isFr ? 'Coupe-couture, électricité, menuiserie, arts culinaires.' : 'Tailoring, electrical, carpentry, culinary arts.'; ?></p>
-                            </div>
-                        </div>
+        <!-- Pillars Grid -->
+        <div class="row g-3 mb-5">
+            <div class="col-md-6 col-xl-3">
+                <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light h-100">
+                    <div class="rounded-3 p-2 bg-primary text-white shadow-sm">
+                        <i class="bi bi-tools fs-5"></i>
                     </div>
-                    <div class="col-sm-6">
-                        <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light">
-                            <div class="rounded-3 p-2 bg-success text-white shadow-sm">
-                                <i class="bi bi-peace-fill fs-5"></i>
-                            </div>
-                            <div>
-                                <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Paix & Cohésion Sociale' : 'Peacebuilding & Sports'; ?></h6>
-                                <p class="text-muted small mb-0"><?php echo $isFr ? 'Tournois inter-camps, dialogue communautaire, réconciliation.' : 'Inter-camp championships, dialogue & youth cohesion.'; ?></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light">
-                            <div class="rounded-3 p-2 bg-warning text-dark shadow-sm">
-                                <i class="bi bi-cash-stack fs-5"></i>
-                            </div>
-                            <div>
-                                <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Autonomie Économique' : 'Startup Kits & Cooperatives'; ?></h6>
-                                <p class="text-muted small mb-0"><?php echo $isFr ? 'Trousses d\'outils de démarrage et coopératives de jeunes.' : 'Starter equipment and artisan micro-cooperatives.'; ?></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light">
-                            <div class="rounded-3 p-2 bg-info text-white shadow-sm">
-                                <i class="bi bi-camera-reels-fill fs-5"></i>
-                            </div>
-                            <div>
-                                <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Studio & Entreprise Sociale' : 'Lamennais Creative Media'; ?></h6>
-                                <p class="text-muted small mb-0"><?php echo $isFr ? 'Studio de musique, production vidéo et expression artistique.' : 'Professional audio/video studio and creative arts.'; ?></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="<?php echo url('about'); ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
-                        <span><?php echo $isFr ? 'Découvrir Notre Histoire' : 'Learn Our Story'; ?></span>
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-                    <a href="<?php echo url('staff'); ?>" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
-                        <?php echo $isFr ? 'Notre Équipe & Leadership' : 'Meet Our Leadership'; ?>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Right Visual Spotlight Card -->
-            <div class="col-lg-5">
-                <div class="position-relative">
-                    <!-- Main Image with Rounded Frame -->
-                    <div class="rounded-5 overflow-hidden shadow-lg border border-4 border-white position-relative" style="height: 480px;">
-                        <img src="<?php echo media_url('assets/images/home-slider/educ.JPG'); ?>"
-                             alt="VJN Vocational Apprentices"
-                             class="w-100 h-100 object-fit-cover"
-                             loading="lazy"
-                             onerror="this.onerror=null; this.src='<?php echo asset('images/hero/youth-1280.jpg'); ?>'">
-                        <div class="position-absolute bottom-0 start-0 end-0 p-4" style="background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);">
-                            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-2">Centre VJN Gisenyi</span>
-                            <h5 class="text-white fw-bold mb-1"><?php echo $isFr ? 'Ateliers Pratiques d\'Apprentissage' : 'Hands-On Trade Apprenticeships'; ?></h5>
-                            <p class="text-white-50 small mb-0"><?php echo $isFr ? 'Des formations adaptées aux demandes réelles du marché de l\'emploi.' : 'Aligning vocational curricula with real market opportunities.'; ?></p>
-                        </div>
-                    </div>
-
-                    <!-- Floating Verified Data Card -->
-                    <div class="position-absolute top-0 start-0 translate-middle-y bg-white rounded-4 p-3 shadow-lg border d-none d-sm-flex align-items-center gap-3 ms-4" style="max-width: 280px; z-index: 5;">
-                        <div class="rounded-circle bg-success text-white p-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 50px; height: 50px;">
-                            <i class="bi bi-graph-up-arrow fs-5"></i>
-                        </div>
-                        <div>
-                            <div class="h5 fw-bold text-success mb-0">82% Emploi</div>
-                            <div class="small text-muted" style="font-size: 0.75rem;">Diplômés en emploi ou en coopérative sous 6 mois</div>
-                        </div>
+                    <div>
+                        <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Formation Professionnelle (CFP)' : 'Accredited Vocational Trades'; ?></h6>
+                        <p class="text-muted small mb-0"><?php echo $isFr ? 'Coupe-couture, électricité, menuiserie, arts culinaires.' : 'Tailoring, electrical, carpentry, culinary arts.'; ?></p>
                     </div>
                 </div>
             </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light h-100">
+                    <div class="rounded-3 p-2 bg-success text-white shadow-sm">
+                        <i class="bi bi-peace-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Paix & Cohésion Sociale' : 'Peacebuilding & Sports'; ?></h6>
+                        <p class="text-muted small mb-0"><?php echo $isFr ? 'Tournois inter-camps, dialogue communautaire, réconciliation.' : 'Inter-camp championships, dialogue & youth cohesion.'; ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light h-100">
+                    <div class="rounded-3 p-2 bg-warning text-dark shadow-sm">
+                        <i class="bi bi-cash-stack fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Autonomie Économique' : 'Startup Kits & Cooperatives'; ?></h6>
+                        <p class="text-muted small mb-0"><?php echo $isFr ? 'Trousses d\'outils de démarrage et coopératives de jeunes.' : 'Starter equipment and artisan micro-cooperatives.'; ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="d-flex align-items-start gap-3 p-3 rounded-4 bg-light h-100">
+                    <div class="rounded-3 p-2 bg-info text-white shadow-sm">
+                        <i class="bi bi-camera-reels-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1"><?php echo $isFr ? 'Studio & Entreprise Sociale' : 'Lamennais Creative Media'; ?></h6>
+                        <p class="text-muted small mb-0"><?php echo $isFr ? 'Studio de musique, production vidéo et expression artistique.' : 'Professional audio/video studio and creative arts.'; ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="<?php echo url('about'); ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+                <span><?php echo $isFr ? 'Découvrir Notre Histoire' : 'Learn Our Story'; ?></span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+            <a href="<?php echo url('staff'); ?>" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
+                <?php echo $isFr ? 'Notre Équipe & Leadership' : 'Meet Our Leadership'; ?>
+            </a>
         </div>
     </div>
 </section>

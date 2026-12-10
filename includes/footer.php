@@ -280,7 +280,7 @@ if ($contactPoints): ?>
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?php echo asset('js/main.js'); ?>"></script>
+<script src="<?php echo asset('js/main.js') . '?v=' . (int)@filemtime(PUBLIC_DIR . '/assets/js/main.js'); ?>"></script>
 <?php if (!empty($pageHasHero)): ?>
 <script src="<?php echo asset('js/hero-slider.js'); ?>" defer></script>
 <?php endif; ?>

@@ -52,6 +52,72 @@ a:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Header: eight menu items plus the Donate button must stay on one line. The
+   full menu shows from 1200px (see navbar.php); smaller screens get the
+   hamburger. */
+.vjn-navbar .nav-link,
+.vjn-navbar .btn {
+    white-space: nowrap;
+}
+
+@media (min-width: 1200px) {
+    .vjn-navbar .navbar-nav .nav-link {
+        padding-left: 0.6rem !important;
+        padding-right: 0.6rem !important;
+    }
+
+    .vjn-topbar span,
+    .vjn-topbar a {
+        white-space: nowrap;
+    }
+}
+
+/* Common laptop widths, where the page container is only 1140px. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .vjn-navbar .navbar-nav {
+        gap: 0 !important;
+        font-size: 0.9rem;
+    }
+
+    .vjn-navbar .navbar-nav .nav-link {
+        padding-left: 0.35rem !important;
+        padding-right: 0.35rem !important;
+    }
+
+    /* Signed-in staff also get an account button, and an Admin CMS badge in the
+       top bar that the account menu already offers. */
+    .vjn-navbar #userMenuBtn {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    .vjn-navbar #navbarNav .dropdown.ms-2 {
+        margin-left: 0 !important;
+    }
+
+    .vjn-topbar a.badge {
+        display: none;
+    }
+
+    .vjn-navbar .navbar-brand .fs-5 {
+        font-size: 1rem !important;
+    }
+
+    .vjn-navbar #navbarNav .btn-warning {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+        font-size: 0.88rem !important;
+    }
+
+    .vjn-topbar {
+        font-size: 0.76rem !important;
+    }
+
+    .vjn-topbar .gap-3 {
+        gap: 0.55rem !important;
+    }
+}
+
 .navbar-brand {
     font-size: 1.5rem;
     font-weight: 700;
@@ -284,6 +350,12 @@ footer a:hover {
 
 .bg-primary {
     background-color: var(--color-primary) !important;
+}
+
+/* Keep the light tint light: the rule above would otherwise paint these labels
+   solid and hide the blue text on them. */
+.bg-primary.bg-opacity-10 {
+    background-color: rgba(0, 86, 179, 0.1) !important;
 }
 
 /* Dropdowns */
